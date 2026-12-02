@@ -49,5 +49,29 @@ export default defineConfig({
       mode:'single',
       override:{mutator:{path:'./src/lib/merchivra-mutator.ts',name:'merchivraFetch'}}
     }
+  },
+ purchasing:{
+  input:{target:'./openapi/purchasing-v114.json'},
+  output:{
+   target:'./src/generated/purchasing-v114.ts',
+   schemas:'./src/generated/purchasing-models',
+   client:'react-query',
+   httpClient:'fetch',
+   mode:'single',
+   override:{
+    mutator:{path:'./src/lib/merchivra-mutator.ts',name:'merchivraFetch'}
+   }
   }
+ },
+ manualCostSources:{
+  input:{target:'./openapi/manual-cost-v228.json'},
+  output:{
+   target:'./src/generated/manual-cost-v228.ts',
+   schemas:'./src/generated/manual-cost-models',
+   client:'react-query',
+   httpClient:'fetch',
+   mode:'single',
+   override:{mutator:{path:'./src/lib/merchivra-mutator.ts',name:'merchivraFetch'}}
+  }
+ }
 })

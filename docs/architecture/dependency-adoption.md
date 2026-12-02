@@ -16,7 +16,7 @@
 ## V64.1 实际契约接入与维护
 
 - 首批 Springdoc 从 V61/V64 实际 Controller 导出 9 个操作；生产默认不启用合同导出。明确启用的本地 loopback 才允许导出，具体命令见 [API 入口](../api/README.md) 与 [开发指南](../development.md)。
-- `apps/web/openapi/` 保存已审查合同；`apps/web/orval*.config.ts` 生成 `src/generated/` 的客户端、类型、Query/Mutation。禁止手改生成文件，业务层继续使用 Zod 校验金额、未知来源和租户作用域。
+- `apps/web/openapi/` 保存已审查合同；唯一 `apps/web/orval.config.ts`（六模块）生成 `src/generated/` 的客户端、类型、Query/Mutation。禁止手改生成文件，业务层继续使用 Zod 校验金额、未知来源和租户作用域。
 - 统一 mutator 使用同源 Session、no-store、写请求 CSRF、HTTP 错误处理；调用合同不代表已经获得业务许可。CI 用 pnpm 冻结安装与 `pnpm api:check`，真实 Springdoc 导出与已提交合同漂移在隔离 PG18 验收。
 - 仅生成实际实现的模块；不宣称全部 REST API 已迁移。真实 Amazon Seller/Ads、银行与生产权限仍待独立验收。
 - V64.1 首批生成验收历史 [CI #41293168205](https://github.com/kunlong-luo/merchivra/actions/runs/41293168205)，V67 Validation/运营 API 复用详见 [V67 审查](reuse-audit-v67.md)，技术取舍另见 [源码对标](open-source-erp-benchmark-2026-11-08.md)。

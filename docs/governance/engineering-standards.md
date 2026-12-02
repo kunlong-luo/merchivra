@@ -28,7 +28,7 @@
 | UI/API | Base UI · TanStack Query/Table · Zod · Springdoc/Orval | 无必要的自研 UI 套件、手写重复 API/Hook/DTO |
 | 部署 | Next Node 3000 + Spring 8080 + PG18；Redis 8 按需 | 在 Pages 上开放真实 ERP；用公开 Actuator 代替私有健康检查 |
 
-新增依赖前先查已有实现与成熟维护库，评估授权许可、维护状态、CVE、体积与升级成本。仅为领域特殊逻辑自研；不要为了“重构”建第二套财务来源、数据库、租户或通用请求层。新操作优先沿用真实 Spring Controller → OpenAPI → Orval → Zod 的合同链。**V64 固定九操作契约**不能在未完成独立合同变更验证时被无意扩大。
+新增依赖前先查已有实现与成熟维护库，评估授权许可、维护状态、CVE、体积与升级成本。仅为领域特殊逻辑自研；不要为了“重构”建第二套财务来源、数据库、租户或通用请求层。新操作优先沿用真实 Spring Controller → OpenAPI → Orval → Zod 的合同链。Orval 六模块只维护 `apps/web/orval.config.ts`；按模块原生 `--project` 生成，四组签入产物保留 Git 漂移门禁，采购/手工费用忽略产物由 `api:ensure` 验证输入及完整输出哈希，不手改生成物，不改同源 mutator。**V64 固定九操作契约**不能在未完成独立合同变更验证时被无意扩大。
 
 ### 后端配置命名
 

@@ -72,6 +72,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Ensure React-only frontend
         run: node ../../scripts/check_frontend_stack.mjs
+      - name: Orval lifecycle cache and clean ignored-client generation
+        working-directory: apps/web
+        run: |
+          node --test scripts/ensure-orval-generated.test.mjs
+          pnpm run api:ensure
+          pnpm run api:ensure | grep -F 'cache hit'
       - name: Ensure Orval generated hooks match the reviewed OpenAPI
         run: pnpm run api:check
       - name: Next 16 App Router TS gate (including shared src and generated route types)

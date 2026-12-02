@@ -159,7 +159,7 @@ curl -i http://127.0.0.1:3001/api/v1/auth/me
 | Next/Docker 静态安全检查 | `python3 scripts/check_next_runtime_v122.py` |
 | 完整 PG18/Chromium/Compose A3 | [GitHub Actions · MVP milestone full validation](https://github.com/kunlong-luo/merchivra/actions/workflows/milestone-validation.yml)（针对精确 `main` SHA） |
 
-`api:check` 使用已审查 OpenAPI 契约和 Orval，不能将旧 G2 草案直接当生产 SDK。接口变更按 [API 合同](api/README.md) 完成 Springdoc 真实导出、规范化、Orval 生成、源码审计及漂移回归；业务服务必须保留租户/Marketplace、Owner、CSRF、金额原币与版本约束。
+Orval 六模块统一由 `apps/web/orval.config.ts` 配置。`pnpm api:generate` 全量生成；按模块用 `pnpm api:generate:finance/fba/ads/ops/purchasing/manual-cost`（分别执行对应命令）。`pnpm api:ensure` 仅重建失效的采购/手工费用忽略产物，按合同、配置、mutator、manifest、锁文件、生成脚本及完整产物哈希校验，缺失/修改模型即重建；开发、测试、类型检查和构建自动调用。四组已签入产物仍由 Git 漂移门禁检查。`api:check` 使用已审查 OpenAPI 契约和 Orval，不能将旧 G2 草案直接当生产 SDK。接口变更按 [API 合同](api/README.md) 完成 Springdoc 真实导出、规范化、Orval 生成、源码审计及漂移回归；业务服务必须保留租户/Marketplace、Owner、CSRF、金额原币与版本约束。
 
 ## 5. 测试与环境边界
 
