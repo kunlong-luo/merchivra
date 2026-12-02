@@ -9,8 +9,8 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 | 编号 | 单任务范围 | 验收 | 状态 |
 | --- | --- | --- | --- |
 | CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | VERIFIED (synthetic) |
-| CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | IMPLEMENTED_PENDING_VERIFICATION |
-| CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | PLANNED |
+| CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | VERIFIED (synthetic) |
+| CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | READY |
 | CFG-04 | 环境变量契约及秘密注入 | 映射核对、双库隔离、缺秘密拒绝、不打开导入门禁 | PLANNED |
 | CFG-05 | Dockerfile、Compose 与健康检查 | 两套基础模式、canary/TLS、数据库健康及会话边界回归 | PLANNED |
 | CFG-06 | Git Ignore 与 Docker Ignore | 干净 checkout 生成、秘密/构建产物排除 | PLANNED |
@@ -19,7 +19,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 
 CFG-01 VERIFIED (synthetic)：精确代码 `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`；[CI #46858197269](https://github.com/kunlong-luo/merchivra/actions/runs/46858197269) Java/Next/Compose PASS，PG18 与完整 HTTP SKIPPED；[Chromium #46858197280](https://github.com/kunlong-luo/merchivra/actions/runs/46858197280)、[Pages #46858197354](https://github.com/kunlong-luo/merchivra/actions/runs/46858197354)、[Redis #46858197543](https://github.com/kunlong-luo/merchivra/actions/runs/46858197543) PASS（均 attempt=1）。统一 dev/build/start/typecheck，保留 Pages、Orval 与两套 TS 检查；本机未验收。唯一 CFG 下一动作：CFG-02 合并 Orval 配置与生成机制。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
 
-CFG-02 IMPLEMENTED_PENDING_VERIFICATION：六模块统一 Orval 配置与生成，合同/安全 mutator 不变。首轮 [#46868482859](https://github.com/kunlong-luo/merchivra/actions/runs/46868482859) 旧守卫失败，已修复；第二轮 `84bb1c821699913292e0862c1b169298e0a7bcd5` [#46868711837](https://github.com/kunlong-luo/merchivra/actions/runs/46868711837) Java/Compose/Orval缓存/生成漂移/TS PASS，Vitest 97文件477测试通过但误发现 node:test 文件而失败，构建未执行、PG18跳过。本次重命名 Node 专用测试并同步 CI，不删除测试；新 SHA CI 待核。唯一 CFG 下一动作：核实 CFG-02，未 VERIFIED 不领取 CFG-03。V291/R0 BLOCKED，78/100，NO-GO。
+CFG-02 VERIFIED (synthetic)：精确代码 `b7ca9ae815acc68bd18983d2922a393bef859302`；[CI #46871063916](https://github.com/kunlong-luo/merchivra/actions/runs/46871063916) Java/Compose/Orval缓存/生成漂移/TS/Vitest/Next构建 PASS，PG18/完整HTTP SKIPPED；[Pages #46871063937](https://github.com/kunlong-luo/merchivra/actions/runs/46871063937) PASS。前两轮失败及修复见[历史快照](https://github.com/kunlong-luo/merchivra/blob/b7ca9ae815acc68bd18983d2922a393bef859302/docs/current-status.md)。CFG-03 READY，未执行。 本轮仅按维护者回执纠正原生单 Redis 配置及测试/文档，提交 `fix(config): reuse existing Redis for native profiles` CI 待核；未操作本机容器或数据库。V291/R0 BLOCKED，78/100，NO-GO。
 
 ## 当前任务
 
@@ -52,7 +52,7 @@ CFG-02 IMPLEMENTED_PENDING_VERIFICATION：六模块统一 Orval 配置与生成�
 本机测试库功能验收已由维护者报告 9/9 通过；双库目录权限、额外 CONNECT 归属及容器内认证已由维护者报告通过，当前继续使用现有 Redis 密码的无真实数据 R0 启动检查（安全轮换延后），随后 R1 和第3–4步 E1，真实材料必须使用私有安全配置和独立受控环境。
 
 1. 在本地 `git switch main`、`git pull --ff-only`、`git rev-parse HEAD`；记录精确 SHA。按[开发指南](../development.md)及[数据库指南](../deployment/local-spark-db.md)按 INT-005 分开使用 merchivra 测试库与 merchivra_us_r1 真实联调库/同名角色（先修复 R0 认证；破坏性测试仅隔离 disposable 库），Java25/Gradle 与 Next16/pnpm；已有 spark-db 可用 `deploy/compose.spark-db.yaml`，不要和内置 Compose 合并。内置 `deploy/compose.yaml` **强制 Demo=true**，只能测试虚构数据，禁止导入真实材料。真实证据先在应用外的受控本地目录保存，不上传到应用或 Git。
-2. 非 Demo 本地配置 `DEMO_ENABLED=false`，保持 `SPAPI_ENABLED=false`、`SPAPI_OAUTH_ENABLED=false`、`SPAPI_ALLOW_WRITES=false`、真实同步和 Seller/Ads OAuth 均关闭；数据库密码和首次管理员密码只在本地注入（管理员密码至少16位）。共存本机使用 IDEA 的 local profile 或 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`（8081）；前端 `cd apps/web`、`pnpm install --frozen-lockfile`、`pnpm dev`（3001）。若走独立 Compose/普通开发，按对应指南使用 8080/3000，不混用。`curl -i http://127.0.0.1:8081/api/v1/ping` 与 `curl -i http://127.0.0.1:3001/api/v1/ping` 应200且 Spring 身份一致，匿名 `curl -i http://127.0.0.1:3001/api/v1/auth/me` 应401。使用已有 OWNER 本地登录、打开财务/订单/库存/采购、退出后再次检查会话401；短窗口滚动到导航底部并确认轨道隐藏；共享 Redis 不清空、不修改、不启用共享 Session/限流；使用已准备的专用 Redis（基础预检及宿主映射已报告通过，密码轮换待核）。公开测试默认密码仅用于一次性数据库，非一次性/真实材料环境必须以私有配置覆盖，并更换已创建测试账号密码，不把密码/Session 写入验收记录。不得用关闭鉴权解决5xx。
+2. 非 Demo 本地配置 `DEMO_ENABLED=false`，保持 `SPAPI_ENABLED=false`、`SPAPI_OAUTH_ENABLED=false`、`SPAPI_ALLOW_WRITES=false`、真实同步和 Seller/Ads OAuth 均关闭；数据库密码和首次管理员密码只在本地注入（管理员密码至少16位）。共存本机使用 IDEA 的 local profile 或 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`（8081）；前端 `cd apps/web`、`pnpm install --frozen-lockfile`、`pnpm dev`（3001）。若走独立 Compose/普通开发，按对应指南使用 8080/3000，不混用。`curl -i http://127.0.0.1:8081/api/v1/ping` 与 `curl -i http://127.0.0.1:3001/api/v1/ping` 应200且 Spring 身份一致，匿名 `curl -i http://127.0.0.1:3001/api/v1/auth/me` 应401。使用已有 OWNER 本地登录、打开财务/订单/库存/采购、退出后再次检查会话401；短窗口滚动到导航底部并确认轨道隐藏；共享 Redis 不清空、不修改、不启用共享 Session/限流；仅使用现有6379 Redis（逻辑库需核对，真实安全门禁待验）。公开测试默认密码仅用于一次性数据库，非一次性/真实材料环境必须以私有配置覆盖，并更换已创建测试账号密码，不把密码/Session 写入验收记录。不得用关闭鉴权解决5xx。
 3. 通过维护者合法授权的 Seller Central/Ads 官方渠道、供应商、货代、报关、WMS、银行等独立来源在应用外取得单一真实订单相关原始文件；按原始字节计算 SHA-256（Linux `sha256sum`、macOS `shasum -a 256`、Windows PowerShell `Get-FileHash -Algorithm SHA256`）。保存可验证的签发来源、账户/站点、报告版本、行键、授权与更正链；仅哈希匹配不证明签发者。
 4. 仅回传脱敏索引：样本代号、来源类别、币种、期间、文件/行数量、摘要核验结果、签发主体及授权核验 PASS/FAIL/UNKNOWN、独立复核状态、缺失或冲突项；禁止上传真实文件、凭据、银行账号或客户信息。E1 通过后继续同一 V291 的 E2–E5，未证保持 UNKNOWN/hold。样本闭环不代表整期或生产放行。
 
@@ -132,7 +132,7 @@ E1：UNKNOWN
 
 精确基线 [`09bcf01115f620698ac2c59ff42a19eef22d5394`](https://github.com/kunlong-luo/merchivra/commit/09bcf01115f620698ac2c59ff42a19eef22d5394) [快 CI #46847042579](https://github.com/kunlong-luo/merchivra/actions/runs/46847042579) SUCCESS：Java 25 / Gradle tests #143341865806 SUCCESS；Docker Compose / three-service and spark-db modes #143341866251 SUCCESS；React 19 / Next.js 16 #143341866354 SUCCESS；PostgreSQL 18 / real Flyway migrations #143341868151 SKIPPED。 维护者已实际通过双库权限、额外 CONNECT 归属及容器内 R1 密码认证；后续专用 Redis 与配置/宿主应用启动。新 SHA CI 待核。
 
-2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。
+2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 两库/账号/密码仍独立。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
 
 精确基线 [`7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5`](https://github.com/kunlong-luo/merchivra/commit/7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5) [快 CI #46847840580](https://github.com/kunlong-luo/merchivra/actions/runs/46847840580) SUCCESS：React 19 / Next.js 16 #143344582024 SUCCESS；Java 25 / Gradle tests #143344582342 SUCCESS；Docker Compose / three-service and spark-db modes #143344582507 SUCCESS；PostgreSQL 18 / real Flyway migrations #143344583909 SKIPPED。 当前只更新文档；新 SHA CI 待核。
 

@@ -9,7 +9,8 @@ spring:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      password: ${LOCAL_REDIS_PASSWORD}
+      database: ${LOCAL_REDIS_DATABASE:${REDIS_DATABASE:0}}
+      password: ${LOCAL_REDIS_PASSWORD:${REDIS_PASSWORD}}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}

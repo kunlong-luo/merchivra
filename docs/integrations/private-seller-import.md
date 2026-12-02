@@ -15,7 +15,7 @@
 
 维护者最新六项未决回执见 [DEC-001](../governance/decision-register.md)：3PL、Ads独立授权、PingPong数据获取、库存计价、汇率及独立审核均未决定。R0 只处理本机认证/隔离/配置/登录，不等待上述事项。R1 仍需 R0 PASS 与受控出站批准；站点核验与独立应用角色审核分开。Orders/Listing/FBA 及 Finances 不可跳过独立角色复核；未安排审核人员则保持这些步骤 BLOCKED，不模拟审批。不为此重复建库或切换现有端口。
 
-2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。另报告专用 Redis PONG/noeviction、SET NX PX 成功与重放 nil、Lua TIME 通过。最新用户 docker ps 已确认专用实例宿主127.0.0.1:6381映射；密码轮换及实际 Spring 限流仍待核。R1 NOT_RUN。
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。维护者最新纠正仅现有6379 Redis；原专用实例记录不再作为当前事实，实际隔离、凭据与 Spring 限流仍待核。R1 NOT_RUN。
 
 ### A. 已建真实联调库目录权限及容器内认证（维护者报告通过）
 
@@ -54,19 +54,17 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 应各自为同名 owner、LOGIN/非 superuser/createdb/createrole，两个跨库 CONNECT 均 false。若 PUBLIC 或额外授予使其可跨库访问，先核对现有合法使用者，由管理员审查后仅对这两个库撤销不必要 CONNECT，不改其他库/集群配置；禁止以伪造角色或 superuser 绕过。两套库已有数据均不删除；R1 如有既存记录，先只读审计并备份，确认无 Mock/测试凭证污染再真实导入。私有安全备份使用 PG18 pg_dump -Fc，目录700/文件600；pg_restore --list 不是恢复成功，恢复演练在独立临时库执行。当前不搬迁、不清理原测试库。测试环境旧公开密码也应独立轮换；R1 绝不使用公开密码，已有 OWNER 不会被 BOOTSTRAP_PASSWORD 重置，必须通过经验证的安全账户流程轮换并失效旧 Session。
 
-### B. 保留专用 Redis（当前下一动作）
+### B. 复用现有 Redis（当前下一动作）
 
-2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。
+2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 两库/账号/密码仍独立。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
 
-当前直接使用现有密码验证 PING/noeviction；若成功即可继续 C/D 的无真实材料启动检查，不必先轮换。不要向聊天发送密码。下述轮换流程保留为真实接入前的未完成安全检查。
-
-专用实例 `merchivra-redis-us-r1` 已报告基本预检通过，不重建、不 FLUSHDB。执行 `docker ps --filter name=merchivra-redis-us-r1 --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'`，预期宿主映射 `127.0.0.1:6381->6379/tcp`，非外网绑定。曾披露过专用密码，先停 Merchivra、使用私有编辑器轮换该容器自己的配置 `requirepass`（保留持久数据/原策略，不打印秘密），按实际挂载方式安全重启该专用实例并更新本机配置；确保配置实际生效，旧密码拒绝。不能修改 spark-redis 或其他容器。用 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 验证 PING、CONFIG GET maxmemory-policy、随机短期 SET NX PX 重放及 EVAL TIME；只回传 PASS/FAIL。应用限流和 GCRA 尚待实际验证。原创建流程见 [历史快照](https://github.com/kunlong-luo/merchivra/blob/afe0ca692c4594c0bd826d38ec1852797d6d1d00/docs/integrations/private-seller-import.md#b-专用-redis建议-6381先检查端口和容器名未占用)；不为每轮联调建新实例。
+在本机用 `docker ps --filter name=spark-redis` 确认宿主端口；使用 `redis-cli -h 127.0.0.1 -p 6379 --askpass` 进行 PING 与只读 `INFO keyspace` / `CONFIG GET databases`（若获授权）。核对 DB1 是否已分配给其他项目；空库不代表未预留。不清空、迁移、轮换或修改共享实例。只有无真实数据/无出站的 R0 检查可以继续；真实接入仍需独立安全审查，不能以逻辑库替代权限隔离。
 
 ### C. 项目内私有配置（IDEA 直接启动）
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`、`R1_REDIS_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`、`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套密码不可混用。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
+本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`；共享 Redis 填 `REDIS_PASSWORD`，也兼容原 `R1_REDIS_PASSWORD`/`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套 PostgreSQL 密码不可混用；Redis 共用现有密码仅限批准的本机 R0。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
 
-R0 不需要 LWA/Vault；批准后通过 `R1_LWA_CLIENT_ID`、`R1_LWA_CLIENT_SECRET`、`R1_SPAPI_OAUTH_ENCRYPTION_KEY_BASE64` 或显式外部 YAML 注入，Vault Key 固定安全备份。不填写 refresh token 或一次性 import 四项。R1 不继承公开测试密码，真实出站 OFF；Redis 当前密码仅限无真实数据 R0，正式接入前须轮换为未披露专用密码。不自动加载旧 home YAML/us-r1.env。
+R0 不需要 LWA/Vault；批准后通过 `R1_LWA_CLIENT_ID`、`R1_LWA_CLIENT_SECRET`、`R1_SPAPI_OAUTH_ENCRYPTION_KEY_BASE64` 或显式外部 YAML 注入，Vault Key 固定安全备份。不填写 refresh token 或一次性 import 四项。R1 不继承公开测试密码，真实出站 OFF；Redis 当前密码仅限无真实数据 R0，正式接入前须满足原有独立未披露凭据及隔离安全门禁。不自动加载旧 home YAML/us-r1.env。
 
 ### D. R0 本机启动
 
@@ -81,7 +79,7 @@ git rev-parse HEAD
 ./apps/server/gradlew -p apps/server --no-daemon bootRun
 ```
 
-前端另一个终端 `cd apps/web; pnpm dev`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含未披露的专用 Redis 密码及旧密码拒绝验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
+前端另一个终端 `cd apps/web; pnpm dev`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含独立安全凭据、旧密码拒绝、隔离与实际限流验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
 
 ## 3. R1：获明确受控只读批准后，仅 US 站点核验
 
@@ -132,7 +130,7 @@ cd ~/Projects/github/merchivra
 ## 5. 脱敏回执（只提交准备状态）
 
 - 私有应用已注册：YES/NO/UNKNOWN；目标站点：国家或站点代号；LWA三项已在本机准备：YES/NO；Seller ID 已备：YES/NO。
-- 独立数据库/OWNER 安全配置：PASS/FAIL/UNKNOWN；独立 Redis 限流预检：PASS/FAIL/UNKNOWN；真实受控只读批准：PASS/FAIL/UNKNOWN；实际应用角色：Inventory and Order Tracking / Finance and Accounting 分别 PASS/FAIL/UNKNOWN。
+- 独立数据库/OWNER 安全配置：PASS/FAIL/UNKNOWN；Redis 隔离与限流预检：PASS/FAIL/UNKNOWN；真实受控只读批准：PASS/FAIL/UNKNOWN；实际应用角色：Inventory and Order Tracking / Finance and Accounting 分别 PASS/FAIL/UNKNOWN。
 - 若 R1 已在获批环境执行，仅记录本机 SHA、PRIVATE_SELF、导入/站点核验 PASS/FAIL/NOT_RUN、固定错误代码、核验站点数量，禁止回传 Seller ID、UUID、LWA 值、真实响应体、买家信息。
 - 没有批准或材料则 NOT_RUN。E1–E5 仍独立，不把成功连接等同于真实财务签署。
 

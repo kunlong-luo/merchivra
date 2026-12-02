@@ -9,9 +9,10 @@ spring:
   data:
     redis:
       host: 127.0.0.1
-      port: 6381
-      database: 0
-      password: ${R1_REDIS_PASSWORD}
+      port: 6379
+      # Logical separation only; confirm the DB index is reserved before enabling Redis-backed features.
+      database: ${R1_REDIS_DATABASE:1}
+      password: ${R1_REDIS_PASSWORD:${REDIS_PASSWORD}}
 server:
   address: 127.0.0.1
   port: 8081

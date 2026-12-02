@@ -14,7 +14,7 @@
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
 | 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 本机秘密注入；公开旧密码应轮换 |
 | 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；r1 profile + 独立本机秘密注入；不从测试库复制记录 |
-| Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；维护者选择暂不轮换且可复用现有 Redis 密码，仅无真实数据/出站 R0 启动检查；真实接入前仍须独立未披露强密码与旧密码拒绝、验证应用限流。共享6379只用于经批准的非真实用途 |
+| Redis | 维护者纠正：仅现有 spark-redis 6379，不新增实例；local DB0、r1 DB1（先核对索引未占用，可用对应 profile 变量覆盖）；共用密码仅限无真实材料/出站 R0；真实隔离、凭据、限流和受控审批仍待核 |
 | 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
 | 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
 | 资源边界 | 根分区仅21G可用，不重复拉取大型镜像、创建全套服务或运行无关全量测试；按需检查 `df -h /`、`docker system df`，禁止未审查 prune/删卷；CPU/内存快照不代表性能压测结果 |
@@ -86,7 +86,7 @@ PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 
 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；日常测试选 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`、`R1_REDIS_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`、`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套密码不可混用。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
+本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`；共享 Redis 填 `REDIS_PASSWORD`，也兼容原 `R1_REDIS_PASSWORD`/`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套 PostgreSQL 密码不可混用；Redis 共用现有密码仅限批准的本机 R0。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
 
 不再使用 Init R1/Local Config Gradle 任务。共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 仍可使用；也可直接运行 Spring Boot 启动类，Active profiles 留空即 r1，或显式填 local。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`，切换时可加 `--args='--spring.profiles.active=local'`。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
 
@@ -173,4 +173,4 @@ Orval 六模块统一由 `apps/web/orval.config.ts` 配置。`pnpm api:generate`
 
 ### 私有 Seller 应用真实只读联调（V291）
 
-维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；保留原 merchivra 测试库、使用现有 merchivra_us_r1 真实联调库；修复 28P01、验证跨库隔离和安全凭据，继续专用 Redis、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。
+维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；保留原 merchivra 测试库、使用现有 merchivra_us_r1 真实联调库；修复 28P01、验证跨库隔离和安全凭据，继续现有 Redis 无出站启动检查、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。
