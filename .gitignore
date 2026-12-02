@@ -11,6 +11,7 @@ dist/
 *.tsbuildinfo
 # Next.js migration outputs (not source files)
 apps/web/.next/
+/apps/web/next-env.d.ts
 apps/web/out/
 # IDE
 .idea/

@@ -83,7 +83,11 @@ jobs:
       - name: Ensure Orval generated hooks match the reviewed OpenAPI
         run: pnpm run api:check
       - name: Next 16 App Router TS gate (including shared src and generated route types)
-        run: pnpm run typecheck
+        run: |
+          pnpm run typecheck
+          test -f next-env.d.ts
+          test -z "$(git ls-files -- next-env.d.ts)"
+          git check-ignore -q next-env.d.ts
       - name: Unit tests
         run: pnpm run test
       - name: Check synthetic browser fixture syntax (full Chromium on milestone)

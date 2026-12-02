@@ -30,6 +30,10 @@
 
 新增依赖前先查已有实现与成熟维护库，评估授权许可、维护状态、CVE、体积与升级成本。仅为领域特殊逻辑自研；不要为了“重构”建第二套财务来源、数据库、租户或通用请求层。新操作优先沿用真实 Spring Controller → OpenAPI → Orval → Zod 的合同链。Orval 六模块只维护 `apps/web/orval.config.ts`；按模块原生 `--project` 生成，四组签入产物保留 Git 漂移门禁，采购/手工费用忽略产物由 `api:ensure` 验证输入及完整输出哈希，不手改生成物，不改同源 mutator。**V64 固定九操作契约**不能在未完成独立合同变更验证时被无意扩大。
 
+### Next.js 生成声明（2026-12-03）
+
+`apps/web/next-env.d.ts`、`.next/`、`*.tsbuildinfo` 为生成物，不签入 Git、不手改；保留 `tsconfig.next.json` 的 include。现有 `pnpm typecheck` 先 `next typegen` 再执行两套 TS 检查；Orval 的生成前置钩子保持不变。Next 开发/构建自动重建声明，CI 核实生成且未追踪。此为单项工程维护，不改变 CFG 队列、数据库、真实业务或生产门禁。
+
 ### 后端配置命名
 
 Spring Boot 原生属性遵循框架命名，内部业务属性保留 `merchivra.*` 命名空间；宿主机外部变量优先用领域前缀（`DB_*`、`REDIS_*`、`SPAPI_*`、`EVIDENCE_AV_*`），单位后缀明确，布尔名表达实际开关。后端 YAML 只保留短名；Docker Compose 保持既有宿主机输入契约并显式映射至短名，CI 的运行时输入同样按短名注入，生产检查拒绝残留的旧容器变量。不得混用宿主机旧名与短名。不要为简化命名而重命名内部 Spring 属性、修改安全默认值或提交真实凭据。本机使用原生 active profile，local/R1 凭据经独立本机环境变量注入；既有 `config/private/` YAML 可显式通过 SPRING_CONFIG_ADDITIONAL_LOCATION 加载（Git/Docker 排除），不再强制导入或依赖工作目录，秘密不进 resources/JAR。具体入口见[开发指南](../development.md)。
