@@ -1,6 +1,6 @@
 # DEP-001 · 部署架构与信任边界
 
-> **当前部署技术基线：2026-11-21 / V191**。默认 `web` 为 React 19 / Next.js 16 standalone Node，Node 24 + pnpm 12.20.0 构建。Vite/Nginx 仅显式回退或 GitHub Pages 虚构展示；旧“Web UI / Nginx”默认拓扑不再适用。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) 仍 NO-GO。
+> **当前部署技术基线：2026-11-21 / V191**。默认 `web` 为 React 19 / Next.js 16 standalone Node，Node 24 + pnpm 12.23.0 构建。Vite/Nginx 仅显式回退或 GitHub Pages 虚构展示；旧“Web UI / Nginx”默认拓扑不再适用。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) 仍 NO-GO。
 
 ## 本地真实代码拓扑
 

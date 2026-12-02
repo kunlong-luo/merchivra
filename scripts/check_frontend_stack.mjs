@@ -6,7 +6,7 @@ const root=resolve(import.meta.dirname,'..')
 const web=join(root,'apps','web')
 const manifest=JSON.parse(readFileSync(join(web,'package.json'),'utf8'))
 const lockfile=join(web,'pnpm-lock.yaml')
-if(manifest.packageManager!=='pnpm@12.20.0' || !existsSync(lockfile)){
+if(manifest.packageManager!=='pnpm@12.23.0' || !existsSync(lockfile)){
   throw new Error('Expected the pinned pnpm package manager and an installed lockfile')
 }
 if(existsSync(join(web,'package-lock.json'))){
@@ -40,4 +40,4 @@ for(const path of relevant){
 if(rejected.length||vue.length||old.length){
   throw new Error(JSON.stringify({unwantedPackages:rejected,vueFiles:vue,oldCommands:old}))
 }
-console.log('PASS V191: pnpm@12.20.0 frozen-lockfile, no old lockfile/CLI or Vue dependencies')
+console.log('PASS V191: pnpm@12.23.0 frozen-lockfile, no old lockfile/CLI or Vue dependencies')

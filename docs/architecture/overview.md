@@ -23,7 +23,7 @@ flowchart LR
 | --- | --- |
 | JVM/服务 | Java 25、Gradle Wrapper、Spring Boot 4.1.2、Spring Security Session/CSRF、Springdoc/OpenAPI |
 | 数据 | PostgreSQL 18、Flyway 只前进迁移、租户/Marketplace 约束、不变审计；Redis 8 可选 |
-| Web | Next.js 16.4.5 App Router、React 19、TypeScript 6、Node 24、**pnpm 12.20.0** |
+| Web | Next.js 16.4.5 App Router、React 19、TypeScript 6、Node 24、**pnpm 12.23.0** |
 | 表格/客户端 | TanStack Query/Table、Orval、Zod、Base UI；原币和 UNKNOWN/Mock 状态不混淆 |
 | 部署/验收 | 本地 Docker Compose、Next Node standalone、PG18/HTTP/Chromium/A3；无自动公网发布 |
 | 不再采用 | Vue 系列、Maven 构建、PostgreSQL 17 版本、默认 Vite ERP 部署 |

@@ -2,7 +2,7 @@
 
 **Open-source, self-hosted, pre-alpha ERP.** Its central goal is **auditable, complete SKU/order/period net profit**, not a plausible-looking profit number with missing costs. The project is usable for **isolated development and synthetic tests only**; it is **not approved for production**.
 
-**Verified baseline (2026-11-24).** Java 25, Spring Boot 4.1.2, **Gradle** (no Maven), PostgreSQL 18/Flyway; React 19, **Next.js 16.4.5** App Router, Node 24 and **pnpm 12.20.0 only** (not npm). Next.js is the sole authenticated ERP frontend. Vite is retained only for synthetic GitHub Pages and test tooling.
+**Verified baseline (2026-11-24).** Java 25, Spring Boot 4.1.2, **Gradle** (no Maven), PostgreSQL 18/Flyway; React 19, **Next.js 16.4.5** App Router, Node 24 and **pnpm 12.23.0 only** (not npm). Next.js is the sole authenticated ERP frontend. Vite is retained only for synthetic GitHub Pages and test tooling.
 
 - Independent maturity: see the [current assessment](docs/current-status.md) and [score history](docs/governance/project-scorecard-v231-2026-11-24.md). Not a production-readiness percentage.
 - **True profit is not verified**: `realizedNetProfit=null`; Amazon Seller/Ads live OAuth is **OFF**; independent bank, freight, customs, WMS and refund COGS evidence plus G1/DEC accounting approval are missing. Production [#104](https://github.com/kunlong-luo/merchivra/issues/104) remains **NO-GO**.

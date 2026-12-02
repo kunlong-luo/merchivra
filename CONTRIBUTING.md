@@ -10,7 +10,7 @@
 | --- | --- |
 | 后端 | Java 25、Spring Boot 4.1.2、Gradle Wrapper、PostgreSQL 18 + Flyway |
 | 前端 | React 19、Next.js 16.4.5 App Router、TypeScript 6、Node 24 |
-| 包管理 | **pnpm 12.20.0**，唯一锁文件 `apps/web/pnpm-lock.yaml`，不再维护另一个 JS lockfile |
+| 包管理 | **pnpm 12.23.0**，唯一锁文件 `apps/web/pnpm-lock.yaml`，不再维护另一个 JS lockfile |
 | API/组件 | Springdoc/OpenAPI + Orval、Zod、TanStack Query/Table、Base UI |
 | 运行 | 唯一认证前端 Next 独立 Node；Vite 仅用于 Pages 虚构展示与测试；Redis 可选 |
 
@@ -23,7 +23,7 @@ git pull --ff-only origin main
 # 后端（Java 25）
 ./apps/server/gradlew -p apps/server --no-daemon test
 
-# 前端（Node 24，pnpm 12.20.0）
+# 前端（Node 24，pnpm 12.23.0）
 cd apps/web
 corepack enable
 pnpm install --frozen-lockfile

@@ -1,6 +1,6 @@
 # Merchivra 开发指南（CURRENT · 2026-11-22 / V195）
 
-> **2026-11-21 的当前规范**：Java 25 / Spring Boot 4.1.2 / Gradle Wrapper / PostgreSQL 18；React 19 + **Next.js 16.4.5 App Router**；Node 24 + **pnpm 12.20.0（只用这一种前端包管理器）**。默认本地 `web` 为 Next Node，不是 Vite SPA。项目处于 pre-alpha、生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) NO-GO，Seller/Ads OAuth 和真实写入禁止启用。完整状态见 [当前事实基线](current-status.md)。
+> **2026-11-21 的当前规范**：Java 25 / Spring Boot 4.1.2 / Gradle Wrapper / PostgreSQL 18；React 19 + **Next.js 16.4.5 App Router**；Node 24 + **pnpm 12.23.0（只用这一种前端包管理器）**。默认本地 `web` 为 Next Node，不是 Vite SPA。项目处于 pre-alpha、生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) NO-GO，Seller/Ads OAuth 和真实写入禁止启用。完整状态见 [当前事实基线](current-status.md)。
 
 ## 维护者长期本机环境（最新用户回执）
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | 本机 | Pop!_OS 24.04 LTS（noble，x86_64）；Intel Core i5-13500H，16逻辑CPU；内存31GiB（快照可用13GiB），swap31GiB；根分区98G，已用73G、可用21G（79%） |
 | 工具 | IDEA；Temurin Java25.0.4 / SDKMAN 25.0.4-tem；Node24.20.0；pnpm12.23.0；Git2.56.1；Docker29.10.1 / Compose5.8.1 |
-| 版本约束 | 实际 pnpm12.23.0 不等于仓库 pin12.20.0；当前仍遵循 packageManager/CI 固定12.20.0，独立升级任务方可修改版本或锁文件 |
+| 版本约束 | 实际 pnpm12.23.0 与本轮仓库 pin12.23.0 对齐；保持唯一锁文件及冻结安装，CI/Docker 随 packageManager 固定版本 |
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
 | 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `apps/server/config/private/local.yml`；公开旧密码应轮换 |
 | 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `apps/server/config/private/r1.yml`，r1 profile 自动必需导入；不从测试库复制记录 |
@@ -24,7 +24,7 @@
 ## 1. 安装和版本约束
 
 - JDK **25**，Spring Boot **4.1.2**，使用 `apps/server/gradlew`（不要新建 Maven/pom）。
-- Node **24.x**（`apps/web/.nvmrc`），通过 Corepack 提供 `package.json` 固定的 pnpm **12.20.0**。
+- Node **24.x**（`apps/web/.nvmrc`），通过 Corepack 提供 `package.json` 固定的 pnpm **12.23.0**。
 - PostgreSQL **18**；使用 [内置 Compose](deployment/local-spark-db.md) 或经专有角色隔离的 spark-db；Redis 8 是可选项。
 - Web 依赖只从 `apps/web/pnpm-lock.yaml` 进行冻结安装。Next 16 是 App Router，Vite 仅为公开 Pages 静态构建（非认证 ERP）；前端请求通过 Next `/api` rewrite 访问 Spring Boot。
 

@@ -7,7 +7,7 @@
 | 领域 | 现行选择 |
 |---|---|
 | 后端 | Java 25、Spring Boot 4.1.2、Gradle Wrapper、MVC/Actuator/JDBC/Validation；PostgreSQL18、Flyway 前向迁移 |
-| 前端 | React19、Next.js 16.4.5 App Router、Node24、pnpm12.20.0；TanStack React Query/Table、Zod、Base UI、Vitest；Vite 仅显式回退或虚构展示 |
+| 前端 | React19、Next.js 16.4.5 App Router、Node24、pnpm12.23.0；TanStack React Query/Table、Zod、Base UI、Vitest；Vite 仅显式回退或虚构展示 |
 | 外部 API | Amazon 官方 SDK、Springdoc 实际 Controller 合同、Orval 生成客户端；不维护第二份手写通用 SDK |
 | 安全与可靠性 | 复用既有 Session/CSRF/tenant/Marketplace/Owner 与限流机制；Redis 按批准范围使用；禁止把通用重试等同于财务幂等 |
 

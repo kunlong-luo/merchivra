@@ -2,7 +2,7 @@
 
 以**可审计的订单、SKU、期间全成本与真实净利润**为核心目标的自托管 ERP，目前属于 **pre-alpha**，仅可在本地/隔离测试环境使用，**尚未批准生产上线**。
 
-**技术基线（2026-11-24）**：Java 25、Spring Boot 4.1.2、**Gradle**、PostgreSQL 18/Flyway；React 19、**Next.js 16.4.5 App Router**、Node 24、**pnpm 12.20.0（唯一前端包管理器，不用 npm）**。Next.js 是唯一认证 ERP 前端；Vite 仅用于 GitHub Pages **虚构展示**与测试工具链。
+**技术基线（2026-11-24）**：Java 25、Spring Boot 4.1.2、**Gradle**、PostgreSQL 18/Flyway；React 19、**Next.js 16.4.5 App Router**、Node 24、**pnpm 12.23.0（唯一前端包管理器，不用 npm）**。Next.js 是唯一认证 ERP 前端；Vite 仅用于 GitHub Pages **虚构展示**与测试工具链。
 
 - 独立成熟度：[当前状态](docs/current-status.md) 与[评分记录](docs/governance/project-scorecard-v231-2026-11-24.md)，不是生产就绪比例。
 - **真实净利润仍不能确认**：`realizedNetProfit=null`；真实 Amazon Seller/Ads OAuth **关闭**，真实银行、货代、关税、独立 WMS、退款实际 COGS 与 G1/DEC 财务口径未核证；生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**。

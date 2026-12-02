@@ -22,7 +22,7 @@
 | JVM/API | Java 25 · Spring Boot 4.1.2 · Gradle Wrapper · Spring Security · Springdoc | Maven、第二个登录权限体系 |
 | 数据 | PostgreSQL 18 · Flyway 新增迁移 · Spring JDBC / BigDecimal | PG17 目标回退、直接覆盖已发布 Flyway、Redis 作为财务事实源 |
 | Web | React 19 · Next.js 16.4.5 App Router · TS6 · Node24 | Vue/Nuxt、Vite 认证 ERP、前端伪造后端身份 |
-| 包管理 | pnpm 12.20.0 · 唯一 `apps/web/pnpm-lock.yaml` | 第二份 JS 锁文件、混用其它 JS 包管理 CLI |
+| 包管理 | pnpm 12.23.0 · 唯一 `apps/web/pnpm-lock.yaml` | 第二份 JS 锁文件、混用其它 JS 包管理 CLI |
 | UI/API | Base UI · TanStack Query/Table · Zod · Springdoc/Orval | 无必要的自研 UI 套件、手写重复 API/Hook/DTO |
 | 部署 | Next Node 3000 + Spring 8080 + PG18；Redis 8 按需 | 在 Pages 上开放真实 ERP；用公开 Actuator 代替私有健康检查 |
 
