@@ -75,7 +75,7 @@ jobs:
       - name: Orval lifecycle cache and clean ignored-client generation
         working-directory: apps/web
         run: |
-          node --test scripts/ensure-orval-generated.test.mjs
+          node --test scripts/ensure-orval-generated.node-test.mjs
           pnpm run api:ensure
           pnpm run api:ensure | grep -F 'cache hit'
       - name: Ensure Orval generated hooks match the reviewed OpenAPI

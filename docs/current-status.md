@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-02 IMPLEMENTED_PENDING_VERIFICATION：基线 `dd483a53b37de15b44220568e272f1e3b2ad16d8` [CI #46867508955](https://github.com/kunlong-luo/merchivra/actions/runs/46867508955) SUCCESS。六模块合并至唯一 Orval 配置；全量/按模块/生命周期统一生成，采购与手工费用缓存核验输入和完整输出；保持四组签入漂移门禁、六份合同及安全 mutator 不变。首轮 `87badda05d5acf13f2800533f85eb38472289f5c` [CI #46868482859](https://github.com/kunlong-luo/merchivra/actions/runs/46868482859) 前端静态守卫 FAIL（旧脚本名，Orval/TS/测试/构建未执行）；本次同步守卫并保留全部约束，新 SHA CI 待核。唯一 CFG 下一动作：验证该精确提交生成、缓存、类型、单测、构建及 CI，成功后领取 CFG-03。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
+- CFG-02 IMPLEMENTED_PENDING_VERIFICATION：六模块统一 Orval 配置与生成，合同/安全 mutator 不变。首轮 [#46868482859](https://github.com/kunlong-luo/merchivra/actions/runs/46868482859) 旧守卫失败，已修复；第二轮 `84bb1c821699913292e0862c1b169298e0a7bcd5` [#46868711837](https://github.com/kunlong-luo/merchivra/actions/runs/46868711837) Java/Compose/Orval缓存/生成漂移/TS PASS，Vitest 97文件477测试通过但误发现 node:test 文件而失败，构建未执行、PG18跳过。本次重命名 Node 专用测试并同步 CI，不删除测试；新 SHA CI 待核。唯一 CFG 下一动作：核实 CFG-02，未 VERIFIED 不领取 CFG-03。V291/R0 BLOCKED，78/100，NO-GO。
 - CFG-01 已 VERIFIED (synthetic)，精确 SHA `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`，完整证据见 [现行计划](roadmap/current-plan.md)。
 
 ## 当前任务交接
