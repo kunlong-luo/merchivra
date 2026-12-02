@@ -4,7 +4,7 @@
 
 ## 维护者长期本机环境（最新用户回执）
 
-个人自用、US 单店、FBA+FBM、100 SKU/日100单以内为设计参考，不是硬上限或实测 SLO。2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），local/r1 只是运行模式，不再要求 `merchivra_us_r1`。两模式共用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
+个人自用、US 单店、FBA+FBM、100 SKU/日100单以内为设计参考，不是硬上限或实测 SLO。2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一原生 Profile 为 local（已退役 r1 配置），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
 
 | 项目 | 维护者报告的实际环境 / 约定 |
 | --- | --- |
@@ -13,8 +13,8 @@
 | 版本约束 | 实际 pnpm12.23.0 与本轮仓库 pin12.23.0 对齐；保持唯一锁文件及冻结安装，CI/Docker 随 packageManager 固定版本 |
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
 | PostgreSQL | spark-postgres 5432 / `merchivra` 库及同名低权限角色；两个原生模式均使用现有库和密码；真实接入前审计/备份 |
-| Redis | 维护者纠正：仅现有 spark-redis 6379，不新增实例；local DB0、r1 DB1（先核对索引未占用，可用对应 profile 变量覆盖）；共用密码仅限无真实材料/出站 R0；真实隔离、凭据、限流和受控审批仍待核 |
-| 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
+| Redis | 维护者纠正：仅现有 spark-redis 6379，不新增实例；默认 DB0（先核对索引未占用，可用 REDIS_DATABASE 覆盖）；共用密码仅限无真实材料/出站 R0；真实隔离、凭据、限流和受控审批仍待核 |
+| 原生端口 | 唯一原生 local，后端8081/前端3001；启动前确认实际数据库，不运行两套同端口服务 |
 | 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
 | 资源边界 | 根分区仅21G可用，不重复拉取大型镜像、创建全套服务或运行无关全量测试；按需检查 `df -h /`、`docker system df`，禁止未审查 prune/删卷；CPU/内存快照不代表性能压测结果 |
 
@@ -53,7 +53,7 @@ docker compose --env-file .env -f deploy/compose.yaml ps
 | Amazon | `SPAPI_*`、`LWA_*` |
 | 自动化与核证 | `OPS_*`、`ORDERS_SYNC_*`、`CATALOG_SYNC_*`、`FINANCES_SYNC_*`、`PROFIT_REPORT_*`、`EXTERNAL_ISSUER_*`、`TEAM_ENABLED`、`CONTRACT_EXPORT_ENABLED` |
 
-后端 `application.yml` 与 `application-local.yml` 只使用短名，不再有旧环境变量占位符；原有 IDEA/宿主机环境变量应改成上表短名，删除旧项（Spring relaxed binding 可能仍识别部分旧名，不依赖该行为）。现有 `.env.example` 是 Docker Compose 输入模板，保持已有输入名；Compose 在 server 环境中显式映射为短名，生产门禁校验实际容器环境。Next 的 `MERCHIVRA_API_INTERNAL_URL` 和隔离测试脚本自身环境变量不在本次范围。扫描 HOST 继续使用 `EVIDENCE_AV_HOST`；生产强制扫描，空主机拒绝启动，非 Demo 未启用扫描仍拒绝原件传输。所有真实 Amazon 开关保持关闭，主配置包含维护者指定的公开测试数据库与 Redis 默认密码，local profile 继承该值；Compose 显式注入密码；主配置另有公开的一次性本机管理员测试默认值，Amazon 密钥仍无默认值。宿主机默认只监听 loopback；Compose 容器内部显式监听全部接口，但宿主机发布端口保持 loopback。不得将公开测试密码用于非一次性环境。
+后端 `application.yml` 与 `application-local.yml` 只使用短名，不再有旧环境变量占位符；原有 IDEA/宿主机环境变量应改成上表短名，删除旧项（Spring relaxed binding 可能仍识别部分旧名，不依赖该行为）。现有 `.env.example` 是 Docker Compose 输入模板，保持已有输入名；Compose 在 server 环境中显式映射为短名，生产门禁校验实际容器环境。Next 的 `MERCHIVRA_API_INTERNAL_URL` 和隔离测试脚本自身环境变量不在本次范围。扫描 HOST 继续使用 `EVIDENCE_AV_HOST`；生产强制扫描，空主机拒绝启动，非 Demo 未启用扫描仍拒绝原件传输。所有真实 Amazon 开关保持关闭，主配置包含维护者指定的公开测试数据库与 Redis 默认密码，local profile 必须显式注入现有库密码和 Redis 密码，不继承公开测试值；Compose 显式注入密码；主配置另有公开的一次性本机管理员测试默认值，Amazon 密钥仍无默认值。宿主机默认只监听 loopback；Compose 容器内部显式监听全部接口，但宿主机发布端口保持 loopback。不得将公开测试密码用于非一次性环境。
 
 ## 3. 分别启动开发进程
 
@@ -79,17 +79,17 @@ pnpm install --frozen-lockfile
 PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 ```
 
-**Next.js 在 127.0.0.1:3000**，本地后端在 **127.0.0.1:8080**；本段显式指定 8080 后端，`next.config.ts` 将 `/api/**` 同源代理至后端。8080 不可用时前端不会凭空提供真实业务数据。普通本机 r1/local 直接使用 `pnpm dev`（3001→8081）；旧 Vite 认证入口已删除。
+**Next.js 在 127.0.0.1:3000**，本地后端在 **127.0.0.1:8080**；本段显式指定 8080 后端，`next.config.ts` 将 `/api/**` 同源代理至后端。8080 不可用时前端不会凭空提供真实业务数据。普通本机 local 直接使用 `pnpm dev`（3001→8081）；旧 Vite 认证入口已删除。
 
-### 与 spark-iot-farm 共存：项目内 local / r1 profile（推荐 Pop!_OS）
+### 与 spark-iot-farm 共存：项目内 local profile（推荐 Pop!_OS）
 
-维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；日常测试选 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
+维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: local`；IDEA 直接启动自动加载 `application-local.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；本机统一 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，两个模式均填现有 merchivra 库的 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`；旧 R1_DB_PASSWORD 不再读取）；共享 Redis 填 `REDIS_PASSWORD`，也兼容原 `R1_REDIS_PASSWORD`/`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。旧私有 YAML 若覆盖 url/username/password，须先确认指向现有 merchivra 而不是旧 R1 库；Redis 共用现有密码仅限批准的本机 R0。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
+本机凭据：IDEA Run → Edit Configurations → Environment variables，填现有库的 `DB_PASSWORD` 和 `REDIS_PASSWORD`（兼容 LOCAL_DB_PASSWORD/LOCAL_REDIS_PASSWORD）。Redis 默认 DB0，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖，先核对索引归属。空库首次登录才设置 `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD`（兼容 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。若使用私有 YAML，显式设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/local.yml`，文件600/目录700，Git/Docker 排除。旧 r1 私有文件不自动加载、不删除；核对连接目标后人工迁移必要秘密，删除旧 Active profiles=r1 和旧外部配置路径。真实密码不得进入 Git、聊天或命令行参数。
 
-不再使用 Init R1/Local Config Gradle 任务。共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 仍可使用；也可直接运行 Spring Boot 启动类，Active profiles 留空即 r1，或显式填 local。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`，切换时可加 `--args='--spring.profiles.active=local'`。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
+仅保留共享 Gradle 运行配置 `Merchivra Local (spark-db)`；也可直接运行 Spring Boot 启动类，Active profiles 留空或填 local。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`。旧 r1 启动配置已退役。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
 
-宿主机可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（base/default 公开测试值仅限 disposable 库；原生 local/r1 必须显式注入现有库的私有密码）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
+宿主机可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（base/default 公开测试值仅限 disposable 库；原生 local 必须显式注入现有库的私有密码）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
 
 如已有其他应用占用 8080/3000，可在项目内的 `apps/server/config/private/local.yml` 设置以下本地覆盖（真实密码自行填入；仅文件所有者可读写）：
 
@@ -110,7 +110,7 @@ merchivra:
     enabled: false
 ```
 
-仓库内置 `application-local.yml` 默认连接 127.0.0.1:5432/merchivra 和 127.0.0.1:6379，后端只监听 127.0.0.1:8081，可通过显式 SPRING_CONFIG_ADDITIONAL_LOCATION 读取上述用户私有 YAML（设置 `chmod 700 apps/server/config/private; chmod 600 apps/server/config/private/local.yml`）。IDEA 导入 Gradle 项目后直接选择共享运行配置 `Merchivra Local (spark-db)`；或者在已有 Spring Boot 运行配置将 Active profiles 设为 `local`，或执行 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`。删去冲突的旧启动参数（尤其是已有短密码的 BOOTSTRAP_PASSWORD 或旧私有 YAML）；主配置提供符合16位校验的公开一次性测试管理员与工作空间默认值。仅空 local_credential 表会初始化，已有账号不会被重置。非一次性环境必须显式覆盖这些公开测试值。主配置中的数据库/Redis 默认密码仅是维护者明确要求公开的测试值，未经实际认证验证，任何非一次性环境或共享服务的真实密码必须使用私有 YAML 或环境覆盖；默认 Session/限流关闭；不得清空/改动共享实例。保持 Seller/Ads OAuth、同步、真实写入关闭，非 Demo 未核证文件仍不能传输。
+仓库内置 `application-local.yml` 默认连接 127.0.0.1:5432/merchivra 和 127.0.0.1:6379，后端只监听 127.0.0.1:8081，可通过显式 SPRING_CONFIG_ADDITIONAL_LOCATION 读取上述用户私有 YAML（设置 `chmod 700 apps/server/config/private; chmod 600 apps/server/config/private/local.yml`）。IDEA 导入 Gradle 项目后直接选择共享运行配置 `Merchivra Local (spark-db)`；或者在已有 Spring Boot 运行配置将 Active profiles 设为 `local`，或执行 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`。删去冲突的旧启动参数（尤其是已有短密码的 BOOTSTRAP_PASSWORD 或旧私有 YAML）；local 默认不创建测试管理员；仅 base/default disposable 测试配置保留公开默认值。仅空 local_credential 表会初始化，已有账号不会被重置。非一次性环境必须显式覆盖这些公开测试值。主配置中的数据库/Redis 默认密码仅是维护者明确要求公开的测试值，未经实际认证验证，任何非一次性环境或共享服务的真实密码必须使用私有 YAML 或环境覆盖；默认 Session/限流关闭；不得清空/改动共享实例。保持 Seller/Ads OAuth、同步、真实写入关闭，非 Demo 未核证文件仍不能传输。
 
 前端直接使用统一 Next 开发命令（本地 3001，自动代理 8081）：
 

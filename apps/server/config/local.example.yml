@@ -1,6 +1,7 @@
 # Optional external YAML: copy privately, chmod 600, select explicitly with SPRING_CONFIG_ADDITIONAL_LOCATION.
-# Existing merchivra database, offline operation only. No real Amazon credentials.
-# Synthetic/destructive tests must use a separate disposable database.
+# Existing merchivra database and safety switches come from application-local.yml.
+# Use existing merchivra role password. Do not store secrets in this example.
+# No refresh token or one-shot import fields here.
 spring:
   datasource:
     password: ''
@@ -9,5 +10,13 @@ spring:
       password: ''
 merchivra:
   bootstrap:
+    # On a new empty database, set a distinct login and >=16-character password.
+    # Clear both after initial login; existing OWNER is not reset by bootstrap.
     username: ''
     password: ''
+  spapi:
+    # Fill only for the approved private read-only trial.
+    lwa-client-id: ''
+    lwa-client-secret: ''
+    oauth:
+      encryption-key-base64: ''

@@ -1,4 +1,5 @@
-# Native Pop!_OS / shared spark-db development only. Activate explicitly.
+# Sole native profile for the existing merchivra database and spark-redis.
+# All real access is OFF; approved one-shot integration uses explicit CLI overrides.
 # Container and CI select base/default explicitly. Credentials are local-only.
 spring:
   datasource:
@@ -10,14 +11,66 @@ spring:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
       database: ${LOCAL_REDIS_DATABASE:${REDIS_DATABASE:0}}
-      password: ${LOCAL_REDIS_PASSWORD:${REDIS_PASSWORD}}
+      password: ${REDIS_PASSWORD:${LOCAL_REDIS_PASSWORD}}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8081}
+management:
+  health:
+    redis:
+      enabled: true
 merchivra:
   bootstrap:
-    username: ${LOCAL_BOOTSTRAP_USERNAME:}
-    password: ${LOCAL_BOOTSTRAP_PASSWORD:}
-# Existing optional Redis switches, Amazon gates and evidence checks are
-# inherited unchanged. Never enable shared Redis sessions by default.
+    username: ${LOCAL_BOOTSTRAP_USERNAME:${BOOTSTRAP_USERNAME:}}
+    password: ${LOCAL_BOOTSTRAP_PASSWORD:${BOOTSTRAP_PASSWORD:}}
+    tenant-name: Merchivra
+  demo:
+    enabled: false
+  redis:
+    sessions-enabled: false
+  team:
+    enabled: false
+  spapi:
+    enabled: false
+    sandbox: true
+    allow-writes: false
+    private:
+      enabled: false
+    private-import:
+      enabled: false
+    verification:
+      enabled: false
+    rate-limit:
+      enabled: false
+      approved-bursts: ''
+    oauth:
+      enabled: false
+      encryption-key-base64: ${SPAPI_OAUTH_ENCRYPTION_KEY_BASE64:}
+      encryption-keyring: ''
+      active-key-version: 1
+    lwa-client-id: ${LWA_CLIENT_ID:}
+    lwa-client-secret: ${LWA_CLIENT_SECRET:}
+    orders-role-review:
+      enabled: false
+    finances-role-review:
+      enabled: false
+    reports:
+      enabled: false
+      scheduler-enabled: false
+  orders-sync:
+    mode: MOCK
+    enabled: false
+    live-approved: false
+    scheduler-enabled: false
+  catalog-sync:
+    enabled: false
+    scheduler-enabled: false
+  finances-sync:
+    enabled: false
+    scheduler-enabled: false
+  operations:
+    scheduler-enabled: false
+  finance:
+    profit-report:
+      scheduler-enabled: false

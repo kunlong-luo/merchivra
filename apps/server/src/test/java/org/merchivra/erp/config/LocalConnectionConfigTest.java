@@ -98,7 +98,7 @@ class LocalConnectionConfigTest {
 
     @Test
     void yamlContainsNoLegacyEnvironmentPlaceholders() throws IOException {
-        for (String resource : new String[]{"application.yml", "application-local.yml", "application-r1.yml"}) {
+        for (String resource : new String[]{"application.yml", "application-local.yml"}) {
             try (var in = new ClassPathResource(resource).getInputStream()) {
                 String yaml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                 org.junit.jupiter.api.Assertions.assertFalse(yaml.contains("MERCHIVRA_"));
@@ -142,33 +142,43 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void activeR1LoadsWithoutPrivateFileOrWorkingDirectory(@TempDir Path module) {
+    void activeLocalLoadsWithoutPrivateFileOrWorkingDirectory(@TempDir Path module) {
         try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                 "--user.dir=" + module.resolve("absent"),
-                "--DB_PASSWORD=synthetic-existing-db", "--R1_REDIS_PASSWORD=synthetic-r1-redis")) {
+                "--DB_PASSWORD=synthetic-existing-db", "--REDIS_PASSWORD=synthetic-redis")) {
             var env = ctx.getEnvironment();
-            assertTrue(java.util.Arrays.asList(env.getActiveProfiles()).contains("r1"));
+            assertTrue(java.util.Arrays.asList(env.getActiveProfiles()).contains("local"));
             assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
             assertEquals("merchivra", env.getProperty("spring.datasource.username"));
             assertEquals("synthetic-existing-db", env.getProperty("spring.datasource.password"));
             assertEquals("6379", env.getProperty("spring.data.redis.port"));
-            assertEquals("1", env.getProperty("spring.data.redis.database"));
-            assertEquals("synthetic-r1-redis", env.getProperty("spring.data.redis.password"));
+            assertEquals("0", env.getProperty("spring.data.redis.database"));
+            assertEquals("synthetic-redis", env.getProperty("spring.data.redis.password"));
             assertEquals("", env.getProperty("merchivra.bootstrap.password"));
             assertEquals("", env.getProperty("merchivra.bootstrap.username"));
             assertEquals("8081", env.getProperty("server.port"));
-            for (String gate : new String[]{"merchivra.spapi.enabled", "merchivra.spapi.oauth.enabled",
+            assertEquals("true", env.getProperty("management.health.redis.enabled"));
+            assertEquals("true", env.getProperty("merchivra.spapi.sandbox"));
+            assertEquals("MOCK", env.getProperty("merchivra.orders-sync.mode"));
+            org.junit.jupiter.api.Assertions.assertFalse(new ClassPathResource("application-r1.yml").exists());
+            for (String gate : new String[]{"merchivra.demo.enabled", "merchivra.redis.sessions-enabled", "merchivra.team.enabled",
+                    "merchivra.spapi.rate-limit.enabled", "merchivra.spapi.private.enabled",
+                    "merchivra.spapi.enabled", "merchivra.spapi.oauth.enabled",
                     "merchivra.spapi.allow-writes", "merchivra.spapi.private-import.enabled",
                     "merchivra.spapi.verification.enabled", "merchivra.orders-sync.enabled",
                     "merchivra.catalog-sync.enabled", "merchivra.finances-sync.enabled",
-                    "merchivra.spapi.reports.enabled", "merchivra.spapi.reports.scheduler-enabled"}) {
+                    "merchivra.spapi.reports.enabled", "merchivra.spapi.reports.scheduler-enabled",
+                    "merchivra.spapi.orders-role-review.enabled", "merchivra.spapi.finances-role-review.enabled",
+                    "merchivra.orders-sync.live-approved", "merchivra.orders-sync.scheduler-enabled",
+                    "merchivra.catalog-sync.scheduler-enabled", "merchivra.finances-sync.scheduler-enabled",
+                    "merchivra.operations.scheduler-enabled", "merchivra.finance.profit-report.scheduler-enabled"}) {
                 assertEquals("false", env.getProperty(gate), gate);
             }
         }
     }
 
     @Test
-    void explicitProfilesOverrideActiveR1(@TempDir Path module) {
+    void explicitProfilesOverrideActiveLocal(@TempDir Path module) {
         try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                 "--spring.profiles.active=local", "--user.dir=" + module,
                 "--LOCAL_DB_PASSWORD=synthetic-local-only", "--LOCAL_REDIS_PASSWORD=synthetic-local-redis")) {
@@ -192,9 +202,9 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void nativeProfilesReuseOneRedisPasswordAndAllowReservedDatabaseOverride() {
-        for (String profile : new String[]{"local", "r1"}) {
-            String prefix = profile.equals("local") ? "LOCAL" : "R1";
+    void localUsesRedisPasswordAndAllowsReservedDatabaseOverride() {
+        for (String profile : new String[]{"local"}) {
+            String prefix = "LOCAL";
             try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                     "--spring.profiles.active=" + profile,
                     "--DB_PASSWORD=synthetic-db",
@@ -214,8 +224,8 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void bothNativeProfilesAcceptExistingLocalPasswordButIgnoreOldR1DatabasePassword() {
-        for (String profile : new String[]{"local", "r1"}) {
+    void localAcceptsExistingLocalPasswordButIgnoresRetiredR1Password() {
+        for (String profile : new String[]{"local"}) {
             try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                     "--spring.profiles.active=" + profile,
                     "--LOCAL_DB_PASSWORD=synthetic-existing-db",
@@ -234,7 +244,7 @@ class LocalConnectionConfigTest {
 
     @Test
     void explicitExternalYamlCanSupplyExistingPrivateSecrets(@TempDir Path module) throws IOException {
-        var file = module.resolve("r1.yml");
+        var file = module.resolve("local.yml");
         Files.writeString(file, """
                 spring:
                   datasource:
@@ -244,7 +254,7 @@ class LocalConnectionConfigTest {
                       password: synthetic-external-redis
                 """);
         try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
-                "--spring.profiles.active=r1", "--spring.config.additional-location=" + file.toUri())) {
+                "--spring.profiles.active=local", "--spring.config.additional-location=" + file.toUri())) {
             var env = ctx.getEnvironment();
             assertEquals("synthetic-external-db", env.getProperty("spring.datasource.password"));
             assertEquals("synthetic-external-redis", env.getProperty("spring.data.redis.password"));
@@ -253,9 +263,9 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void nativeProfilesNeverResolveToPublicTestPasswordsWithoutSecrets() throws IOException {
+    void localNeverResolvesToPublicTestPasswordsWithoutSecrets() throws IOException {
         var loader = new YamlPropertySourceLoader();
-        for (String profile : new String[]{"local", "r1"}) {
+        for (String profile : new String[]{"local"}) {
             var sources = new MutablePropertySources();
             for (var source : loader.load(profile, new ClassPathResource("application-" + profile + ".yml"))) {
                 sources.addLast(source);

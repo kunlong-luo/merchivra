@@ -11,7 +11,7 @@
 
 ## 当前维护目标
 
-2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 现阶段优先单店实际商品、采购、FBA/FBM 履约、费用与净利润，不为商业 SaaS 增加额外设施。已有 tenant/权限/独立财务审核继续保留。固定双库隔离与真实库安全配置见 [开发指南](docs/development.md) 和 [私有应用联调](docs/integrations/private-seller-import.md)，不自动删除历史测试库。
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，2026-12-03 更新：本机仅复用现有 `merchivra` 库与6379 Redis，唯一原生 local Profile；真实接入前审计备份，合成/破坏性测试只用 disposable 库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 现阶段优先单店实际商品、采购、FBA/FBM 履约、费用与净利润，不为商业 SaaS 增加额外设施。已有 tenant/权限/独立财务审核继续保留。本机单库与真实接入安全配置见 [开发指南](docs/development.md) 和 [私有应用联调](docs/integrations/private-seller-import.md)，不自动删除历史测试库。
 
 当前经营目标：中国采购 CNY/USD、海运 FBA、美国3PL FBM、双币报表、Ads 与 PingPong、合法全历史、30分钟增量、中英双语。详细需求、既有实现差距及未决财务政策见 [PRD](docs/requirements/mvp.md) 和 [现行计划](docs/roadmap/current-plan.md)，并非已实现或生产许可。
 
@@ -73,7 +73,7 @@ docker compose --env-file .env -f deploy/compose.yaml up -d --build
 
 ## 四、代码开发、测试与安全边界
 
-先按[开发指南](docs/development.md)运行 PostgreSQL18 和本机 local/r1 Spring API（`127.0.0.1:8081`），再执行：
+先按[开发指南](docs/development.md)运行 PostgreSQL18 和本机 local Spring API（`127.0.0.1:8081`），再执行：
 
 ```bash
 cd apps/web
