@@ -4,7 +4,7 @@
 
 ## 维护者固定本机方案（2026-12-02）
 
-本指南保留通用 Compose/隔离测试方式；维护者原生 IDEA + Next dev 复用同一个 spark-postgres 服务，长期固定两套独立库及同名低权限角色：`merchivra` 日常测试、`merchivra_us_r1` 真实联调。禁止复制测试记录、混用凭据或擅自删除。真实库已建、此前 bootRun 28P01 待修复；按 [INT-005](../integrations/private-seller-import.md) 检查跨库 CONNECT/项目内 `apps/server/config/private/r1.yml`（Git/Docker 排除）及 `Merchivra Real (R1)`，备份与安全启动。共享 spark-redis 6379 不动；专用 Redis 已确认宿主6381、基础预检通过，已披露密码须轮换。更多见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
+本指南保留通用 Compose/隔离测试方式；维护者原生 IDEA + Next dev 复用同一个 spark-postgres 服务，长期固定两套独立库及同名低权限角色：`merchivra` 日常测试、`merchivra_us_r1` 真实联调。禁止复制测试记录、混用凭据或擅自删除。真实库已建、此前 bootRun 28P01 待修复；按 [INT-005](../integrations/private-seller-import.md) 检查跨库 CONNECT/项目内 `apps/server/config/private/r1.yml`（Git/Docker 排除）及 `Merchivra Real (R1)`，备份与安全启动。共享 spark-redis 6379 不动；专用 Redis 已确认宿主6381、基础预检通过，已披露密码须在真实材料/出站前轮换；维护者选择暂缓，仅允许无真实数据 R0 启动检查，保留两个实例及当前密码。详见 INT-005 第2节。更多见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
 
 ### 独立账号与权限隔离（维护者确认）
 

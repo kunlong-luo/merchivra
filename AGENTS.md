@@ -18,6 +18,8 @@
 
 - 维护者确认共享 PostgreSQL 实例、每项目及真实/测试环境独立数据库、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将仅两个库的隔离报告当作整个集群安全证明，不改变其他项目 ACL。 只读检查入口见[部署指南](docs/deployment/local-spark-db.md)。
 
+- 2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。 具体例外与关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。

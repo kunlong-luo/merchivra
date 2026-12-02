@@ -14,7 +14,7 @@
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
 | 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `apps/server/config/private/local.yml`；公开旧密码应轮换 |
 | 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `apps/server/config/private/r1.yml`，r1 profile 自动必需导入；不从测试库复制记录 |
-| Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；仍须轮换已披露密码、验证应用限流。共享6379只用于经批准的非真实用途 |
+| Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；维护者选择暂不轮换且可复用现有 Redis 密码，仅无真实数据/出站 R0 启动检查；真实接入前仍须独立未披露强密码与旧密码拒绝、验证应用限流。共享6379只用于经批准的非真实用途 |
 | 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
 | 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
 | 资源边界 | 根分区仅21G可用，不重复拉取大型镜像、创建全套服务或运行无关全量测试；按需检查 `df -h /`、`docker system df`，禁止未审查 prune/删卷；CPU/内存快照不代表性能压测结果 |

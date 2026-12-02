@@ -56,6 +56,10 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 ### B. 保留专用 Redis（当前下一动作）
 
+2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。
+
+当前直接使用现有密码验证 PING/noeviction；若成功即可继续 C/D 的无真实材料启动检查，不必先轮换。不要向聊天发送密码。下述轮换流程保留为真实接入前的未完成安全检查。
+
 专用实例 `merchivra-redis-us-r1` 已报告基本预检通过，不重建、不 FLUSHDB。执行 `docker ps --filter name=merchivra-redis-us-r1 --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'`，预期宿主映射 `127.0.0.1:6381->6379/tcp`，非外网绑定。曾披露过专用密码，先停 Merchivra、使用私有编辑器轮换该容器自己的配置 `requirepass`（保留持久数据/原策略，不打印秘密），按实际挂载方式安全重启该专用实例并更新本机配置；确保配置实际生效，旧密码拒绝。不能修改 spark-redis 或其他容器。用 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 验证 PING、CONFIG GET maxmemory-policy、随机短期 SET NX PX 重放及 EVAL TIME；只回传 PASS/FAIL。应用限流和 GCRA 尚待实际验证。原创建流程见 [历史快照](https://github.com/kunlong-luo/merchivra/blob/afe0ca692c4594c0bd826d38ec1852797d6d1d00/docs/integrations/private-seller-import.md#b-专用-redis建议-6381先检查端口和容器名未占用)；不为每轮联调建新实例。
 
 ### C. 项目内私有配置（IDEA 直接启动）
@@ -68,7 +72,7 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 只生成公开模板内容，不自动猜测/重置密码，不读旧配置。
 
-在 IDEA 打开 `apps/server/config/private/r1.yml`，填写 R1 数据库密码、轮换后专用 Redis 密码。若确实空库，设置独立 bootstrap 账号及至少16位密码，首次登录后两项置空；既有 OWNER 不会自动重置。R0 无须 LWA/Vault；获批准后才填，Vault Key 固定安全备份。不填 refresh token 或一次性 import 四项。不要修改公共 profile 为真实值，不使用 `src/main/resources` 存储秘密。私有目录已 Git 忽略并从 Docker context 排除，禁止强制添加。不要 source 旧 us-r1.env；审查旧 IDEA/环境/CLI 参数冲突，旧配置仅本机保留，必要秘密手工迁移。R1 默认空密码、空 bootstrap、实际出站 OFF，不继承公开测试密码。
+在 IDEA 打开 `apps/server/config/private/r1.yml`，填写已验证的 R1 数据库密码、专用 Redis 当前密码（仅无真实数据 R0 启动检查；正式接入前替换为未披露的专用密码）。若确实空库，设置独立 bootstrap 账号及至少16位密码，首次登录后两项置空；既有 OWNER 不会自动重置。R0 无须 LWA/Vault；获批准后才填，Vault Key 固定安全备份。不填 refresh token 或一次性 import 四项。不要修改公共 profile 为真实值，不使用 `src/main/resources` 存储秘密。私有目录已 Git 忽略并从 Docker context 排除，禁止强制添加。不要 source 旧 us-r1.env；审查旧 IDEA/环境/CLI 参数冲突，旧配置仅本机保留，必要秘密手工迁移。R1 默认空密码、空 bootstrap、实际出站 OFF，不继承公开测试密码。
 
 ### D. R0 本机启动
 
@@ -81,7 +85,7 @@ git rev-parse HEAD
 ./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1"
 ```
 
-前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待 R0 PASS 与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
+前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含未披露的专用 Redis 密码及旧密码拒绝验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
 
 ## 3. R1：获明确受控只读批准后，仅 US 站点核验
 

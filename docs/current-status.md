@@ -13,7 +13,7 @@
 - 2026-11-28 维护者回执：本人私有应用，US/NA（ATVPDKIKX0DER）；LWA Client ID/Secret/Refresh Token 已备；Product Listing、Amazon Fulfillment、Finance and Accounting、Inventory and Order Tracking 报告已获批。未提交真实值、审批原件或 Seller ID；实际 Seller ID、独立环境、Redis 配额、受控出站批准及真实核验仍待确认。
 - 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
 - 维护者报告 `merchivra_us_r1` 已建且 psql 登录成功；后续本机 bootRun 失败（2026-11-28 14:45 +08:00 日志 SQLSTATE 28P01，用户 merchivra_us_r1），没有证据表明原 merchivra 认证失败。专用 Redis PONG/noeviction/SET NX PX/Lua TIME 报告通过；6381 宿主映射最新已确认，完整应用限流及密码轮换未证。无真实调用或数据迁移。
-- 唯一下一动作：按 INT-005 第2节 B–D 完成专用 Redis 已披露密码轮换及认证、初始化/填写项目内 r1.yml（使用已经验证的 R1 数据库密码），启动 IDEA `Merchivra Real (R1)`，验证宿主机 JDBC、Flyway、Redis health 与安全 OWNER 登录；若 R1 库有既存数据先审计和备份。双库目录权限与容器内数据库认证已通过，禁止重新建库或重复修改权限；R0 BLOCKED、R1 NOT_RUN，真实出站默认 OFF。
+- 唯一下一动作：按 INT-005 第2节 B–D 使用现有 Redis 凭据完成无真实数据、无出站的 R0 启动检查：初始化/填写项目内 r1.yml（已验证的 R1 数据库密码、专用 Redis 当前密码），启动 IDEA `Merchivra Real (R1)`，核验宿主 JDBC、Flyway、Redis health、安全 OWNER 登录；若有既存记录先审计和备份。双库目录权限及容器内数据库认证已通过；不重建或改权限。Redis 轮换延后，R0 启动检查不等于完整安全门禁通过，R0 BLOCKED、R1 NOT_RUN，真实出站 OFF。
 - 本机资源/工具/端口详细快照以[开发指南](development.md)为准，pnpm12.23.0 已统一；双库、独立账号和独立密码规范见[部署指南](deployment/local-spark-db.md)。
 - 本地用户快照 main `afe0ca692c4594c0bd826d38ec1852797d6d1d00`，next-env.d.ts 修改、.serena/ 未跟踪；不清除、不覆盖。更新后的本地 SHA 待核。
 
@@ -30,6 +30,9 @@
 - 精确基线 [`71c5b1eb13f4c25276f165f1f34bc7b8d52f6f29`](https://github.com/kunlong-luo/merchivra/commit/71c5b1eb13f4c25276f165f1f34bc7b8d52f6f29) [快 CI #46846143862](https://github.com/kunlong-luo/merchivra/actions/runs/46846143862) SUCCESS：React 19 / Next.js 16 #143338804151 SUCCESS；Java 25 / Gradle tests #143338804554 SUCCESS；Docker Compose / three-service and spark-db modes #143338804645 SUCCESS；PostgreSQL 18 / real Flyway migrations #143338807021 SKIPPED。 本轮仅记录新增本机回执，未修改运行时代码/数据库/权限/真实开关；新文档 SHA CI 待核。
 
 - 精确基线 [`09bcf01115f620698ac2c59ff42a19eef22d5394`](https://github.com/kunlong-luo/merchivra/commit/09bcf01115f620698ac2c59ff42a19eef22d5394) [快 CI #46847042579](https://github.com/kunlong-luo/merchivra/actions/runs/46847042579) SUCCESS：Java 25 / Gradle tests #143341865806 SUCCESS；Docker Compose / three-service and spark-db modes #143341866251 SUCCESS；React 19 / Next.js 16 #143341866354 SUCCESS；PostgreSQL 18 / real Flyway migrations #143341868151 SKIPPED。 本轮仅记录维护者认证和隔离回执，更新下一动作；未修改运行代码/数据库/权限/真实授权，新文档 SHA CI 待核。
+
+- 2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。
+- 精确基线 [`7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5`](https://github.com/kunlong-luo/merchivra/commit/7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5) [快 CI #46847840580](https://github.com/kunlong-luo/merchivra/actions/runs/46847840580) SUCCESS：React 19 / Next.js 16 #143344582024 SUCCESS；Java 25 / Gradle tests #143344582342 SUCCESS；Docker Compose / three-service and spark-db modes #143344582507 SUCCESS；PostgreSQL 18 / real Flyway migrations #143344583909 SKIPPED。 本轮仅更新本机使用决策与下一动作，未变更代码、密码、容器、数据库或真实开关；新文档 SHA CI 待核。
 
 ## V291 本地配置与前端维护
 
