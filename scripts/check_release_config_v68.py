@@ -12,6 +12,7 @@ services=config.get("services",{})
 assert {"postgres","server","web","redis"} <= set(services), "Unexpected bundled services"
 env=services["server"]["environment"]
 required={
+    "SPRING_PROFILES_ACTIVE":"prod",
     "DEMO_ENABLED":"false",
     "SESSION_COOKIE_SECURE":"true",
     "SPAPI_ENABLED":"false",

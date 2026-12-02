@@ -4,7 +4,7 @@
 
 ## 维护者固定本机方案（2026-12-02）
 
-2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一原生 Profile 为 local（已退役 r1 配置），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。 本指南保留通用 Compose/隔离测试方式；仅现有 spark-redis 6379，不新增容器。详见 [INT-005](../integrations/private-seller-import.md) 第2节。
+2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。 本指南保留通用 Compose/隔离测试方式；仅现有 spark-redis 6379，不新增容器。详见 [INT-005](../integrations/private-seller-import.md) 第2节。
 
 ### 独立账号与权限隔离（维护者确认）
 
@@ -12,7 +12,7 @@
 
 宿主机可交互执行 `psql -X -h 127.0.0.1 -p 5432 -U merchivra -d merchivra -W -c 'SELECT current_database(), current_user;'` 核对连接；不得将密码写入命令或日志。
 
-维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: local`；IDEA 直接启动自动加载 `application-local.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；本机统一 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
+2026-12-03 维护者批准 dev/test/prod：dev 为本机默认（8081/3001，现有 merchivra PostgreSQL 5432、Redis6379）；test 隔离合成测试必须显式 TEST_DB_URL（否则127.0.0.1:1/merchivra_test），TEST_REDIS_HOST/PORT 默认不可用端口1；prod 为正式运行候选（8080/3000，私有凭据、Secure Cookie、非 Demo、AV 必需、写入关闭）。内置合成 Compose test、共享 spark-db Compose dev（8080）、生产覆盖 prod。V222 用 test+显式开关及原精确 CI 身份核验。Profile 不新增服务、不代表生产许可；真实授权默认 OFF，R0/R1 为业务验收阶段。
 
 ## 一、架构与运行服务数
 
@@ -158,7 +158,7 @@ export DB_PASSWORD='your-dedicated-database-password'
 export BOOTSTRAP_USERNAME=your_admin
 export BOOTSTRAP_PASSWORD='your-unique-16-plus-character-password'
 export DEMO_ENABLED=false
-(cd apps/server && ./gradlew bootRun --args='--spring.profiles.active=default')
+(cd apps/server && ./gradlew bootRun --args='--spring.profiles.active=dev --server.port=8080')
 ```
 
 终端 B：

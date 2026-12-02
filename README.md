@@ -11,7 +11,7 @@
 
 ## Current maintainer scope
 
-As confirmed on 2026-12-02: personal self-hosted use, one US store, FBA + FBM, up to 100 SKUs and 100 orders/day as a planning range, not a hard limit or verified SLO. Prioritize actual operational and profit workflows, not commercial SaaS infrastructure. Retain tenant boundaries, independent role/accounting review and all security gates. Updated 2026-12-03: reuse only the existing `merchivra` database and one Redis at 6379 for native operation, using the sole `local` Spring profile. Audit and back up existing data before real integration; synthetic/destructive tests use disposable databases only. Do not delete or merge historical data. See [development](docs/development.md) and [private integration](docs/integrations/private-seller-import.md). Production remains NO-GO.
+As confirmed on 2026-12-02: personal self-hosted use, one US store, FBA + FBM, up to 100 SKUs and 100 orders/day as a planning range, not a hard limit or verified SLO. Prioritize actual operational and profit workflows, not commercial SaaS infrastructure. Retain tenant boundaries, independent role/accounting review and all security gates. Updated 2026-12-03: reuse only the existing `merchivra` database and one Redis at 6379 for native operation, using the default `dev` Spring profile (test is disposable; prod is a gated deployment configuration). Audit and back up existing data before real integration; synthetic/destructive tests use disposable databases only. Do not delete or merge historical data. See [development](docs/development.md) and [private integration](docs/integrations/private-seller-import.md). Production remains NO-GO.
 
 Current operating requirements: China sourcing in CNY/USD, ocean freight FBA, US 3PL FBM, dual USD/CNY reporting, Ads, PingPong reconciliation, all legally accessible order history, 30-minute incremental sync and Chinese/English UI. See the [requirements and implementation gap audit](docs/requirements/mvp.md) and [current plan](docs/roadmap/current-plan.md). Inventory valuation and FX policies remain unsigned; none of these requirements establishes live access or production readiness.
 
@@ -73,7 +73,7 @@ Local Next UI: **http://127.0.0.1:3000**; Spring API health **http://127.0.0.1:8
 
 ## Local development and validation
 
-Start the native Spring API on `127.0.0.1:8081` with PostgreSQL18 and the local profile (see [development guide](docs/development.md)); in a separate terminal:
+Start the native Spring API on `127.0.0.1:8081` with PostgreSQL18 and the dev profile (see [development guide](docs/development.md)); in a separate terminal:
 
 ```bash
 cd apps/web

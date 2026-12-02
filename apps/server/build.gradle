@@ -58,6 +58,7 @@ tasks.named('bootJar') {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    systemProperty 'spring.profiles.active', 'test'
     finalizedBy tasks.named('jacocoTestReport')
 }
 

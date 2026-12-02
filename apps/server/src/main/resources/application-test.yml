@@ -1,0 +1,16 @@
+# Synthetic tests only. No default route to the existing local business database.
+# CI / isolated Compose supply an explicit disposable PostgreSQL endpoint.
+spring:
+  datasource:
+    url: "${TEST_DB_URL:jdbc:postgresql://127.0.0.1:1/merchivra_test}"
+    username: ${DB_USER:merchivra_test}
+    password: ${DB_PASSWORD:synthetic-test-only}
+  data:
+    redis:
+      host: ${TEST_REDIS_HOST:127.0.0.1}
+      port: ${TEST_REDIS_PORT:1}
+      password: ${REDIS_PASSWORD:}
+server:
+  port: ${SERVER_PORT:8080}
+# Common opt-in flags retain existing synthetic harness behavior.
+# V222 additionally checks exact disposable CI identity and explicit enablement.

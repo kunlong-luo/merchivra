@@ -138,6 +138,7 @@ jobs:
           --health-cmd "pg_isready -U merchivra -d merchivra"
           --health-interval 5s --health-timeout 3s --health-retries 12
     env:
+      TEST_DB_URL: jdbc:postgresql://127.0.0.1:5432/merchivra
       DB_HOST: 127.0.0.1
       DB_PORT: '5432'
       DB_USER: merchivra
@@ -151,9 +152,9 @@ jobs:
       MERCHIVRA_BOOTSTRAP_USERNAME: 'v65-ci-owner'
       MERCHIVRA_BOOTSTRAP_PASSWORD: 'ci-disposable-v65-only-secret-0000'
       MERCHIVRA_CONTRACT_EXPORT_ENABLED: 'true'
-      # Double gate, available only in isolated PG18 full-suite job.
+      # Test profile plus explicit V222 enablement and exact CI identity; full PG18 only.
       # Never set these in local/prod Compose or quick CI.
-      SPRING_PROFILES_ACTIVE: ci-v222
+      SPRING_PROFILES_ACTIVE: test
       MERCHIVRA_CI_V222_READ_BOUNDARY: 'true'
       MERCHIVRA_V222_DISPOSABLE_ONLY: 'true'
     steps:

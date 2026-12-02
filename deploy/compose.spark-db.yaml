@@ -14,8 +14,9 @@ services:
     restart: unless-stopped
     environment:
       SERVER_ADDRESS: 0.0.0.0 # Container-only bind; published port remains loopback.
-      # Keep container runtime on the base configuration (not native R1).
-      SPRING_PROFILES_ACTIVE: 'default'
+      # Shared local stack is dev, never a synthetic database target or production approval.
+      SPRING_PROFILES_ACTIVE: 'dev'
+      SERVER_PORT: 8080
       DB_HOST: spark-postgres
       DB_PORT: '5432'
       DB_NAME: ${MERCHIVRA_DB_NAME:-merchivra}

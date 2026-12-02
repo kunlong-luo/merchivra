@@ -38,8 +38,11 @@ services:
         MERCHIVRA_BUILD_REVISION: ${MERCHIVRA_BUILD_REVISION:-}
     environment:
       SERVER_ADDRESS: 0.0.0.0 # Container-only bind; published port remains loopback.
-      # Keep container runtime on the base configuration (not native R1).
-      SPRING_PROFILES_ACTIVE: 'default'
+      # Bundled synthetic stack uses disposable test resources.
+      SPRING_PROFILES_ACTIVE: 'test'
+      TEST_DB_URL: jdbc:postgresql://postgres:5432/merchivra
+      TEST_REDIS_HOST: redis
+      TEST_REDIS_PORT: '6379'
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: merchivra

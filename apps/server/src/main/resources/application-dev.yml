@@ -1,6 +1,6 @@
-# Sole native profile for the existing merchivra database and spark-redis.
+# Development profile for the existing merchivra database and spark-redis.
 # All real access is OFF; approved one-shot integration uses explicit CLI overrides.
-# Container and CI select base/default explicitly. Credentials are local-only.
+# Container and CI select test/dev/prod explicitly. Credentials are local-only.
 spring:
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
@@ -19,7 +19,7 @@ server:
 management:
   health:
     redis:
-      enabled: true
+      enabled: ${REDIS_HEALTH_ENABLED:true}
 merchivra:
   bootstrap:
     username: ${LOCAL_BOOTSTRAP_USERNAME:${BOOTSTRAP_USERNAME:}}

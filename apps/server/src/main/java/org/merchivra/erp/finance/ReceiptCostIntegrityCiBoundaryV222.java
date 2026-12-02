@@ -12,11 +12,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * V222 CI-ONLY test seam: freeze a REAL authenticated HTTP request strictly
  * BETWEEN two V216 independent repeatable-read snapshots. This class is not
- * registered without both a CI-only Spring profile and explicit enablement.
+ * registered without both the test Spring profile and explicit enablement plus the exact CI identity below.
  * No financial mutation, no test-only HTTP endpoint, no public API surface.
  */
 @Component
-@Profile("ci-v222")
+@Profile("test")
 @ConditionalOnProperty(name="merchivra.ci.v222.read-boundary",havingValue="true")
 public final class ReceiptCostIntegrityCiBoundaryV222 {
     private static final UUID RECEIPT=UUID.fromString(
@@ -50,7 +50,8 @@ public final class ReceiptCostIntegrityCiBoundaryV222 {
                 throw new IllegalStateException(
                     "V222 read boundary is permitted ONLY in disposable main CI");
         }
-        if(!"ci_disposable_database_password".equals(System.getenv("DB_PASSWORD"))
+        if(!"jdbc:postgresql://127.0.0.1:5432/merchivra".equals(System.getenv("TEST_DB_URL"))
+          || !"ci_disposable_database_password".equals(System.getenv("DB_PASSWORD"))
           || !"v65-ci-owner".equals(System.getenv("MERCHIVRA_BOOTSTRAP_USERNAME"))
           || !"ci-disposable-v65-only-secret-0000".equals(
               System.getenv("MERCHIVRA_BOOTSTRAP_PASSWORD")))

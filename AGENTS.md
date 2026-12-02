@@ -12,15 +12,15 @@
 ## 维护者长期范围（2026-12-02）
 
 - 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，本机只使用现有 `merchivra` 数据库（2026-12-03 更新；真实接入前须审计/备份）。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 采用现有单体 Spring Boot + Next.js + PostgreSQL、Redis 仅按需（正式 SP-API 限流必需），优先真实业务闭环、易用性与低维护成本。不新增 SaaS 计费、跨客户运营平台、微服务、Kubernetes、消息队列、分库分表或其他未证必要的基础设施；保留现有 tenant/Owner/CSRF/站点隔离、审计、会计及双人独立复核门禁，不因自用缩减安全边界。FBA 与 FBM 分开验证履约、费用、库存归属及退款/退货 COGS；不得以 FBA 口径覆盖 FBM 物流及本地出库成本。
-- 2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一原生 Profile 为 local（已退役 r1 配置），不再要求 `merchivra_us_r1`。统一使用现有库密码 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），旧 R1_DB_PASSWORD 不再读取，旧 r1 私有 YAML 不再选择；人工核对后仅迁移必要秘密至 local 私有配置，不删原文件。已有库/角色/数据不删除、不迁移、不合并。真实接入前须先只读审计现有库及凭证、验证安全备份和无合成污染；实际数据进入后禁止在持久库跑合成/破坏性测试，CI/测试使用 disposable 库。未核验保持真实开关 OFF、R0 BLOCKED、R1 NOT_RUN。 具体见 [开发指南](docs/development.md) 与 [INT-005](docs/integrations/private-seller-import.md)。IDEA 原生8081/3001，Compose/CI 8080/3000 不变。
+- 2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用现有库密码 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），旧 R1_DB_PASSWORD 不再读取，旧 r1 私有 YAML 不再选择；人工核对后仅迁移必要秘密至 dev 私有配置，不删原文件。已有库/角色/数据不删除、不迁移、不合并。真实接入前须先只读审计现有库及凭证、验证安全备份和无合成污染；实际数据进入后禁止在持久库跑合成/破坏性测试，CI/测试使用 disposable 库。未核验保持真实开关 OFF、R0 BLOCKED、R1 NOT_RUN。 具体见 [开发指南](docs/development.md) 与 [INT-005](docs/integrations/private-seller-import.md)。IDEA 原生8081/3001，Compose/CI 8080/3000 不变。
 
 - 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及单库本机方案（2026-12-03 更新）。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 权威需求及缺口见 [PRD](docs/requirements/mvp.md)、[FR](docs/requirements/functional.md)、[财务口径](docs/product/finance-rulebook.md) 和 [现行计划](docs/roadmap/current-plan.md)。禁止未签署自行选择库存计价/汇率/分摊、默认取得全部历史或以30分钟分页轮询冒充周期增量同步。
 
 - 维护者确认共享 PostgreSQL 实例、每项目独立数据库（本机 Merchivra 只用现有一库，合成测试另用 disposable 库）、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将历史双库检查当作当前单库或整个集群安全证明，不改变其他项目 ACL。 只读检查入口见[部署指南](docs/deployment/local-spark-db.md)。
 
-- 2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 Redis DB0（需确认索引未被其他项目使用，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或兼容 LOCAL_REDIS_PASSWORD）。PostgreSQL 仅使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。 具体关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
+- 2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；dev 默认 Redis DB0（需确认索引未被其他项目使用，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或兼容 LOCAL_REDIS_PASSWORD）。PostgreSQL 仅使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。 具体关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
 
-- 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: local`；IDEA 直接启动自动加载 `application-local.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；唯一原生 local（8081/3001；不在含真实数据的库做合成测试），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
+- 2026-12-03 维护者批准 dev/test/prod：dev 为本机默认（8081/3001，现有 merchivra PostgreSQL 5432、Redis6379）；test 隔离合成测试必须显式 TEST_DB_URL（否则127.0.0.1:1/merchivra_test），TEST_REDIS_HOST/PORT 默认不可用端口1；prod 为正式运行候选（8080/3000，私有凭据、Secure Cookie、非 Demo、AV 必需、写入关闭）。内置合成 Compose test、共享 spark-db Compose dev（8080）、生产覆盖 prod。V222 用 test+显式开关及原精确 CI 身份核验。Profile 不新增服务、不代表生产许可；真实授权默认 OFF，R0/R1 为业务验收阶段。 不提交真实密码。
 
 ## 不可突破的财务及安全规则
 
@@ -37,7 +37,7 @@
 - 每次明确输入、原币、租户、未知/冲突、兼容性和正反例。财务、权限、库存、数据库和跨进程变更按 [CI/A3 分层规范](docs/testing/ci-policy.md) 验收；仅 disposable PG18 可执行破坏性合成脚本。
 - 每次记录精确 SHA、实际通过/失败/跳过的任务，不能继承旧 SHA 的绿灯。评分只引用 [当前评分记录](docs/governance/project-scorecard-v231-2026-11-24.md) 的最新复评，不在本规则硬编码当前分数；不因版本数、重复 UI、内部自述或文档数量自动加分。V232/E1 及后续真实关卡以当前计划为准。
 - 更新权威入口，不重复创建规则文件：事实进 current-status、计划进 current-plan、规范进 ENG-001，历史版本与精确 CI 进专项证据。具体删留遵循 [文档控制](docs/governance/document-control.md)，目录作用见[根 README](README.zh-CN.md)。禁止重建旧 `Agent.md`。
-- Compose/基础 default 为 Next 3000 + Spring 8080 + PG18；本机无显式 Profile 默认 local，8081/3001；单独前端启动不会启动后端。401 未登录、403 权限不足、5xx/连接异常服务未准备；不得禁用鉴权或暴露 Actuator。UI 需验证移动/桌面、键盘、加载/空/错误/权限状态，见 [DESIGN.md](DESIGN.md) 与 [开发指南](docs/development.md)。
+- Compose/CI 为 Next 3000 + Spring 8080 + PG18；本机无显式 Profile 默认 dev，8081/3001；单独前端启动不会启动后端。401 未登录、403 权限不足、5xx/连接异常服务未准备；不得禁用鉴权或暴露 Actuator。UI 需验证移动/桌面、键盘、加载/空/错误/权限状态，见 [DESIGN.md](DESIGN.md) 与 [开发指南](docs/development.md)。
 
 ## 单任务会话（强制）
 

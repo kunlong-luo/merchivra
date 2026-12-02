@@ -1,5 +1,5 @@
 # Optional external YAML: copy privately, chmod 600, select explicitly with SPRING_CONFIG_ADDITIONAL_LOCATION.
-# Existing merchivra database and safety switches come from application-local.yml.
+# Existing merchivra database and safety switches come from application-dev.yml.
 # Use existing merchivra role password. Do not store secrets in this example.
 # No refresh token or one-shot import fields here.
 spring:
