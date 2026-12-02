@@ -61,3 +61,18 @@
 ## 维护者 2026-12-02 业务回执与未决项
 
 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 旧 G1 候选表保留为历史评审，不再视为现行未确认的业务偏好；上述需求回执不是 Issue #15 正式 G1/G2 关账。DEC-06/07/08 仍需选择、样例复算与独立批准。另待确认：3PL供应商及合法文件/API字段、Ads独立授权状态/广告类型、PingPong可获取的流水/提现/FX文件字段（不含账户/真实值）、可获取历史最早日期、备份RPO/RTO及独立审核安排。不得将未确定项自动设为默认。
+
+### 六项未决回执与关闭条件（当前有效）
+
+2026-12-02 维护者补充回执：美国3PL服务商暂未确定；Ads独立API授权 UNKNOWN；PingPong 数据获取方式 UNKNOWN（文件/API 均未确认）；库存计价候选 UNKNOWN；汇率政策候选 UNKNOWN；独立审核安排 UNKNOWN。六项均明确未决定，不等于拒绝、不适用、已获授权或0费用；原已确认经营目标不变。
+
+| 未决 | 已核实现有边界 / 可继续 | 关闭条件与禁止事项 |
+| --- | --- | --- |
+| DEC-03 · 3PL | WarehouseInventoryService 本地台账；先保留供应商/仓库/SKU/批次/数量原始事实，已有合成验收可复用 | 实际3PL服务商及授权、合法导出字段、物理出库/库存/退货/账单来源；不预设接口或真实仓库状态 |
+| DEC-13 · Ads | AdsReportService.capability 固定 DISABLED_PENDING_LOCAL_OWNER_AUTHORIZATION；现有 V66 仅 MOCK/MANUAL_UNVERIFIED | 独立 Ads API 授权与 Profile/报告能力核实；若仅合法报表，按原件复核；不以 Seller 授权替代、不假设广告费用为0 |
+| DEC-13/07 · PingPong | V60 BankPayoutCsv 与人工比较、V270有限同币样本；可准备合法标准化文件的合成测试 | 用户实际可获取的入账/FX/费用/提现/银行字段、稳定关联键、拆并冲正及外部源核证；不假设支持导出/API、不模拟到账 |
+| DEC-06 · 库存计价 | OrderCostEngine 对币种不匹配保持 CURRENCY_MISMATCH；ReceiptCostCompositionServiceV249 候选与原批次证据，不是已签署 FIFO | 财务选择计价方法、适用成本对象与历史/退货/报废规则；独立复算混合批次及跨币费用；不设默认计价 |
+| DEC-08 · FX | 保留原币；V185 期间原币预览；V60 人工申报汇率仅比较 | 正式报告币种、来源、时间轴/日期、方向、精度、舍入、实际换汇及差额处理；不得用当前市场汇率替代实际换汇或历史成本 |
+| DEC-04/13/G1 · 独立审核 | R0无第三方读取；R1 Marketplace 核验不证明角色；OrdersRoleReviewService/FinancesRoleReviewService requireReviewer 要求另一位有效 OWNER + SECURITY_REVIEWER，禁止自审；BankPayoutManualReviewService 拒绝申请人或导入人审自己 | 明确实际独立人员及权限、审批外部记录和会计规则；若最终仅一人，先另行评审合规流程，不伪造第二账户、直接写审批表或降低门禁 |
+
+仅在对应阶段确有证据时再请维护者补充，不阻塞 R0、本机测试、合法原件的离线准备；不得因为 UNKNOWN 重复询问或派生新的版本任务。当前不作任何正式签署。

@@ -90,16 +90,18 @@ E1：UNKNOWN
 
 | 顺序 | 目标 | 验收/前置 |
 | --- | --- | --- |
-| 0 | 修复 pnpm 快 CI 遗留守卫；R0 安全启动 | 真实库28P01、跨库权限、Redis轮换、私有r1.yml、OWNER、受控批准；不得重复建库 |
+| 0 | R0 安全启动（上次 pnpm 守卫已通过） | 真实库28P01、跨库权限、Redis轮换、私有r1.yml、OWNER、受控批准；不得重复建库 |
 | 1 | R1 Marketplace 及 R2–R5 逐项只读 | 真实独立角色、单站点、手动单页、授权有效与幂等；E1可从合法官方后台取得 |
 | 2 | V291 E1–E5 首笔实际样本 | 中国采购CNY/USD、海运/3PL、Ads实际收费、PingPong资金链按实际适用性核对；缺独立来源、库存方法/FX/G1不关账；只对已证缺口最小实现 |
 | 3 | 扩大FBA与FBM、双币与真实利润覆盖 | 分批/费用守恒、3PL退款/质检、Ads去重、PingPong拆并/冲正/FX；USD/CNY折算须签署；完整期间仍另验 |
 | 4 | 历史回补与30分钟同步 | 完整合法可获取日期范围/缺口、分页/恢复/不污染增量水位；独立定时启动与续页循环，按限流/角色和授权控制；只读自动同步经批准 |
 | 5 | 中英切换及经营体验 | 复用成熟i18n、界面/错误/导出完整翻译、原币及数值不变；不为展示提前解除门禁 |
 
-顺序3–5 是候选后续工作，必须经现行单任务交接核定，不声称 V291 完成或更改 #104 NO-GO。当前唯一下一动作仍 R0，当前工程回归须先过 CI；E1 原件可独立准备。待补充仅需3PL名称/合法字段、Ads独立授权状态、PingPong脱敏文件列名、库存计价与汇率规则、独立审核安排。先不重复询问已确认的业务范围。
+顺序3–5 是候选后续工作，必须经现行单任务交接核定，不声称 V291 完成或更改 #104 NO-GO。2026-12-02 维护者补充回执：美国3PL服务商暂未确定；Ads独立API授权 UNKNOWN；PingPong 数据获取方式 UNKNOWN（文件/API 均未确认）；库存计价候选 UNKNOWN；汇率政策候选 UNKNOWN；独立审核安排 UNKNOWN。六项均明确未决定，不等于拒绝、不适用、已获授权或0费用；原已确认经营目标不变。 详见 [DEC-001](../governance/decision-register.md) 六项关闭条件。不要再次收集同一组 UNKNOWN，也不在此阶段开发未确认厂商接口。当前唯一下一动作仍 R0 修复认证与安全启动；E1 合法原件可在应用外独立准备。R0 不需六项决策；R1 仅在 R0 PASS 且明确受控出站批准后做 Marketplace 核验；R2–R5 角色独立复核仍待安排。G1/DEC-06/07/08 与真实费用/资金/退货 COGS 未证，realizedNetProfit=null。
 
 精确基线 [`ee3f2a5111fe96fd165e10933e1904bd5273ac2e`](https://github.com/kunlong-luo/merchivra/commit/ee3f2a5111fe96fd165e10933e1904bd5273ac2e) [快 CI #46840810163](https://github.com/kunlong-luo/merchivra/actions/runs/46840810163) FAILURE：Next #143320648762、Java #143320662560 SUCCESS；Compose #143320649224 在 V109 文档守卫失败（三处仍硬编码 pnpm12.20.0：packageManager/AGENTS/engineering），PG18 #143320651403 SKIPPED；[Pages #46840810266](https://github.com/kunlong-luo/merchivra/actions/runs/46840810266) SUCCESS。此次修正 scripts/check_docs_consistency_v109.py 的旧版本断言，不降低其他门禁；新 SHA CI 待核。
+
+精确基线 [`ad29fde97a3f2530d961467a6442bd4a361b0b35`](https://github.com/kunlong-luo/merchivra/commit/ad29fde97a3f2530d961467a6442bd4a361b0b35) [快 CI #46841621855](https://github.com/kunlong-luo/merchivra/actions/runs/46841621855) SUCCESS：Next #143323428713、Compose/文档守卫 #143323429137、Java #143323429155 成功；PG18 #143323431254、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。上一轮 pnpm12.23.0 文档守卫故障已修复；不继承此绿灯到新 SHA。
 
 ## 后续队列（一次只领取一项）
 

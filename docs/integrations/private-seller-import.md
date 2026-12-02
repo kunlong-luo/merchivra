@@ -13,6 +13,8 @@
 
 ## 2. R0：固定双库与私有配置（真实网络 OFF）
 
+维护者最新六项未决回执见 [DEC-001](../governance/decision-register.md)：3PL、Ads独立授权、PingPong数据获取、库存计价、汇率及独立审核均未决定。R0 只处理本机认证/隔离/配置/登录，不等待上述事项。R1 仍需 R0 PASS 与受控出站批准；站点核验与独立应用角色审核分开。Orders/Listing/FBA 及 Finances 不可跳过独立角色复核；未安排审核人员则保持这些步骤 BLOCKED，不模拟审批。不为此重复建库或切换现有端口。
+
 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。另报告专用 Redis PONG/noeviction、SET NX PX 成功与重放 nil、Lua TIME 通过。最新用户 docker ps 已确认专用实例宿主127.0.0.1:6381映射；密码轮换及实际 Spring 限流仍待核。R1 NOT_RUN。
 
 ### A. 已建真实联调库认证修复（唯一下一动作）
