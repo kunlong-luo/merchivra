@@ -14,6 +14,8 @@
 - 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 采用现有单体 Spring Boot + Next.js + PostgreSQL、Redis 仅按需（正式 SP-API 限流必需），优先真实业务闭环、易用性与低维护成本。不新增 SaaS 计费、跨客户运营平台、微服务、Kubernetes、消息队列、分库分表或其他未证必要的基础设施；保留现有 tenant/Owner/CSRF/站点隔离、审计、会计及双人独立复核门禁，不因自用缩减安全边界。FBA 与 FBM 分开验证履约、费用、库存归属及退款/退货 COGS；不得以 FBA 口径覆盖 FBM 物流及本地出库成本。
 - 本机环境及双库职责以 [开发指南](docs/development.md) 为准：原 `merchivra` 日常测试，已建 `merchivra_us_r1` 真实联调；不同角色、密码与项目内私有配置（`apps/server/config/private/local.yml` / `r1.yml`，Git 与 Docker 排除；只提交模板），禁止混用或复制合成数据；IDEA Gradle 启动选对应 profile，后端工作目录 apps/server，不再依赖 home YAML。原生共存端口 8081/3001，切换前停前后端并确认实际库；真实接入前备份与安全核验。未经明确批准不删库、卷或迁移。Compose/CI 8080/3000 不变。
 
+- 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 权威需求及缺口见 [PRD](docs/requirements/mvp.md)、[FR](docs/requirements/functional.md)、[财务口径](docs/product/finance-rulebook.md) 和 [现行计划](docs/roadmap/current-plan.md)。禁止未签署自行选择库存计价/汇率/分摊、默认取得全部历史或以30分钟分页轮询冒充周期增量同步。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。

@@ -84,6 +84,23 @@ E1：UNKNOWN
 
 只有实际授权、原始材料及独立验证均满足才由维护者确认 E1；再推进同一 V291 的 E2–E5。DEC-06/07/08 尚待正式确认，见[决策登记](../governance/decision-register.md)，不自行签署或改变利润状态。
 
+## 维护者实际经营差距及有序验收（2026-12-02）
+
+维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 复用 [PRD差距审计](../requirements/mvp.md)、[FR](../requirements/functional.md) 与 [决策登记](../governance/decision-register.md)，本节是 V291 的真实样本检查范围和后续候选顺序，不新增并行 V 编号，不提前领取 V292。
+
+| 顺序 | 目标 | 验收/前置 |
+| --- | --- | --- |
+| 0 | 修复 pnpm 快 CI 遗留守卫；R0 安全启动 | 真实库28P01、跨库权限、Redis轮换、私有r1.yml、OWNER、受控批准；不得重复建库 |
+| 1 | R1 Marketplace 及 R2–R5 逐项只读 | 真实独立角色、单站点、手动单页、授权有效与幂等；E1可从合法官方后台取得 |
+| 2 | V291 E1–E5 首笔实际样本 | 中国采购CNY/USD、海运/3PL、Ads实际收费、PingPong资金链按实际适用性核对；缺独立来源、库存方法/FX/G1不关账；只对已证缺口最小实现 |
+| 3 | 扩大FBA与FBM、双币与真实利润覆盖 | 分批/费用守恒、3PL退款/质检、Ads去重、PingPong拆并/冲正/FX；USD/CNY折算须签署；完整期间仍另验 |
+| 4 | 历史回补与30分钟同步 | 完整合法可获取日期范围/缺口、分页/恢复/不污染增量水位；独立定时启动与续页循环，按限流/角色和授权控制；只读自动同步经批准 |
+| 5 | 中英切换及经营体验 | 复用成熟i18n、界面/错误/导出完整翻译、原币及数值不变；不为展示提前解除门禁 |
+
+顺序3–5 是候选后续工作，必须经现行单任务交接核定，不声称 V291 完成或更改 #104 NO-GO。当前唯一下一动作仍 R0，当前工程回归须先过 CI；E1 原件可独立准备。待补充仅需3PL名称/合法字段、Ads独立授权状态、PingPong脱敏文件列名、库存计价与汇率规则、独立审核安排。先不重复询问已确认的业务范围。
+
+精确基线 [`ee3f2a5111fe96fd165e10933e1904bd5273ac2e`](https://github.com/kunlong-luo/merchivra/commit/ee3f2a5111fe96fd165e10933e1904bd5273ac2e) [快 CI #46840810163](https://github.com/kunlong-luo/merchivra/actions/runs/46840810163) FAILURE：Next #143320648762、Java #143320662560 SUCCESS；Compose #143320649224 在 V109 文档守卫失败（三处仍硬编码 pnpm12.20.0：packageManager/AGENTS/engineering），PG18 #143320651403 SKIPPED；[Pages #46840810266](https://github.com/kunlong-luo/merchivra/actions/runs/46840810266) SUCCESS。此次修正 scripts/check_docs_consistency_v109.py 的旧版本断言，不降低其他门禁；新 SHA CI 待核。
+
 ## 后续队列（一次只领取一项）
 
 | ID | 状态 | 前置 | 验收标准 |

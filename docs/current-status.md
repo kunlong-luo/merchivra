@@ -26,6 +26,9 @@
 
 - 精确基线 [`da317d1c54d1fcea70b23f5c731ffcf1b4f4c179`](https://github.com/kunlong-luo/merchivra/commit/da317d1c54d1fcea70b23f5c731ffcf1b4f4c179) [快 CI #46840093536](https://github.com/kunlong-luo/merchivra/actions/runs/46840093536) SUCCESS：Java #143318201319、Compose #143318201478、Next #143318201652；PG18 #143318202818、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 项目内 Profile 配置测试随该 SHA Java 快 CI 通过。此次 pnpm pin 升级同时对齐前端检查脚本、引导锁及现行文档；引导锁使用 vercel/next.js 的同版本已生成记录并与 watergis/maplibre-gl-export 对照全部17项完整性哈希，不声称本机已重新生成或执行冻结安装。新提交快 CI 待核，不变更真实联调及财务门禁。
 
+- 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 源码抽样缺口审计见 [PRD](requirements/mvp.md)，需求与验收新增见 [FR](requirements/functional.md)；未实现业务功能、未改变授权和会计口径。
+- 精确基线 [`ee3f2a5111fe96fd165e10933e1904bd5273ac2e`](https://github.com/kunlong-luo/merchivra/commit/ee3f2a5111fe96fd165e10933e1904bd5273ac2e) [快 CI #46840810163](https://github.com/kunlong-luo/merchivra/actions/runs/46840810163) FAILURE：Next #143320648762、Java #143320662560 SUCCESS；Compose #143320649224 在 V109 文档守卫失败（三处仍硬编码 pnpm12.20.0：packageManager/AGENTS/engineering），PG18 #143320651403 SKIPPED；[Pages #46840810266](https://github.com/kunlong-luo/merchivra/actions/runs/46840810266) SUCCESS。此次修正 scripts/check_docs_consistency_v109.py 的旧版本断言，不降低其他门禁；新 SHA CI 待核。
+
 ## V291 本地配置与前端维护
 
 - 已完成旧认证 Vite 退役、Next 唯一认证入口、左侧滚动条视觉修复，以及维护者本机9/9功能回执与 Next-only 完整 A3。详细配置维护、历史失败、修复、早期 CI 与回执原文见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/d66e9942074184e15930fb86ae9dac73643b4652/docs/current-status.md)，不重复运行。

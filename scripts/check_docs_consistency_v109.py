@@ -129,8 +129,8 @@ design = load("DESIGN.md")
 package_lock = ROOT / "apps/web/pnpm-lock.yaml"
 old_lock = ROOT / "apps/web/package-lock.json"
 
-if frontend.get("packageManager") != "pnpm@12.20.0":
-    errors.append("Frontend packageManager must pin pnpm 12.20.0")
+if frontend.get("packageManager") != "pnpm@12.23.0":
+    errors.append("Frontend packageManager must pin pnpm 12.23.0")
 if not package_lock.is_file() or old_lock.exists():
     errors.append("Use only apps/web/pnpm-lock.yaml; do not recreate package-lock.json")
 if not frontend["scripts"].get("dev", "").startswith("next dev "):
@@ -187,7 +187,7 @@ for path, content in (
     if "main" not in content or "NO-GO" not in content:
         errors.append(f"DOC-196 policy context missing: {path}")
 for path, content in (("AGENTS.md", agents), ("engineering", engineering)):
-    if "pnpm 12.20.0" not in content or "Next.js 16.4.5" not in content:
+    if "pnpm 12.23.0" not in content or "Next.js 16.4.5" not in content:
         errors.append(f"DOC-196 runtime policy missing: {path}")
 if "直接提交" not in governance or "文档控制" not in governance:
     errors.append("Document control must specify direct main and canonical authority")

@@ -1,6 +1,6 @@
 # BIZ-002 · 美国站 FBA / FBM 业务边界与状态行为
 
-**状态：Proposed**；建议试点美国站（Marketplace US，接入 NA region；实际账户授权和 Marketplace ID 接入时验证）。FBA 库存业务优先、FBM **订单只读**，不宣称管理 FBM 实物库存。
+**状态：业务范围已确认，真实验收及会计政策待批准**。US/NA 单店，FBA 海运 + FBM 美国第三方海外仓。现有本地仓库台账不等于3PL真实库存。首次 Amazon 仍只读，下面旧 MVP 矩阵保留为既有边界；扩展目标见新节。
 
 ## 1. FBA / FBM 能力矩阵
 
@@ -62,3 +62,7 @@ FBA 未返回库存、FBM 有订单而没有库存、部分退款但已发货、
 ## 6. 外部接口来源
 
 官方 Orders v2026-01-01 支持新的 fulfillBy/fulfillmentStatus 语义（需按具体响应字段校验）；FBA Inventory v1 提供 fulfillable/inbound/reserved/unfulfillable/researching 等状态。操作级字段与角色见 [INT-002](../integrations/sp-api-operation-matrix.md)。**官方能力不等于此应用已获批准权限。**
+
+## 7. 当前经营路径增补（2026-12-02）
+
+中国供应商 → 采购 CNY/USD → 海运/货代/关税 → FBA 入仓或美国3PL（FBM）→ 原销售批次/实际出库 → 订单、尾程及退款/退货处置 → 真实成本证据。FBA 平台快照和3PL物理库存绝不能混桶或重复计数；采购/发货/收货/可售/预留/损坏/退货质检各自留来源、观测时间、数量与批次身份。先使用通用合法只读文件适配，待维护者提供3PL名称、授权/脱敏字段结构后才设计专用接口。不自动向Amazon/3PL创建货件、发货、跟踪或退款。验收至少包含分批收货、海运账单更正、FBM出库及尾程、部分退款但无实收退货、实际报废/重新可售。参见[PRD差距](../requirements/mvp.md)。

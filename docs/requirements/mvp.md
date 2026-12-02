@@ -2,19 +2,39 @@
 
 **状态：Proposed**｜版本：v0.1｜日期：2026-10-30｜依赖：[待决策问题](decision-questions.md)
 
+## 2026-12-02 · 当前经营范围与实现差距（维护者需求已确认）
+
+维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。
+
+下表是基于当前 main 源码及接口文档的抽样核查，不是全量功能验收。详细任务仅由 [现行 P0 计划](../roadmap/current-plan.md) 排序；不得提前领取 V292 或新增平行任务。
+
+| 能力 | 现有实现证据 | 必须调整 / 验收边界 |
+| --- | --- | --- |
+| 中国供应商、CNY/USD采购 | PurchaseDeliveryService 保留采购 currency；已有供应商、采购单、收货、质检、批次及库存 | 复用原单原币；以采购行/实收批次关联付款、发票及付款币种；分币种合计，缺汇率不混加。海运拼箱/整柜、分批发/收货、关税与附加费实际原件另验 |
+| FBA 海运 | FbaPurchaseLinkService、FbaPurchaseReconciliationService、ReceiptCostCompositionServiceV249、既有 V214–V255 候选及证据门禁 | 船次/提单/货代账单、海运、保险、报关、关税、港杂、派送与入仓；按已批准重量/体积/件数等分摊，费用守恒、不重复归属；未证不成为 landed COGS |
+| FBM 美国3PL | WarehouseInventoryService 只证明本地台账；已有销售批次及退款候选；订单保存履约渠道 | 先通用3PL只读 CSV/对账，外部仓库/SKU映射、出入库、库存快照、尾程/拣包/仓储/退货质检账单与原批次；3PL品牌及API权限未知，不开发虚构厂商接口，不自动推送发货或回传运单 |
+| 双币利润与库存成本 | V33/V61/V64已知贡献、V185原币期间预览、V188瀑布、V249批次成本候选；实际净利润仍null | 原币事实不可改；USD/CNY双栏需获批汇率源、日期、方向、精度、舍入、实际汇兑差额及成本策略；FIFO/移动平均/可识别实际批次待决，不默认选择 |
+| 广告 | AdsReportService/V66 仅 MOCK/MANUAL_UNVERIFIED，独立复核；AdSpendAttributionEngine/Service 现有归因基础 | 已使用广告不等于 Ads API 获批；先官方报表/收费单核对，后独立授权、Profile/Vault/报表只读、归因窗口、ACOS/TACOS与 Finances 同费用去重；不自动竞价/扣账 |
+| PingPong | BankPayoutCsv V60固定7列、最多50条；BankPayoutComparisonService 原币金额对照，跨币人工声明汇率仅线索；V270单条正向同币样本 | 先合法导出的脱敏派生 CSV 适配，不认定可用 API；Amazon 结算 → PingPong入账 → 换汇/手续费 → 提现 → 终端银行到账，按真实 ID/时间/币种、拆并、冲正、余额及来源核验，避免把提现再计为收入；不自动汇款 |
+| 全部可获取订单 | OrdersSyncService FIRST_WINDOW=24h、OVERLAP=5min、2min延迟、持久分页/租约/水位；现有 TypedOrdersSdkReader | 独立历史回补任务，核对 API 实际可访问日期/权限，按小窗口断点/重放/去重/覆盖与缺口记录，不倒退增量水位，不承诺超过平台保留期的订单；官方合法历史文件作为经审查补源 |
+| 30分钟自动同步 | OrdersSyncScheduler 30秒、CatalogSyncScheduler 10秒、FinancesSyncScheduler 60秒为已创建任务续页轮询，默认OFF | 独立30分钟启动/增量刷新周期，续页/退避保持独立；既有租约、限流、授权失效、错过周期/重启恢复、禁止并发重复任务，数据时间/迟到告警；不把Ads/银行/3PL不可用数据称实时 |
+| 中英双语 | App.tsx 有中文硬编码、zh-CN 时间格式，package.json 未见独立 i18n 库；抽查财务/仓库面板为中文 | 复用Next结构评估成熟i18n；先导航/登录/连接/财务核心，再全部界面、错误码、空/加载/权限状态与导出列；语言记忆、不改变金额或原始业务标识，格式与财务币种独立；不翻译来源原始ID |
+
+外部参考（只确认接口体系，不代表本账户权限或可获取范围）：[Orders migration](https://developer-docs.amazon.com/sp-api/lang-zh/docs/orders-api-migration-guide)、[Ads authorization](https://advertising.amazon.com/API/docs/en-us/guides/account-management/authorization/authorization-grants)、[PingPong 服务协议](https://b2b-cdn.pingpongx.com/b2b/protocol/latest/index.html)。没有真实样本、完整3PL接口说明或 Ads/PingPong API授权，不能声称接入完成。原始记录、账号、密钥及私有业务数据不得提交公开仓库。
+
 ## 2026-11-14 / V161 利润优先方向修订（P0 提案，真实口径 G1 待批准）
 
 **北极星**：以**全成本归集、可解释利润核算、多维报表与可回钻证据**为首要产品价值，而不是只做订单/库存展示。P0 增强顺序为收入与 COGS 追踪、Amazon/广告/FBA/FBM/物流/仓储/退款/期间费用归属、多币种/跨期/分摊审核、全成本经营利润瀑布、SKU/订单/站点/店铺/整期报表及缺项与可核对性。
 
 **已实现≠已完成**：现有 V33/V61/V64 是已知费用范围的**贡献估算**；广告、头程、仓储、退货退款成本回转、费用分摊、税费/汇率和到账对账未完整完成前，不能写“真实净利润已实现”。未知成本不能视为零，财务/税务/结算口径需要 G1/DEC 审批。全部细化于 [V161 利润优先 P0 规划](../product/profit-first-next-primary-v161.md)。
 
-**UI 最终技术方向**：React 19 + Next.js 16 App Router 作为**唯一正式 ERP 前端**；现有 Vite/Nginx 仍是正在使用的默认旧部署及待受控切流的暂时回滚，**并非已移除**。需完成目标环境实际 Session/CSRF/TLS/权限及业务/浏览器对照，再调整默认 Compose 并在过渡期结束后移除 Vite 双维护。生产 #104 依旧 NO-GO，真实 Amazon OAuth 未开启。
+**UI 最终技术方向**：React 19 + Next.js 16 App Router 作为**唯一正式 ERP 前端**；旧认证 Vite/Nginx 入口已退役，Vite仅公开虚构 Pages 与测试工具链；目标环境独立生产验收仍待完成。生产 #104 依旧 NO-GO，真实 Amazon OAuth 未开启。
 
 ---
 
 ## 1. 产品目标
 
-构建开源、可自部署的 Amazon Seller ERP：统一展示多卖家账户 / 站点的商品、Listing、订单、FBA 库存和**可解释的**利润估算，并提供可靠同步与审计线索。
+构建开源、可自部署的 Amazon Seller ERP：当前维护者优先自有 US 单店（保留既有租户/站点隔离能力），统一展示的商品、Listing、订单、FBA 库存和**可解释的**利润估算，并提供可靠同步与审计线索。
 
 产品价值：让卖家掌握自己的经营数据、减少报表拼接、清楚知道数据新鲜度与计算局限。
 
@@ -29,7 +49,7 @@
 
 ## G1 首发试点候选（第三轮评审补充）
 
-**暂定选项，尚未获产品负责人批准**：建议首个试点为美国 Marketplace（SP-API NA region）、一个自有 Seller 账号、FBA 订单/库存与 FBM 订单只读。FBM 实物库存、发货与运单回传不在 P0。为未来多账号/多站点预留设计，但不要求首发同时覆盖全部站点。
+**当前业务需求**：美国 Marketplace/NA、自有私有应用单店，FBA 海运及 FBM 美国3PL 均纳入目标；3PL库存、费用与退货先按只读证据核对，远程发货/运单回传仍不在首次只读验收范围。具体授权、会计政策和真实验收另行批准。
 
 - 不得将 FBA 观测值当作 FBM 仓库库存。
 - 未取得 Finance 权限和费用/成本时，显示相应数据不可用，不构造“完整净利润”。
