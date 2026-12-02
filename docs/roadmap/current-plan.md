@@ -8,8 +8,8 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 
 | 编号 | 单任务范围 | 验收 | 状态 |
 | --- | --- | --- | --- |
-| CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | IMPLEMENTED_PENDING_VERIFICATION |
-| CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | PLANNED |
+| CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | VERIFIED (synthetic) |
+| CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | READY |
 | CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | PLANNED |
 | CFG-04 | 环境变量契约及秘密注入 | 映射核对、双库隔离、缺秘密拒绝、不打开导入门禁 | PLANNED |
 | CFG-05 | Dockerfile、Compose 与健康检查 | 两套基础模式、canary/TLS、数据库健康及会话边界回归 | PLANNED |
@@ -17,7 +17,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 | CFG-07 | scripts 分类 | 先查引用，迁移调用者，保留所有有效验收 | PLANNED |
 | CFG-08 | README、AGENTS、规范与集中回归 | 目录与命令索引一致、精确 SHA 快 CI/适用 A3，不冒充真实验收 | PLANNED |
 
-CFG-01 代码提交 `refactor(web): unify Next lifecycle commands`：移除重复 :next、dev:local、preview 及重复前置钩子；dev 默认3001→8081、显式变量可选3000→8080，start 默认 loopback 3000；typecheck 先 next typegen 再执行两套 TS 检查；Docker/CI/PG18 构建入口、静态守卫与现行文档同步；保留 Pages、Orval 和全部业务门禁。新提交 CI 待核；唯一下一动作：核验 CFG-01 精确提交 CI，成功后才领取 CFG-02。V291/R0 BLOCKED，评分78/100，NO-GO。
+CFG-01 VERIFIED (synthetic)：精确代码 `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`；[CI #46858197269](https://github.com/kunlong-luo/merchivra/actions/runs/46858197269) Java/Next/Compose PASS，PG18 与完整 HTTP SKIPPED；[Chromium #46858197280](https://github.com/kunlong-luo/merchivra/actions/runs/46858197280)、[Pages #46858197354](https://github.com/kunlong-luo/merchivra/actions/runs/46858197354)、[Redis #46858197543](https://github.com/kunlong-luo/merchivra/actions/runs/46858197543) PASS（均 attempt=1）。统一 dev/build/start/typecheck，保留 Pages、Orval 与两套 TS 检查；本机未验收。唯一 CFG 下一动作：CFG-02 合并 Orval 配置与生成机制。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
 
 ## 当前任务
 

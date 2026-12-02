@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-01 代码提交 `refactor(web): unify Next lifecycle commands`：移除重复 :next、dev:local、preview 及重复前置钩子；dev 默认3001→8081、显式变量可选3000→8080，start 默认 loopback 3000；typecheck 先 next typegen 再执行两套 TS 检查；Docker/CI/PG18 构建入口、静态守卫与现行文档同步；保留 Pages、Orval 和全部业务门禁。新提交 CI 待核；唯一下一动作：核验 CFG-01 精确提交 CI，成功后才领取 CFG-02。V291/R0 BLOCKED，评分78/100，NO-GO。
+- CFG-01 VERIFIED (synthetic)：精确代码 `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`；[CI #46858197269](https://github.com/kunlong-luo/merchivra/actions/runs/46858197269) Java/Next/Compose PASS，PG18 与完整 HTTP SKIPPED；[Chromium #46858197280](https://github.com/kunlong-luo/merchivra/actions/runs/46858197280)、[Pages #46858197354](https://github.com/kunlong-luo/merchivra/actions/runs/46858197354)、[Redis #46858197543](https://github.com/kunlong-luo/merchivra/actions/runs/46858197543) PASS（均 attempt=1）。统一 dev/build/start/typecheck，保留 Pages、Orval 与两套 TS 检查；本机未验收。唯一 CFG 下一动作：CFG-02 合并 Orval 配置与生成机制。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
 
 ## 当前任务交接
 
