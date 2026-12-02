@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-01 IN_PROGRESS；维护者批准 CFG-01–08，详细队列见现行计划。业务 V291 BLOCKED 与 R0 下一动作不变。仅维护 Next 命令，不改变安全门禁；完成后核实精确 SHA CI，再领取 CFG-02。
+- CFG-01 代码提交 `refactor(web): unify Next lifecycle commands`：移除重复 :next、dev:local、preview 及重复前置钩子；dev 默认3001→8081、显式变量可选3000→8080，start 默认 loopback 3000；typecheck 先 next typegen 再执行两套 TS 检查；Docker/CI/PG18 构建入口、静态守卫与现行文档同步；保留 Pages、Orval 和全部业务门禁。新提交 CI 待核；唯一下一动作：核验 CFG-01 精确提交 CI，成功后才领取 CFG-02。V291/R0 BLOCKED，评分78/100，NO-GO。
 
 ## 当前任务交接
 

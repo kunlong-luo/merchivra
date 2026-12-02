@@ -74,7 +74,7 @@ jobs:
         run: node ../../scripts/check_frontend_stack.mjs
       - name: Ensure Orval generated hooks match the reviewed OpenAPI
         run: pnpm run api:check
-      - name: Typecheck
+      - name: Next 16 App Router TS gate (including shared src and generated route types)
         run: pnpm run typecheck
       - name: Unit tests
         run: pnpm run test
@@ -84,8 +84,6 @@ jobs:
           node --test ../../scripts/chrome_devtools_port.test.mjs
       - name: Build primary Next.js 16
         run: pnpm run build
-      - name: Next 16 App Router TS gate
-        run: pnpm run typecheck:next
       - name: Next 16 standalone App Router HTTP smoke (full milestone only)
         if: inputs.full_suite == true
         shell: bash

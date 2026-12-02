@@ -73,18 +73,20 @@ Local Next UI: **http://127.0.0.1:3000**; Spring API health **http://127.0.0.1:8
 
 ## Local development and validation
 
-Start the Spring API on `127.0.0.1:8080` with PostgreSQL18; in a separate terminal:
+Start the native Spring API on `127.0.0.1:8081` with PostgreSQL18 and the selected local/r1 profile (see [development guide](docs/development.md)); in a separate terminal:
 
 ```bash
 cd apps/web
 corepack enable
 pnpm install --frozen-lockfile
-pnpm dev         # Next.js 16, not Vite
+pnpm dev         # Next.js 16, 3001 -> Spring 8081
 pnpm api:check   # reviewed Orval-generated contracts
 pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+For an isolated backend on 8080, explicitly run `PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev`. Compose remains 3000/8080. `pnpm typecheck` generates Next route types and checks both TypeScript configurations; `pnpm build:pages` is only the public synthetic showcase.
 
 Backend tests use `./apps/server/gradlew -p apps/server --no-daemon test`. CI documentation/structure checks use `python3 scripts/check_docs_consistency_v109.py` and `python3 scripts/check_ci_cadence_v108.py`. Full A3 may create **disposable synthetic** database data only in its protected GitHub main workflow; never run PG18 fixture mutations against a personal/production tenant.
 

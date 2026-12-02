@@ -12,7 +12,7 @@ COPY . .
 # service address, never a public URL or anything client-exposed.
 ARG MERCHIVRA_API_INTERNAL_URL=http://server:8080
 ENV MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL}
-RUN pnpm run build:next
+RUN pnpm run build
 
 FROM node:24-alpine AS runtime
 # V160: build metadata only; target operator must check immutable image IDs.

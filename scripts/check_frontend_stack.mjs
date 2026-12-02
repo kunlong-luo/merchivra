@@ -5,6 +5,20 @@ import {join,resolve} from 'node:path'
 const root=resolve(import.meta.dirname,'..')
 const web=join(root,'apps','web')
 const manifest=JSON.parse(readFileSync(join(web,'package.json'),'utf8'))
+// CFG-01: one canonical Next lifecycle; Pages and contract generation stay separate.
+const expectedScripts = {"dev":"MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL:-http://127.0.0.1:8081} next dev --hostname 127.0.0.1 --port ${PORT:-3001}","build":"next build","start":"next start --hostname 127.0.0.1 --port ${PORT:-3000}","typecheck":"next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.next.json","test":"vitest run","build:pages":"vite build"}
+for (const [name, command] of Object.entries(expectedScripts)) {
+  if (manifest.scripts[name] !== command) throw new Error('Unexpected frontend command: '+name)
+}
+for (const name of ['preview','dev:local','dev:next','build:next','start:next','typecheck:next',
+  'predev:local','predev:next','prebuild:next','pretypecheck:next']) {
+  if (name in manifest.scripts) throw new Error('Retired frontend command: '+name)
+}
+for (const name of ['predev','prebuild','pretypecheck','pretest']) {
+  if (manifest.scripts[name] !== 'node scripts/ensure-purchasing-generated.mjs') {
+    throw new Error('Missing generated contract prerequisite: '+name)
+  }
+}
 const lockfile=join(web,'pnpm-lock.yaml')
 if(manifest.packageManager!=='pnpm@12.23.0' || !existsSync(lockfile)){
   throw new Error('Expected the pinned pnpm package manager and an installed lockfile')

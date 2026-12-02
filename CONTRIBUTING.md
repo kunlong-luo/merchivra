@@ -39,7 +39,7 @@ python3 scripts/check_ci_cadence_v108.py
 python3 scripts/check_next_runtime_v122.py
 ```
 
-在本地同时开发时，先启动 Spring API（`127.0.0.1:8080`），前端执行 `pnpm dev`（Next，`127.0.0.1:3000`）。完整 Docker/spark-db、备份安全和敏感环境变量操作请按[部署指南](docs/deployment/local-spark-db.md)执行；**严禁**对共享数据库运行 `down -v` 或合成恢复脚本。
+在本地同时开发时，先启动 Spring API（local/r1，`127.0.0.1:8081`），前端执行 `pnpm dev`（Next，`127.0.0.1:3001`）。独立隔离 8080 后端可使用 `PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev`。完整 Docker/spark-db、备份安全和敏感环境变量操作请按[部署指南](docs/deployment/local-spark-db.md)执行；**严禁**对共享数据库运行 `down -v` 或合成恢复脚本。
 
 ## 提交与验收要求
 

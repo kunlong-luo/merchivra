@@ -8,7 +8,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 
 | 编号 | 单任务范围 | 验收 | 状态 |
 | --- | --- | --- | --- |
-| CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | IN_PROGRESS |
+| CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | IMPLEMENTED_PENDING_VERIFICATION |
 | CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | PLANNED |
 | CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | PLANNED |
 | CFG-04 | 环境变量契约及秘密注入 | 映射核对、双库隔离、缺秘密拒绝、不打开导入门禁 | PLANNED |
@@ -17,7 +17,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 | CFG-07 | scripts 分类 | 先查引用，迁移调用者，保留所有有效验收 | PLANNED |
 | CFG-08 | README、AGENTS、规范与集中回归 | 目录与命令索引一致、精确 SHA 快 CI/适用 A3，不冒充真实验收 | PLANNED |
 
-当前维护动作：CFG-01；依据 `1fb80bbd07a81478d6fdf80e8157f6047db2d07e` [快 CI](https://github.com/kunlong-luo/merchivra/actions/runs/46856436965) 与 [Redis CI](https://github.com/kunlong-luo/merchivra/actions/runs/46856436800) SUCCESS，PG18 完整验收按快 CI 跳过。CFG-02 仅在 CFG-01 VERIFIED 后领取。
+CFG-01 代码提交 `refactor(web): unify Next lifecycle commands`：移除重复 :next、dev:local、preview 及重复前置钩子；dev 默认3001→8081、显式变量可选3000→8080，start 默认 loopback 3000；typecheck 先 next typegen 再执行两套 TS 检查；Docker/CI/PG18 构建入口、静态守卫与现行文档同步；保留 Pages、Orval 和全部业务门禁。新提交 CI 待核；唯一下一动作：核验 CFG-01 精确提交 CI，成功后才领取 CFG-02。V291/R0 BLOCKED，评分78/100，NO-GO。
 
 ## 当前任务
 
@@ -50,7 +50,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 本机测试库功能验收已由维护者报告 9/9 通过；双库目录权限、额外 CONNECT 归属及容器内认证已由维护者报告通过，当前继续使用现有 Redis 密码的无真实数据 R0 启动检查（安全轮换延后），随后 R1 和第3–4步 E1，真实材料必须使用私有安全配置和独立受控环境。
 
 1. 在本地 `git switch main`、`git pull --ff-only`、`git rev-parse HEAD`；记录精确 SHA。按[开发指南](../development.md)及[数据库指南](../deployment/local-spark-db.md)按 INT-005 分开使用 merchivra 测试库与 merchivra_us_r1 真实联调库/同名角色（先修复 R0 认证；破坏性测试仅隔离 disposable 库），Java25/Gradle 与 Next16/pnpm；已有 spark-db 可用 `deploy/compose.spark-db.yaml`，不要和内置 Compose 合并。内置 `deploy/compose.yaml` **强制 Demo=true**，只能测试虚构数据，禁止导入真实材料。真实证据先在应用外的受控本地目录保存，不上传到应用或 Git。
-2. 非 Demo 本地配置 `DEMO_ENABLED=false`，保持 `SPAPI_ENABLED=false`、`SPAPI_OAUTH_ENABLED=false`、`SPAPI_ALLOW_WRITES=false`、真实同步和 Seller/Ads OAuth 均关闭；数据库密码和首次管理员密码只在本地注入（管理员密码至少16位）。共存本机使用 IDEA 的 local profile 或 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`（8081）；前端 `cd apps/web`、`pnpm install --frozen-lockfile`、`pnpm dev:local`（3001）。若走独立 Compose/普通开发，按对应指南使用 8080/3000，不混用。`curl -i http://127.0.0.1:8081/api/v1/ping` 与 `curl -i http://127.0.0.1:3001/api/v1/ping` 应200且 Spring 身份一致，匿名 `curl -i http://127.0.0.1:3001/api/v1/auth/me` 应401。使用已有 OWNER 本地登录、打开财务/订单/库存/采购、退出后再次检查会话401；短窗口滚动到导航底部并确认轨道隐藏；共享 Redis 不清空、不修改、不启用共享 Session/限流；使用已准备的专用 Redis（基础预检及宿主映射已报告通过，密码轮换待核）。公开测试默认密码仅用于一次性数据库，非一次性/真实材料环境必须以私有配置覆盖，并更换已创建测试账号密码，不把密码/Session 写入验收记录。不得用关闭鉴权解决5xx。
+2. 非 Demo 本地配置 `DEMO_ENABLED=false`，保持 `SPAPI_ENABLED=false`、`SPAPI_OAUTH_ENABLED=false`、`SPAPI_ALLOW_WRITES=false`、真实同步和 Seller/Ads OAuth 均关闭；数据库密码和首次管理员密码只在本地注入（管理员密码至少16位）。共存本机使用 IDEA 的 local profile 或 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`（8081）；前端 `cd apps/web`、`pnpm install --frozen-lockfile`、`pnpm dev`（3001）。若走独立 Compose/普通开发，按对应指南使用 8080/3000，不混用。`curl -i http://127.0.0.1:8081/api/v1/ping` 与 `curl -i http://127.0.0.1:3001/api/v1/ping` 应200且 Spring 身份一致，匿名 `curl -i http://127.0.0.1:3001/api/v1/auth/me` 应401。使用已有 OWNER 本地登录、打开财务/订单/库存/采购、退出后再次检查会话401；短窗口滚动到导航底部并确认轨道隐藏；共享 Redis 不清空、不修改、不启用共享 Session/限流；使用已准备的专用 Redis（基础预检及宿主映射已报告通过，密码轮换待核）。公开测试默认密码仅用于一次性数据库，非一次性/真实材料环境必须以私有配置覆盖，并更换已创建测试账号密码，不把密码/Session 写入验收记录。不得用关闭鉴权解决5xx。
 3. 通过维护者合法授权的 Seller Central/Ads 官方渠道、供应商、货代、报关、WMS、银行等独立来源在应用外取得单一真实订单相关原始文件；按原始字节计算 SHA-256（Linux `sha256sum`、macOS `shasum -a 256`、Windows PowerShell `Get-FileHash -Algorithm SHA256`）。保存可验证的签发来源、账户/站点、报告版本、行键、授权与更正链；仅哈希匹配不证明签发者。
 4. 仅回传脱敏索引：样本代号、来源类别、币种、期间、文件/行数量、摘要核验结果、签发主体及授权核验 PASS/FAIL/UNKNOWN、独立复核状态、缺失或冲突项；禁止上传真实文件、凭据、银行账号或客户信息。E1 通过后继续同一 V291 的 E2–E5，未证保持 UNKNOWN/hold。样本闭环不代表整期或生产放行。
 

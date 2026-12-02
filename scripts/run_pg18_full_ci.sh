@@ -271,7 +271,7 @@ test "$v70_migration" = "1"
 MERCHIVRA_V68_DISPOSABLE_ONLY=true python3 scripts/smoke_http_security_v68.py
 (
   cd apps/web
-  MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm run build:next
+  MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm run build
   MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 \
     ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3355 \
     >/tmp/merchivra-next-v101-session.log 2>&1 &

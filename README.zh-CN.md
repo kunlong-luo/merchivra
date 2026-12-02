@@ -73,18 +73,20 @@ docker compose --env-file .env -f deploy/compose.yaml up -d --build
 
 ## 四、代码开发、测试与安全边界
 
-先运行 PostgreSQL18 和本地 Spring API（`127.0.0.1:8080`），再执行：
+先按[开发指南](docs/development.md)运行 PostgreSQL18 和本机 local/r1 Spring API（`127.0.0.1:8081`），再执行：
 
 ```bash
 cd apps/web
 corepack enable
 pnpm install --frozen-lockfile
-pnpm dev        # 正式 Next.js 16，不是 Vite
+pnpm dev        # 正式 Next.js 16，3001 → 8081
 pnpm api:check  # Orval 合同一致性
 pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+独立隔离后端 8080 时显式使用 `PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev`；Compose 仍是 3000/8080。`pnpm typecheck` 先生成 Next 路由类型，再检查两套 TypeScript 配置；`pnpm build:pages` 仅构建公开虚构展示。
 
 Java 测试为 `./apps/server/gradlew -p apps/server --no-daemon test`；文档和目录检查为 `python3 scripts/check_docs_consistency_v109.py`、`python3 scripts/check_ci_cadence_v108.py`。隔离 A3 中的 PostgreSQL 负例**只允许** GitHub 临时数据库，禁止在实际业务库执行。
 

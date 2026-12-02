@@ -133,7 +133,7 @@ if frontend.get("packageManager") != "pnpm@12.23.0":
     errors.append("Frontend packageManager must pin pnpm 12.23.0")
 if not package_lock.is_file() or old_lock.exists():
     errors.append("Use only apps/web/pnpm-lock.yaml; do not recreate package-lock.json")
-if not frontend["scripts"].get("dev", "").startswith("next dev "):
+if frontend["scripts"].get("dev") != "MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL:-http://127.0.0.1:8081} next dev --hostname 127.0.0.1 --port ${PORT:-3001}":
     errors.append("Default development web must be Next.js")
 if frontend["scripts"].get("build") != "next build":
     errors.append("Default production build must be Next.js")

@@ -32,10 +32,12 @@ assert "github.head_ref" not in ci
 assert "visual-refresh-browser:" not in ci
 assert "if: inputs.full_suite == true" in ci
 assert "Next 16 App Router TS gate" in ci
+assert ci.count("run: pnpm run typecheck") == 1
+assert "typecheck:next" not in ci
 assert "Build primary Next.js 16" in ci
 assert "build:vite" not in ci and "build:vite" not in browser
 assert "run: pnpm run build:pages" in pages
-assert "run: pnpm run build:next" in browser
+assert "run: pnpm run build" in browser
 assert "pnpm run api:check" in ci and "pnpm run test" in ci
 assert "compose-deployment-config:" in ci
 assert "pg18-migrations:" in ci

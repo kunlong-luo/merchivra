@@ -77,10 +77,10 @@ cd apps/web
 nvm use
 corepack enable
 pnpm install --frozen-lockfile
-pnpm dev
+PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 ```
 
-**Next.js 在 127.0.0.1:3000**，本地后端在 **127.0.0.1:8080**；默认 `next.config.ts` 将 `/api/**` 同源代理至后端。8080 不可用时前端不会凭空提供真实业务数据。旧 Vite 认证入口已删除，宿主机共存使用 `pnpm dev:local`。
+**Next.js 在 127.0.0.1:3000**，本地后端在 **127.0.0.1:8080**；本段显式指定 8080 后端，`next.config.ts` 将 `/api/**` 同源代理至后端。8080 不可用时前端不会凭空提供真实业务数据。普通本机 r1/local 直接使用 `pnpm dev`（3001→8081）；旧 Vite 认证入口已删除。
 
 ### 与 spark-iot-farm 共存：项目内 local / r1 profile（推荐 Pop!_OS）
 
@@ -113,12 +113,12 @@ merchivra:
 
 仓库内置 `application-local.yml` 默认连接 127.0.0.1:5432/merchivra 和 127.0.0.1:6379，后端只监听 127.0.0.1:8081，并自动读取上述用户私有 YAML（设置 `chmod 700 apps/server/config/private; chmod 600 apps/server/config/private/local.yml`）。IDEA 导入 Gradle 项目后直接选择共享运行配置 `Merchivra Local (spark-db)`；或者在已有 Spring Boot 运行配置将 Active profiles 设为 `local`，或执行 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`。删去冲突的旧启动参数（尤其是已有短密码的 BOOTSTRAP_PASSWORD 或旧私有 YAML）；主配置提供符合16位校验的公开一次性测试管理员与工作空间默认值。仅空 local_credential 表会初始化，已有账号不会被重置。非一次性环境必须显式覆盖这些公开测试值。主配置中的数据库/Redis 默认密码仅是维护者明确要求公开的测试值，未经实际认证验证，任何非一次性环境或共享服务的真实密码必须使用私有 YAML 或环境覆盖；默认 Session/限流关闭；不得清空/改动共享实例。保持 Seller/Ads OAuth、同步、真实写入关闭，非 Demo 未核证文件仍不能传输。
 
-前端使用新增的 Pop!_OS/Linux 专用 Next 开发脚本（本地 3001，自动代理 8081）：
+前端直接使用统一 Next 开发命令（本地 3001，自动代理 8081）：
 
 ```bash
 cd apps/web
 pnpm install --frozen-lockfile
-pnpm dev:local
+pnpm dev
 curl -i http://127.0.0.1:8081/api/v1/ping
 curl -i http://127.0.0.1:3001/api/v1/auth/me
 ```
@@ -133,14 +133,14 @@ V195 将原来的“无法验证身份 / 会话检测失败 (HTTP 500)”改为�
 
 ```bash
 # PostgreSQL 18 和 Spring Boot 均应处于运行状态
-curl -i http://127.0.0.1:8080/api/v1/ping
+curl -i http://127.0.0.1:8081/api/v1/ping
 # 再检查 Next 的同源代理（未登录时 401 是预期结果）
-curl -i http://127.0.0.1:3000/api/v1/auth/me
+curl -i http://127.0.0.1:3001/api/v1/auth/me
 ```
 
-- 8080 不能连接：检查 Spring 进程、数据库连接、环境变量及其启动日志（如 Flyway 迁移失败）。
-- 8080 正常而 3000 的 `/api/v1/auth/me` 失败：检查 `apps/web/next.config.ts` 的 `MERCHIVRA_API_INTERNAL_URL` 是否指向可访问的后端。修改该变量后重新启动 Next。
-- 直接访问 8080 的 `/api/v1/auth/me` 返回 500：后端已接到请求但会话处理异常，应查看 Spring Boot 日志，不能仅通过刷新前端修复。
+- 8081（原生）或 8080（隔离/Compose）不能连接：检查 Spring 进程、数据库连接、环境变量及其启动日志（如 Flyway 迁移失败）。
+- 后端正常而相应前端端口的 `/api/v1/auth/me` 失败：检查 `apps/web/next.config.ts` 的 `MERCHIVRA_API_INTERNAL_URL` 是否指向可访问的后端。修改该变量后重新启动 Next。
+- 直接访问后端的 `/api/v1/auth/me` 返回 500：后端已接到请求但会话处理异常，应查看 Spring Boot 日志，不能仅通过刷新前端修复。
 - 即使错误页现在更友好，也不代表数据源、权限、银行或外部 Amazon 已准备好；不要在本地为绕过这个提示关闭身份校验。
 
 
@@ -150,8 +150,9 @@ curl -i http://127.0.0.1:3000/api/v1/auth/me
 | --- | --- |
 | Spring 单元测试 | `./apps/server/gradlew -p apps/server --no-daemon test` |
 | 前端冻结安装 | `cd apps/web && pnpm install --frozen-lockfile` |
-| Next 默认开发/构建 | `pnpm dev` / `pnpm build` |
-| 类型/单元测试 | `pnpm typecheck` / `pnpm test` |
+| Next 默认开发/构建/运行 | `pnpm dev`（3001→8081） / `pnpm build` / `pnpm start`（loopback 3000） |
+| 隔离开发 | `PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev` |
+| 类型/单元测试 | `pnpm typecheck`（Next typegen + 两套 TS 检查） / `pnpm test` |
 | API 生成合同与漂移核对 | `pnpm api:check` |
 | 公开虚构 Pages 构建（非 ERP） | `pnpm build:pages` |
 | 文档与开发节奏检查 | `python3 scripts/check_docs_consistency_v109.py`、`python3 scripts/check_ci_cadence_v108.py` |
@@ -165,7 +166,7 @@ curl -i http://127.0.0.1:3000/api/v1/auth/me
 - **日常**：直接提交 `main`，每次推送快速 CI（Java、pnpm、Next 构建、Orval、测试及 Compose 静态安全门禁）。不因免 PR 而不测试。
 - **有资金/库存/权限/迁移风险**：同批次覆盖独立 Owner、错误租户、重复归属、无证据和原币精度负例；跨进程/PG18 或回退变更按需跑完整 A3，引用精确 SHA。
 - **完全禁止**：真实 Seller/Ads 授权、写入、真实银行/买家凭据进入源码/CI/Pages；把 `UNKNOWN` 当 0、将合成费用写成已核验净利润、声称 WMS 签名等于物理实收。
-- **故障排查**：确认 3000 是 `pnpm dev` 或 Compose `web` 的 Next 进程，8080 是 Spring；如果仍有本机旧 Vite 5173 进程或旧 `vite-web` 容器，确认归属后手动停止/删除；不要操作共享数据库容器或卷。任何数据初始化/回滚操作先看 [部署卸载安全说明](deployment/local-spark-db.md)。
+- **故障排查**：确认原生 3001→8081 或隔离/Compose 3000→8080 是对应 Next/Spring 进程；如果仍有本机旧 Vite 5173 进程或旧 `vite-web` 容器，确认归属后手动停止/删除；不要操作共享数据库容器或卷。任何数据初始化/回滚操作先看 [部署卸载安全说明](deployment/local-spark-db.md)。
 
 工程规范见 [AGENTS](../AGENTS.md) · [ENG-001](governance/engineering-standards.md) · [文档控制](governance/document-control.md)。产品/财务现行任务见 [P0 计划](roadmap/current-plan.md)，技术架构见 [ARCH-001](architecture/overview.md)，合成浏览器/PG18/恢复覆盖见 [CI 策略](testing/ci-policy.md)。历史 V6–V145 同步、采购、OpenAPI 试验说明继续保存在各自版本文档，但**不再是当前开发入口**。
 

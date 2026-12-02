@@ -170,10 +170,10 @@ export DEMO_ENABLED=false
 ```bash
 cd apps/web
 pnpm install --frozen-lockfile
-pnpm run dev
+PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 ```
 
-Next.js 开发模式使用 `http://127.0.0.1:3000`，默认 `pnpm run dev` 的 `/api` 同源代理指向 `127.0.0.1:8080`。旧 Vite 开发入口已删除，共存本地开发可使用 `pnpm dev:local`。后端在宿主机运行时访问本地 `spark-db` 映射的 `127.0.0.1:5432`；**与容器方式不同**，不使用 `spark-postgres` 主机名。
+Next.js 开发模式使用 `http://127.0.0.1:3000`，上述显式变量使 `/api` 同源代理指向 `127.0.0.1:8080`。旧 Vite 开发入口已删除；共存本地开发直接使用 `pnpm dev`（3001→8081）。后端在宿主机运行时访问本地 `spark-db` 映射的 `127.0.0.1:5432`；**与容器方式不同**，不使用 `spark-postgres` 主机名。
 
 ### B5. 仅用于隔离测试的非 Demo 覆盖层
 

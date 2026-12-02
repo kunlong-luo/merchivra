@@ -58,7 +58,7 @@ jobs:
           fc-match -f '%{family}\n' 'Noto Sans CJK SC' | grep -q 'Noto Sans CJK'
       - name: Build Next.js 16 App Router production preview
         working-directory: apps/web
-        run: pnpm run build:next
+        run: pnpm run build
       - name: Next App Router Chromium layout and real-workspace fixture smoke
         shell: bash
         run: |

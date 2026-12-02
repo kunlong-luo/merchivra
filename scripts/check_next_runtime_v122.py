@@ -25,7 +25,7 @@ for exact in (
     "FROM node:24-alpine AS deps",
     "FROM node:24-alpine AS runtime",
     "pnpm install --frozen-lockfile",
-    "pnpm run build:next",
+    "pnpm run build",
     ".next/standalone",
     ".next/static",
     "USER nextjs",
@@ -33,7 +33,9 @@ for exact in (
 ):
     assert exact in node, f"Unsafe/invalid Next runtime: missing {exact}"
 manifest=json.loads((ROOT / "apps/web/package.json").read_text())
-assert manifest["scripts"]["dev"].startswith("next dev ")
+assert manifest["scripts"]["dev"] == "MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL:-http://127.0.0.1:8081} next dev --hostname 127.0.0.1 --port ${PORT:-3001}"
+assert manifest["scripts"]["typecheck"] == "next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.next.json"
+assert manifest["scripts"]["start"] == "next start --hostname 127.0.0.1 --port ${PORT:-3000}"
 assert manifest["scripts"]["build"] == "next build"
 assert not any(key.endswith(":vite") for key in manifest["scripts"])
 assert manifest["scripts"]["build:pages"] == "vite build"

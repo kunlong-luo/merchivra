@@ -81,7 +81,7 @@ git rev-parse HEAD
 ./apps/server/gradlew -p apps/server --no-daemon bootRun
 ```
 
-前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含未披露的专用 Redis 密码及旧密码拒绝验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
+前端另一个终端 `cd apps/web; pnpm dev`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含未披露的专用 Redis 密码及旧密码拒绝验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
 
 ## 3. R1：获明确受控只读批准后，仅 US 站点核验
 
