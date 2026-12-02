@@ -19,6 +19,21 @@
 
 ### A. 已建真实联调库认证修复（唯一下一动作）
 
+2026-12-02 维护者本机 SQL 回执（非代理直连，本机实际 HEAD 未重新提供）：BEGIN/ROLLBACK 正常；correct_scope、objects_present、own_database、least_privilege、no_role_memberships、own_connect、no_public_connect、no_peer_connect 均 t，MERCHIVRA_PAIR_ISOLATION=PASS；other_connect_pairs=2（角色×其他非模板库的组合数，不等于两个数据库；未确定是 postgres 维护库还是其他业务库）。两套 Merchivra 库目录权限检查通过；仍需核查其他 CONNECT 组合及宿主 TCP 认证，不能据此认定整个集群隔离或密码已轮换。不得自动修改其他数据库。 只在需核对剩余组合时执行以下只读查询（不打印其他库名，仅按类别计数）：
+
+```sql
+SELECT CASE WHEN d.datname = 'postgres' THEN 'maintenance' ELSE 'other_business' END AS scope,
+       count(*) AS connect_pairs
+FROM pg_roles r CROSS JOIN pg_database d
+WHERE r.rolname IN ('merchivra','merchivra_us_r1')
+  AND d.datallowconn AND NOT d.datistemplate
+  AND d.datname NOT IN ('merchivra','merchivra_us_r1')
+  AND has_database_privilege(r.oid,d.oid,'CONNECT')
+GROUP BY 1 ORDER BY 1;
+```
+
+若仅 maintenance=2，表示两角色对默认维护库 postgres 有目录级 CONNECT，非两套业务库互通；仍非全实例安全证明。若 other_business 非0，管理员核对具体授权及合法使用者后单独评估，不擅自修改其他项目。
+
 原 `merchivra` 保留日常测试及原有数据；`merchivra_us_r1` 为真实联调专属，使用同名角色、独立强密码、独立 OWNER/Vault，不导入旧测试数据。已报告建库和 psql 登录成功，不重新建库。停止现有 Merchivra 后端/同步任务，不停止 spark-iot。先从宿主机（若安装 psql）按实际密码交互测试；否则使用容器内 psql 测试并在后续 Spring 启动确认宿主路径：
 
 ```bash
