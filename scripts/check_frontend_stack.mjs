@@ -15,9 +15,30 @@ for (const name of ['preview','dev:local','dev:next','build:next','start:next','
   if (name in manifest.scripts) throw new Error('Retired frontend command: '+name)
 }
 for (const name of ['predev','prebuild','pretypecheck','pretest']) {
-  if (manifest.scripts[name] !== 'node scripts/ensure-purchasing-generated.mjs') {
+  if (manifest.scripts[name] !== 'pnpm run api:ensure') {
     throw new Error('Missing generated contract prerequisite: '+name)
   }
+}
+// CFG-02: preserve generation prerequisites, reject retired split configs.
+const generate='node scripts/ensure-orval-generated.mjs'
+const expectedOrval={
+ 'api:ensure':generate,
+ 'api:generate':generate+' --all',
+ 'api:generate:finance':generate+' --project financeProfits',
+ 'api:generate:fba':generate+' --project fbaInbound',
+ 'api:generate:ads':generate+' --project adsReports',
+ 'api:generate:ops':generate+' --project operations',
+ 'api:generate:purchasing':generate+' --project purchasing',
+ 'api:generate:manual-cost':generate+' --project manualCostSources'
+}
+for(const [name,command] of Object.entries(expectedOrval)){
+ if(manifest.scripts[name]!==command)throw new Error('Unexpected Orval command: '+name)
+}
+const configs=readdirSync(web).filter(name=>/^orval(?:[.].+)?[.]config[.]ts$/.test(name))
+if(configs.length!==1||configs[0]!=='orval.config.ts')throw new Error('Expected one Orval config')
+if(!existsSync(join(web,'scripts','ensure-orval-generated.mjs'))||
+ existsSync(join(web,'scripts','ensure-purchasing-generated.mjs'))){
+ throw new Error('Unexpected Orval generation entry')
 }
 const lockfile=join(web,'pnpm-lock.yaml')
 if(manifest.packageManager!=='pnpm@12.23.0' || !existsSync(lockfile)){

@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-02 IMPLEMENTED_PENDING_VERIFICATION：基线 `dd483a53b37de15b44220568e272f1e3b2ad16d8` [CI #46867508955](https://github.com/kunlong-luo/merchivra/actions/runs/46867508955) SUCCESS。六模块合并至唯一 Orval 配置；全量/按模块/生命周期统一生成，采购与手工费用缓存核验输入和完整输出；保持四组签入漂移门禁、六份合同及安全 mutator 不变。提交 `refactor(web): consolidate Orval generation` 的 CI 待核；唯一 CFG 下一动作：验证该精确提交生成、缓存、类型、单测、构建及 CI，成功后领取 CFG-03。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
+- CFG-02 IMPLEMENTED_PENDING_VERIFICATION：基线 `dd483a53b37de15b44220568e272f1e3b2ad16d8` [CI #46867508955](https://github.com/kunlong-luo/merchivra/actions/runs/46867508955) SUCCESS。六模块合并至唯一 Orval 配置；全量/按模块/生命周期统一生成，采购与手工费用缓存核验输入和完整输出；保持四组签入漂移门禁、六份合同及安全 mutator 不变。首轮 `87badda05d5acf13f2800533f85eb38472289f5c` [CI #46868482859](https://github.com/kunlong-luo/merchivra/actions/runs/46868482859) 前端静态守卫 FAIL（旧脚本名，Orval/TS/测试/构建未执行）；本次同步守卫并保留全部约束，新 SHA CI 待核。唯一 CFG 下一动作：验证该精确提交生成、缓存、类型、单测、构建及 CI，成功后领取 CFG-03。V291/R0 BLOCKED，评分78/100，NO-GO 不变。
 - CFG-01 已 VERIFIED (synthetic)，精确 SHA `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`，完整证据见 [现行计划](roadmap/current-plan.md)。
 
 ## 当前任务交接
