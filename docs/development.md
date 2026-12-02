@@ -12,8 +12,8 @@
 | 工具 | IDEA；Temurin Java25.0.4 / SDKMAN 25.0.4-tem；Node24.20.0；pnpm12.23.0；Git2.56.1；Docker29.10.1 / Compose5.8.1 |
 | 版本约束 | 实际 pnpm12.23.0 与本轮仓库 pin12.23.0 对齐；保持唯一锁文件及冻结安装，CI/Docker 随 packageManager 固定版本 |
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
-| 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `apps/server/config/private/local.yml`；公开旧密码应轮换 |
-| 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `apps/server/config/private/r1.yml`，r1 profile 自动必需导入；不从测试库复制记录 |
+| 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 本机秘密注入；公开旧密码应轮换 |
+| 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；r1 profile + 独立本机秘密注入；不从测试库复制记录 |
 | Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；维护者选择暂不轮换且可复用现有 Redis 密码，仅无真实数据/出站 R0 启动检查；真实接入前仍须独立未披露强密码与旧密码拒绝、验证应用限流。共享6379只用于经批准的非真实用途 |
 | 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
 | 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
@@ -84,19 +84,11 @@ pnpm dev
 
 ### 与 spark-iot-farm 共存：项目内 local / r1 profile（推荐 Pop!_OS）
 
-维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。
+维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；日常测试选 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
 
-首次使用真实联调时在 IDEA 选择共享 Gradle 运行配置 **Merchivra Init R1 Config**，点击 Run 自动创建缺失的 `apps/server/config/private/r1.yml`。日常测试若确需新的私有覆盖，另选 **Merchivra Init Local Config**；不会自动生成测试覆盖而改变既有测试启动。两任务在 POSIX 文件系统创建目录700/文件600，不覆盖现有文件、不读旧秘密、不启动后端/数据库或发网络请求；已有文件权限不符时只提示修正。无需手工复制模板。终端等价命令（在仓库根目录）：
+本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`、`R1_REDIS_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`、`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套密码不可混用。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
 
-```bash
-./apps/server/gradlew -p apps/server --no-daemon initR1Config
-# 仅在需要测试环境私有覆盖时执行：
-./apps/server/gradlew -p apps/server --no-daemon initLocalConfig
-```
-
-任务只生成空秘密的模板，真实值须在本机 IDEA 编辑，不向聊天或 Git 提供密码。
-
-用 IDEA 编辑项目内的私有 YAML；这些文件被 Git 和 server Docker build context 忽略，不放进 `src/main/resources` 或 JAR。仅公开模板可提交。旧用户 home YAML 和 us-r1.env 不再自动加载；若曾配置，手工核对并迁移对应秘密（不覆盖/不删除旧文件，真实和测试密码不可混用）。两套共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 的模块工作目录为 `apps/server`，命令行等价 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'` 或 `r1`。直接 Spring Boot 运行时也必须将 working directory 设为 `apps/server`，只激活一种 profile；未配置 active 时默认 r1，不再需要手工填写 Active profiles（留空即可），若 IDEA/环境已有显式 local/default 则仍按其运行。R1 必须存在私有文件，无文件启动失败，默认不出站、不继承公开密码；R0 尚未验收，不能直接开启真实验证。具体操作见 [INT-005](integrations/private-seller-import.md)。
+不再使用 Init R1/Local Config Gradle 任务。共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 仍可使用；也可直接运行 Spring Boot 启动类，Active profiles 留空即 r1，或显式填 local。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`，切换时可加 `--args='--spring.profiles.active=local'`。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
 
 宿主机可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（主配置有公开测试默认值，local profile 继承；实际部署通过环境变量覆盖）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
 

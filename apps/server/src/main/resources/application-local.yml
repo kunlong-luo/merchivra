@@ -1,20 +1,22 @@
 # Native Pop!_OS / shared spark-db development only. Activate explicitly.
-# Container and CI select base/default explicitly; native default profile is r1.
-# Test password defaults are inherited from application.yml.
-# Run from the backend module; use config/private/local.yml for private test overrides.
+# Container and CI select base/default explicitly. Credentials are local-only.
 spring:
-  config:
-    import: "optional:file:${user.dir}/config/private/local.yml"
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
     username: ${DB_USER:merchivra}
+    password: ${LOCAL_DB_PASSWORD}
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
+      password: ${LOCAL_REDIS_PASSWORD}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8081}
+merchivra:
+  bootstrap:
+    username: ${LOCAL_BOOTSTRAP_USERNAME:}
+    password: ${LOCAL_BOOTSTRAP_PASSWORD:}
 # Existing optional Redis switches, Amazon gates and evidence checks are
 # inherited unchanged. Never enable shared Redis sessions by default.

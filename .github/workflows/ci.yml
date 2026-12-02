@@ -44,27 +44,10 @@ jobs:
           grep -F 'distributionSha256Sum=72f44c9f8ebcb1af43838f45ee5c4aa9c5444898b3468ab3f4af7b6076c5bc3f' apps/server/gradle/wrapper/gradle-wrapper.properties
       - name: Gradle Wrapper tests (fast on every main push)
         run: ./apps/server/gradlew -p apps/server --no-daemon --console plain test
-      - name: Verify native private config initialization (synthetic only)
-        shell: bash
+      - name: Verify external secret files stay ignored
         run: |
-          set -euo pipefail
-          test ! -e apps/server/config/private
-          ./apps/server/gradlew -p apps/server --no-daemon --console plain initR1Config
-          test ! -e apps/server/config/private/local.yml
-          cmp apps/server/config/r1.example.yml apps/server/config/private/r1.yml
-          ./apps/server/gradlew -p apps/server --no-daemon --console plain initLocalConfig
-          cmp apps/server/config/local.example.yml apps/server/config/private/local.yml
-          test "$(stat -c %a apps/server/config/private)" = 700
-          for profile in local r1; do
-            file="apps/server/config/private/$profile.yml"
-            test "$(stat -c %a "$file")" = 600
-            git check-ignore -q "$file"
-            printf '\n# synthetic preservation test\n' >> "$file"
-          done
-          sha256sum apps/server/config/private/*.yml > /tmp/merchivra-native-config-check.sha
-          ./apps/server/gradlew -p apps/server --no-daemon --console plain initR1Config initLocalConfig
-          sha256sum -c /tmp/merchivra-native-config-check.sha
-          echo 'PASS native setup: separate profiles, private permissions, no overwrite'
+          git check-ignore -q apps/server/config/private/local.yml
+          git check-ignore -q apps/server/config/private/r1.yml
       - name: JaCoCo report (full milestone only)
         if: inputs.full_suite == true
         run: ./apps/server/gradlew -p apps/server --no-daemon --console plain jacocoTestReport

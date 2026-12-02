@@ -1,4 +1,4 @@
-# Copy to config/private/local.yml, edit locally, never commit that file.
+# Optional external YAML: copy privately, chmod 600, select explicitly with SPRING_CONFIG_ADDITIONAL_LOCATION.
 # Test database only. No real Amazon credentials.
 spring:
   datasource:

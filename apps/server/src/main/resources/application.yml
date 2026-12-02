@@ -40,9 +40,9 @@ springdoc:
 
 spring:
   profiles:
-    # Native IDEA / bootRun defaults to R1; explicit active profiles win.
-    # Containers, tests and isolated CI deliberately select their own profile.
-    default: r1
+    # Native IDEA / bootRun uses R1; an explicit environment/CLI selection wins.
+    # Containers, tests and isolated CI select their own profile.
+    active: r1
   application:
     name: merchivra-server
   datasource:

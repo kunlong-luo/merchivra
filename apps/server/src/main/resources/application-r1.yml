@@ -1,19 +1,17 @@
 # Native US read-only integration. Never use in Compose or CI.
-# Start with the backend module as working directory; the private file is mandatory.
+# Credentials come from local environment or explicitly selected external YAML.
 # Real egress is OFF until explicitly approved and overridden for R1.
 spring:
-  config:
-    import: "file:${user.dir}/config/private/r1.yml"
   datasource:
     url: jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1
     username: merchivra_us_r1
-    password: ''
+    password: ${R1_DB_PASSWORD}
   data:
     redis:
       host: 127.0.0.1
       port: 6381
       database: 0
-      password: ''
+      password: ${R1_REDIS_PASSWORD}
 server:
   address: 127.0.0.1
   port: 8081
@@ -23,8 +21,8 @@ management:
       enabled: true
 merchivra:
   bootstrap:
-    username: ''
-    password: ''
+    username: ${R1_BOOTSTRAP_USERNAME:}
+    password: ${R1_BOOTSTRAP_PASSWORD:}
     tenant-name: Merchivra US R1
   demo:
     enabled: false
@@ -47,11 +45,11 @@ merchivra:
       approved-bursts: ''
     oauth:
       enabled: false
-      encryption-key-base64: ''
+      encryption-key-base64: ${R1_SPAPI_OAUTH_ENCRYPTION_KEY_BASE64:}
       encryption-keyring: ''
       active-key-version: 1
-    lwa-client-id: ''
-    lwa-client-secret: ''
+    lwa-client-id: ${R1_LWA_CLIENT_ID:}
+    lwa-client-secret: ${R1_LWA_CLIENT_SECRET:}
     orders-role-review:
       enabled: false
     finances-role-review:

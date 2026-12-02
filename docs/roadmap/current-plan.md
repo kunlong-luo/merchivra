@@ -17,7 +17,7 @@
 - 验收：按下列 E1–E5 的真实材料与可复算条件逐项取得独立证据，记录脱敏证据索引、范围、原币、归属、覆盖、未知项与签署状态；样本不等于完整期间，不解除生产 #104 NO-GO。
 - 2026-11-28 维护者回执：本人私有应用，US/NA（ATVPDKIKX0DER）；LWA Client ID/Secret/Refresh Token 已备；Product Listing、Amazon Fulfillment、Finance and Accounting、Inventory and Order Tracking 报告已获批。未提交真实值、审批原件或 Seller ID；实际 Seller ID、独立环境、Redis 配额、受控出站批准及真实核验仍待确认。
 - 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
-- 唯一下一动作：按 INT-005 第2节 B–D 使用现有 Redis 凭据完成无真实数据、无出站的 R0 启动检查：初始化/填写项目内 r1.yml（已验证的 R1 数据库密码、专用 Redis 当前密码），启动 IDEA `Merchivra Real (R1)`，核验宿主 JDBC、Flyway、Redis health、安全 OWNER 登录；若有既存记录先审计和备份。双库目录权限及容器内数据库认证已通过；不重建或改权限。Redis 轮换延后，R0 启动检查不等于完整安全门禁通过，R0 BLOCKED、R1 NOT_RUN，真实出站 OFF。
+- 唯一下一动作：按 INT-005 第2节 B–D 使用现有 Redis 凭据完成无真实数据、无出站的 R0 启动检查：在 IDEA 本地注入 R1 数据库/Redis 密码（或显式选择已有私有 YAML），启动 IDEA `Merchivra Real (R1)`，核验宿主 JDBC、Flyway、Redis health、安全 OWNER 登录；若有既存记录先审计和备份。双库目录权限及容器内数据库认证已通过；不重建或改权限。Redis 轮换延后，R0 启动检查不等于完整安全门禁通过，R0 BLOCKED、R1 NOT_RUN，真实出站 OFF。
 - 精确基线 [`73041d6172134459a8677f12f7b1ec3ab7b6a91a`](https://github.com/kunlong-luo/merchivra/commit/73041d6172134459a8677f12f7b1ec3ab7b6a91a) [快 CI #46838308918](https://github.com/kunlong-luo/merchivra/actions/runs/46838308918) SUCCESS：Next #143312151879、Java #143312152453、Compose #143312152625；PG18 #143312154389、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 本机实际工具/资源快照见[开发指南](../development.md)，不重复收集。
 - 精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。
 - 精确基线 [`ffc599896a55f08a6461d8ac7543b32dd5118c5b`](https://github.com/kunlong-luo/merchivra/commit/ffc599896a55f08a6461d8ac7543b32dd5118c5b) [快 CI #46101466457](https://github.com/kunlong-luo/merchivra/actions/runs/46101466457) SUCCESS：Java #140844637319、Next #140844637491、Compose #140844637545 成功；PG18 #140844638203、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。
@@ -90,7 +90,7 @@ E1：UNKNOWN
 
 | 顺序 | 目标 | 验收/前置 |
 | --- | --- | --- |
-| 0 | R0 启动检查（无真实数据、无出站） | 双库权限/容器内认证已通过；私有r1.yml、现有Redis认证、宿主JDBC、OWNER；轮换/受控批准仍为真实门禁；不得重复建库 |
+| 0 | R0 启动检查（无真实数据、无出站） | 双库权限/容器内认证已通过；本机R1凭据、现有Redis认证、宿主JDBC、OWNER；轮换/受控批准仍为真实门禁；不得重复建库 |
 | 1 | R1 Marketplace 及 R2–R5 逐项只读 | 真实独立角色、单站点、手动单页、授权有效与幂等；E1可从合法官方后台取得 |
 | 2 | V291 E1–E5 首笔实际样本 | 中国采购CNY/USD、海运/3PL、Ads实际收费、PingPong资金链按实际适用性核对；缺独立来源、库存方法/FX/G1不关账；只对已证缺口最小实现 |
 | 3 | 扩大FBA与FBM、双币与真实利润覆盖 | 分批/费用守恒、3PL退款/质检、Ads去重、PingPong拆并/冲正/FX；USD/CNY折算须签署；完整期间仍另验 |
@@ -117,7 +117,7 @@ E1：UNKNOWN
 
 精确基线 [`7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5`](https://github.com/kunlong-luo/merchivra/commit/7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5) [快 CI #46847840580](https://github.com/kunlong-luo/merchivra/actions/runs/46847840580) SUCCESS：React 19 / Next.js 16 #143344582024 SUCCESS；Java 25 / Gradle tests #143344582342 SUCCESS；Docker Compose / three-service and spark-db modes #143344582507 SUCCESS；PostgreSQL 18 / real Flyway migrations #143344583909 SKIPPED。 当前只更新文档；新 SHA CI 待核。
 
-精确基线 [`10b3f71ebea52b3cea903d216998738a45e128e4`](https://github.com/kunlong-luo/merchivra/commit/10b3f71ebea52b3cea903d216998738a45e128e4) [快 CI #46849228754](https://github.com/kunlong-luo/merchivra/actions/runs/46849228754) SUCCESS：Compose #143349291138、Java #143349291363、Next #143349291470；PG18 #143349293254 SKIPPED。 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。 新 SHA CI 待核；当前唯一下一动作仍为本机 R0 无真实材料启动检查。
+精确基线 [`10b3f71ebea52b3cea903d216998738a45e128e4`](https://github.com/kunlong-luo/merchivra/commit/10b3f71ebea52b3cea903d216998738a45e128e4) [快 CI #46849228754](https://github.com/kunlong-luo/merchivra/actions/runs/46849228754) SUCCESS：Compose #143349291138、Java #143349291363、Next #143349291470；PG18 #143349293254 SKIPPED。 历史配置决策（已被本轮原生 active profile 方案取代）：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。 新 SHA CI 待核；当前唯一下一动作仍为本机 R0 无真实材料启动检查。
 
 ## 后续队列（一次只领取一项）
 
@@ -148,3 +148,5 @@ E1：UNKNOWN
 
 READY → IN_PROGRESS → IMPLEMENTED_PENDING_VERIFICATION → VERIFIED；FAILED/BLOCKED 可续同一 ID。会话结束必须记录当前任务状态、代码 SHA（或可确定的最后任务提交）、测试运行/失败/跳过、未完成项和唯一下一动作。只有全部验收 VERIFIED 才称任务完成。未完成也可以关会话，下一会话恢复同一 ID。不要将提交成功视为任务关闭。
 现行事实、现行队列与长期规范分开；历史证据保留领域文档或精确 Git 快照。详细见 [文档控制](../governance/document-control.md)。
+
+2026-12-02 维护者报告 ConfigData 缺失错误（启动目录为仓库根）；本轮按确认切换原生 active r1，取消强制私有导入与初始化任务，隔离 local/R1 秘密输入，新增 ConfigData 回归；保留旧私有文件和显式原生外部 YAML。前序精确 main `f60ec1502bd208435f62a961444a47b87b905a22` [快 CI](https://github.com/kunlong-luo/merchivra/actions/runs/46852616983) 与 [Redis CI](https://github.com/kunlong-luo/merchivra/actions/runs/46852616869) SUCCESS；本次新提交 CI 待核，未执行本机启动，R0 BLOCKED、R1 NOT_RUN、评分78/100、NO-GO 不变。
