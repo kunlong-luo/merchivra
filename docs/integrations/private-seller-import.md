@@ -1,6 +1,6 @@
 # INT-005 · 私有 Seller 自授权导入与真实只读联调（V19 / V291）
 
-**CURRENT · 2026-12-02。维护者确认个人自用与双库隔离；R0 双库目录权限及容器内认证通过，宿主 JDBC/Redis 与安全启动待验证；R1 NOT_RUN。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
+**CURRENT · 2026-12-03。维护者确认本机只用现有 merchivra 库与6379 Redis；R0 数据审计/备份、宿主 JDBC/Redis 与安全启动待验证；R1 NOT_RUN。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
 
 ## 1. 已有实现和真实阻塞
 
@@ -11,58 +11,33 @@
 - **实际代码限制：** `LocalSellerSetupService.MARKETPLACES` 与 `apps/web/src/lib/setup.ts` 目前只支持 US(NA)、DE(EU)、JP(FE)。若真实站点不是三者之一，先报告站点/区域，添加正确官方 Marketplace ID、币种、时区和正反测试；不能假选美国或直接插库。Amazon 支持更多站点不等于项目已经支持。
 - `SpApiSellerGrantVault` 的 Orders/Listing/FBA 门禁要求 `Inventory and Order Tracking` 的真实外部审批证据与独立 Reviewer；Finances 要求 `Finance and Accounting` 独立审核，不能复用前者。单独一个 Owner 无法自审。实际调用前须明确项目本地受控出站审批及 Amazon 应用角色范围；无真实资料不得开启。Ads 不属于此 SP-API 私有授权，另行联调。
 
-## 2. R0：固定双库与私有配置（真实网络 OFF）
+## 2. R0：现有单库与私有配置（真实网络 OFF）
 
 维护者最新六项未决回执见 [DEC-001](../governance/decision-register.md)：3PL、Ads独立授权、PingPong数据获取、库存计价、汇率及独立审核均未决定。R0 只处理本机认证/隔离/配置/登录，不等待上述事项。R1 仍需 R0 PASS 与受控出站批准；站点核验与独立应用角色审核分开。Orders/Listing/FBA 及 Finances 不可跳过独立角色复核；未安排审核人员则保持这些步骤 BLOCKED，不模拟审批。不为此重复建库或切换现有端口。
 
-2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。维护者最新纠正仅现有6379 Redis；原专用实例记录不再作为当前事实，实际隔离、凭据与 Spring 限流仍待核。R1 NOT_RUN。
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，本机只使用现有 `merchivra` 数据库（2026-12-03 更新；真实接入前须审计/备份）。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。历史旧 R1 库认证问题不再作为当前连接要求，旧库保留原状。维护者最新纠正仅现有6379 Redis；原专用实例记录不再作为当前事实，实际隔离、凭据与 Spring 限流仍待核。R1 NOT_RUN。
 
-### A. 已建真实联调库目录权限及容器内认证（维护者报告通过）
+### A. 现有 merchivra 库认证、审计与备份（待核验）
 
-2026-12-02 维护者本机回执：MERCHIVRA_PAIR_ISOLATION=PASS，八项检查均 t；other_connect_pairs=2 已通过实际查询确认仅 `merchivra → postgres`、`merchivra_us_r1 → postgres`，未发现其他非模板业务库 CONNECT。随后 `docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'` 成功，返回数据库与角色均 merchivra_us_r1。容器内 TCP 密码认证已通过，不是宿主机 JDBC 或完整 R0 通过；不重复建库、检查或重置正确密码。未取得密码强度/轮换、当前本机 SHA、Redis 密码轮换或实际应用启动证据。
+2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），local/r1 只是运行模式，不再要求 `merchivra_us_r1`。两模式共用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
 
-```sql
-SELECT CASE WHEN d.datname = 'postgres' THEN 'maintenance' ELSE 'other_business' END AS scope,
-       count(*) AS connect_pairs
-FROM pg_roles r CROSS JOIN pg_database d
-WHERE r.rolname IN ('merchivra','merchivra_us_r1')
-  AND d.datallowconn AND NOT d.datistemplate
-  AND d.datname NOT IN ('merchivra','merchivra_us_r1')
-  AND has_database_privilege(r.oid,d.oid,'CONNECT')
-GROUP BY 1 ORDER BY 1;
-```
-
-若仅 maintenance=2，表示两角色对默认维护库 postgres 有目录级 CONNECT，非两套业务库互通；仍非全实例安全证明。若 other_business 非0，管理员核对具体授权及合法使用者后单独评估，不擅自修改其他项目。
-
-原 `merchivra` 保留日常测试及原有数据；`merchivra_us_r1` 为真实联调专属，使用同名角色、独立强密码、独立 OWNER/Vault，不导入旧测试数据。已报告建库和 psql 登录成功，不重新建库。停止现有 Merchivra 后端/同步任务，不停止 spark-iot。先从宿主机（若安装 psql）按实际密码交互测试；否则使用容器内 psql 测试并在后续 Spring 启动确认宿主路径：
+停止旧 Merchivra 进程及同步任务，不停止其他项目。宿主机交互验证现有角色及库，不重置密码：
 
 ```bash
-psql -X -h 127.0.0.1 -p 5432 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'
+psql -X -h 127.0.0.1 -p 5432 -U merchivra -d merchivra -W -c 'SELECT current_database(), current_user;'
 ```
 
-```bash
-docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'
-```
-
-如果认证失败，经授权进入 `docker exec -it spark-postgres psql -X -U root -d postgres`，先单独执行 `SET password_encryption = 'scram-sha-256';`，然后单独一行 `\password merchivra_us_r1`，输入两次新独立密码、等提示符返回。不能把后续 SQL 与 psql 元命令整段粘贴。不得重置测试角色密码来修复真实角色。只读检查两个库及角色（仓库根目录，已授权管理员）：
-
-```bash
-docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < scripts/check_local_database_isolation.sql
-```
-
-只回传布尔检查与状态行。脚本不修改权限；PASS 只证明两库的当前目录权限，`other_connect_pairs` 非0 提示还有其他非模板库 CONNECT，需另外评估，不自动修改其他项目。密码认证仍须单独测试。
-
-应各自为同名 owner、LOGIN/非 superuser/createdb/createrole，两个跨库 CONNECT 均 false。若 PUBLIC 或额外授予使其可跨库访问，先核对现有合法使用者，由管理员审查后仅对这两个库撤销不必要 CONNECT，不改其他库/集群配置；禁止以伪造角色或 superuser 绕过。两套库已有数据均不删除；R1 如有既存记录，先只读审计并备份，确认无 Mock/测试凭证污染再真实导入。私有安全备份使用 PG18 pg_dump -Fc，目录700/文件600；pg_restore --list 不是恢复成功，恢复演练在独立临时库执行。当前不搬迁、不清理原测试库。测试环境旧公开密码也应独立轮换；R1 绝不使用公开密码，已有 OWNER 不会被 BOOTSTRAP_PASSWORD 重置，必须通过经验证的安全账户流程轮换并失效旧 Session。
+若宿主未装 psql，可在 spark-postgres 容器内执行等价检查，仍须验证宿主 JDBC。管理员只读检查角色权限、其他项目 CONNECT/PUBLIC，不批量修改授权。审计所有既存店铺、订单、费用、授权及样本来源，确认无合成污染；私有备份使用 PG18 pg_dump -Fc，目录700/文件600，独立临时库恢复演练；仅 pg_restore --list 不等于恢复成功。不得自行删除或迁移历史数据，未核验不得开启真实授权。历史双库检查不再作为现行前置；旧证据见 Git 历史。
 
 ### B. 复用现有 Redis（当前下一动作）
 
-2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 两库/账号/密码仍独立。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
+2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 只使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
 
 在本机用 `docker ps --filter name=spark-redis` 确认宿主端口；使用 `redis-cli -h 127.0.0.1 -p 6379 --askpass` 进行 PING 与只读 `INFO keyspace` / `CONFIG GET databases`（若获授权）。核对 DB1 是否已分配给其他项目；空库不代表未预留。不清空、迁移、轮换或修改共享实例。只有无真实数据/无出站的 R0 检查可以继续；真实接入仍需独立安全审查，不能以逻辑库替代权限隔离。
 
 ### C. 项目内私有配置（IDEA 直接启动）
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，R1 填 `R1_DB_PASSWORD`；local 填 `LOCAL_DB_PASSWORD`；共享 Redis 填 `REDIS_PASSWORD`，也兼容原 `R1_REDIS_PASSWORD`/`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。两套 PostgreSQL 密码不可混用；Redis 共用现有密码仅限批准的本机 R0。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
+本机凭据：IDEA Run → Edit Configurations → Environment variables，两个模式均填现有 merchivra 库的 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`；旧 R1_DB_PASSWORD 不再读取）；共享 Redis 填 `REDIS_PASSWORD`，也兼容原 `R1_REDIS_PASSWORD`/`LOCAL_REDIS_PASSWORD`。空库首次登录才设置对应 `R1_BOOTSTRAP_USERNAME` / `R1_BOOTSTRAP_PASSWORD`（local 使用 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。旧私有 YAML 若覆盖 url/username/password，须先确认指向现有 merchivra 而不是旧 R1 库；Redis 共用现有密码仅限批准的本机 R0。若已有私有 YAML，可在对应本机运行配置设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/r1.yml`（local 则指向 local.yml）；这是 Spring Boot 原生显式外部配置，非自动导入。文件权限600、目录700，Git/Docker 排除；保留原文件不覆盖。两种凭据方式任选其一，不把真实密码写进 resources/JAR、Git、命令行参数或聊天。
 
 R0 不需要 LWA/Vault；批准后通过 `R1_LWA_CLIENT_ID`、`R1_LWA_CLIENT_SECRET`、`R1_SPAPI_OAUTH_ENCRYPTION_KEY_BASE64` 或显式外部 YAML 注入，Vault Key 固定安全备份。不填写 refresh token 或一次性 import 四项。R1 不继承公开测试密码，真实出站 OFF；Redis 当前密码仅限无真实数据 R0，正式接入前须满足原有独立未披露凭据及隔离安全门禁。不自动加载旧 home YAML/us-r1.env。
 
@@ -83,7 +58,7 @@ git rev-parse HEAD
 
 ## 3. R1：获明确受控只读批准后，仅 US 站点核验
 
-先确认 R0、Amazon DPP/AUP 和受控出站安全批准，私有应用 Seller ID 与实际主体匹配。仅在本机私有 YAML 中填写 `merchivra.spapi.lwa-client-id`、`lwa-client-secret`、`oauth.encryption-key-base64`（或 keyring 二选一）真实值；默认开关保持 OFF，公有 OAuth、write、scheduler、所有同步保持 false。以下命令使用 Spring **实际属性名** 的非敏感 CLI 参数覆盖私有 YAML 直接值，仅在获批独立进程生效；不把秘密作为 CLI 参数。初次导入停常驻后端及 Worker，核对库为 `merchivra_us_r1`，不重复导入已存在 grant：
+先确认 R0、Amazon DPP/AUP 和受控出站安全批准，私有应用 Seller ID 与实际主体匹配。仅在本机私有 YAML 中填写 `merchivra.spapi.lwa-client-id`、`lwa-client-secret`、`oauth.encryption-key-base64`（或 keyring 二选一）真实值；默认开关保持 OFF，公有 OAuth、write、scheduler、所有同步保持 false。以下命令使用 Spring **实际属性名** 的非敏感 CLI 参数覆盖私有 YAML 直接值，仅在获批独立进程生效；不把秘密作为 CLI 参数。初次导入停常驻后端及 Worker，核对库为 `merchivra` 且完成审计/备份、确认无合成污染，不重复导入已存在 grant：
 
 ```bash
 cd ~/Projects/github/merchivra
@@ -112,7 +87,7 @@ cd ~/Projects/github/merchivra
 )
 ```
 
-确认无其他高优先级配置、所有同步/角色审核/Reports/scheduler 均 OFF。前端“卖家授权”选 US 店铺，预期 PRIVATE_SELF/PENDING_VERIFICATION；人工点击“手动验证 Marketplace”一次，预期 VERIFIED/CONNECTED 与 verifiedMarketplaceCount=1。Sellers v1 不独立证明 Seller ID/其他角色；失败只回传脱敏状态、错误枚举，不重复快速点击。结束停止该进程，共享 R1 IDEA 启动恢复 R0 OFF（切回测试须停 R1、退出旧会话并确认测试库）；不把 R1 参数保存到常驻共享运行配置。以上命令按代码及 Spring 配置优先级设计，未在维护者机器实际运行，不把方案写成验收。
+确认无其他高优先级配置、所有同步/角色审核/Reports/scheduler 均 OFF。前端“卖家授权”选 US 店铺，预期 PRIVATE_SELF/PENDING_VERIFICATION；人工点击“手动验证 Marketplace”一次，预期 VERIFIED/CONNECTED 与 verifiedMarketplaceCount=1。Sellers v1 不独立证明 Seller ID/其他角色；失败只回传脱敏状态、错误枚举，不重复快速点击。结束停止该进程，共享 R1 IDEA 启动恢复 R0 OFF（切换模式须停旧进程、退出旧会话并确认现有库；真实数据进入后禁止在该库运行合成测试）；不把 R1 参数保存到常驻共享运行配置。以上命令按代码及 Spring 配置优先级设计，未在维护者机器实际运行，不把方案写成验收。
 
 ## 4. 分步扩大读权限（首轮通过且分别获批后）
 
@@ -130,7 +105,7 @@ cd ~/Projects/github/merchivra
 ## 5. 脱敏回执（只提交准备状态）
 
 - 私有应用已注册：YES/NO/UNKNOWN；目标站点：国家或站点代号；LWA三项已在本机准备：YES/NO；Seller ID 已备：YES/NO。
-- 独立数据库/OWNER 安全配置：PASS/FAIL/UNKNOWN；Redis 隔离与限流预检：PASS/FAIL/UNKNOWN；真实受控只读批准：PASS/FAIL/UNKNOWN；实际应用角色：Inventory and Order Tracking / Finance and Accounting 分别 PASS/FAIL/UNKNOWN。
+- 现有数据库审计/备份及 OWNER 安全配置：PASS/FAIL/UNKNOWN；Redis 隔离与限流预检：PASS/FAIL/UNKNOWN；真实受控只读批准：PASS/FAIL/UNKNOWN；实际应用角色：Inventory and Order Tracking / Finance and Accounting 分别 PASS/FAIL/UNKNOWN。
 - 若 R1 已在获批环境执行，仅记录本机 SHA、PRIVATE_SELF、导入/站点核验 PASS/FAIL/NOT_RUN、固定错误代码、核验站点数量，禁止回传 Seller ID、UUID、LWA 值、真实响应体、买家信息。
 - 没有批准或材料则 NOT_RUN。E1–E5 仍独立，不把成功连接等同于真实财务签署。
 
@@ -138,7 +113,7 @@ cd ~/Projects/github/merchivra
 
 精确基线 [`ffc599896a55f08a6461d8ac7543b32dd5118c5b`](https://github.com/kunlong-luo/merchivra/commit/ffc599896a55f08a6461d8ac7543b32dd5118c5b) [快 CI #46101466457](https://github.com/kunlong-luo/merchivra/actions/runs/46101466457) SUCCESS：Java #140844637319、Next #140844637491、Compose #140844637545 成功；PG18 #140844638203、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 新回执及 R0/R1 本地配置尚未在维护者机器执行验证；本轮未调用 Amazon 或修改实际配置。
 
-精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 历史单库复用方案已被最新双库决定取代，历史提交保留。
+精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 历史方案及提交保留；2026-12-03 最新决定以本页第2节单库方案为准。
 
 精确基线 [`73041d6172134459a8677f12f7b1ec3ab7b6a91a`](https://github.com/kunlong-luo/merchivra/commit/73041d6172134459a8677f12f7b1ec3ab7b6a91a) [快 CI #46838308918](https://github.com/kunlong-luo/merchivra/actions/runs/46838308918) SUCCESS：Next #143312151879、Java #143312152453、Compose #143312152625；PG18 #143312154389、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 双库独立配置启动命令尚未在维护者本机执行，R1 NOT_RUN。本轮不改运行时代码、实际数据库或秘密。
 

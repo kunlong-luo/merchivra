@@ -1,5 +1,6 @@
 # Optional external YAML: copy privately, chmod 600, select explicitly with SPRING_CONFIG_ADDITIONAL_LOCATION.
-# Test database only. No real Amazon credentials.
+# Existing merchivra database, offline operation only. No real Amazon credentials.
+# Synthetic/destructive tests must use a separate disposable database.
 spring:
   datasource:
     password: ''

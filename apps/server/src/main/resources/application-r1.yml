@@ -1,11 +1,12 @@
-# Native US read-only integration. Never use in Compose or CI.
+# Native US read-only integration mode; reuses the existing merchivra database.
+# Never use in Compose or CI. Audit and back up existing data before real integration.
 # Credentials come from local environment or explicitly selected external YAML.
 # Real egress is OFF until explicitly approved and overridden for R1.
 spring:
   datasource:
-    url: jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1
-    username: merchivra_us_r1
-    password: ${R1_DB_PASSWORD}
+    url: jdbc:postgresql://127.0.0.1:5432/merchivra
+    username: merchivra
+    password: ${DB_PASSWORD:${LOCAL_DB_PASSWORD}}
   data:
     redis:
       host: 127.0.0.1

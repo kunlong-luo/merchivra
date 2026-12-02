@@ -11,16 +11,16 @@
 
 ## 维护者长期范围（2026-12-02）
 
-- 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 采用现有单体 Spring Boot + Next.js + PostgreSQL、Redis 仅按需（正式 SP-API 限流必需），优先真实业务闭环、易用性与低维护成本。不新增 SaaS 计费、跨客户运营平台、微服务、Kubernetes、消息队列、分库分表或其他未证必要的基础设施；保留现有 tenant/Owner/CSRF/站点隔离、审计、会计及双人独立复核门禁，不因自用缩减安全边界。FBA 与 FBM 分开验证履约、费用、库存归属及退款/退货 COGS；不得以 FBA 口径覆盖 FBM 物流及本地出库成本。
-- 本机环境及双库职责以 [开发指南](docs/development.md) 为准：原 `merchivra` 日常测试，已建 `merchivra_us_r1` 真实联调；不同角色、独立密码，通过本机环境变量或显式选择 Git/Docker 排除的外部 YAML；禁止混用或复制合成数据。IDEA 直接启动按原生 active profile 加载，无需固定工作目录。原生共存端口 8081/3001，切换前停前后端并确认实际库；真实接入前备份与安全核验。未经明确批准不删库、卷或迁移。Compose/CI 8080/3000 不变。
+- 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，本机只使用现有 `merchivra` 数据库（2026-12-03 更新；真实接入前须审计/备份）。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 采用现有单体 Spring Boot + Next.js + PostgreSQL、Redis 仅按需（正式 SP-API 限流必需），优先真实业务闭环、易用性与低维护成本。不新增 SaaS 计费、跨客户运营平台、微服务、Kubernetes、消息队列、分库分表或其他未证必要的基础设施；保留现有 tenant/Owner/CSRF/站点隔离、审计、会计及双人独立复核门禁，不因自用缩减安全边界。FBA 与 FBM 分开验证履约、费用、库存归属及退款/退货 COGS；不得以 FBA 口径覆盖 FBM 物流及本地出库成本。
+- 2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），local/r1 只是运行模式，不再要求 `merchivra_us_r1`。两个模式共用现有库密码 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），旧 R1_DB_PASSWORD 不再读取，旧私有 YAML 如含连接覆盖须人工核对。已有库/角色/数据不删除、不迁移、不合并。真实接入前须先只读审计现有库及凭证、验证安全备份和无合成污染；实际数据进入后禁止在持久库跑合成/破坏性测试，CI/测试使用 disposable 库。未核验保持真实开关 OFF、R0 BLOCKED、R1 NOT_RUN。 具体见 [开发指南](docs/development.md) 与 [INT-005](docs/integrations/private-seller-import.md)。IDEA 原生8081/3001，Compose/CI 8080/3000 不变。
 
-- 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 权威需求及缺口见 [PRD](docs/requirements/mvp.md)、[FR](docs/requirements/functional.md)、[财务口径](docs/product/finance-rulebook.md) 和 [现行计划](docs/roadmap/current-plan.md)。禁止未签署自行选择库存计价/汇率/分摊、默认取得全部历史或以30分钟分页轮询冒充周期增量同步。
+- 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及单库本机方案（2026-12-03 更新）。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 权威需求及缺口见 [PRD](docs/requirements/mvp.md)、[FR](docs/requirements/functional.md)、[财务口径](docs/product/finance-rulebook.md) 和 [现行计划](docs/roadmap/current-plan.md)。禁止未签署自行选择库存计价/汇率/分摊、默认取得全部历史或以30分钟分页轮询冒充周期增量同步。
 
-- 维护者确认共享 PostgreSQL 实例、每项目及真实/测试环境独立数据库、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将仅两个库的隔离报告当作整个集群安全证明，不改变其他项目 ACL。 只读检查入口见[部署指南](docs/deployment/local-spark-db.md)。
+- 维护者确认共享 PostgreSQL 实例、每项目独立数据库（本机 Merchivra 只用现有一库，合成测试另用 disposable 库）、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将历史双库检查当作当前单库或整个集群安全证明，不改变其他项目 ACL。 只读检查入口见[部署指南](docs/deployment/local-spark-db.md)。
 
-- 2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 两库/账号/密码仍独立。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。 具体关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
+- 2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；local 默认 DB0、r1 默认 DB1（需确认索引未被其他项目使用，可分别用 LOCAL_REDIS_DATABASE/R1_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或既有 profile 专属变量）。PostgreSQL 仅使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。 具体关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
 
-- 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；日常测试选 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
+- 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；离线本机可选 local（8081/3001，仍使用同一库；不在含真实数据的库做合成测试），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
 
 ## 不可突破的财务及安全规则
 

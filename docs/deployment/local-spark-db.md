@@ -4,17 +4,13 @@
 
 ## 维护者固定本机方案（2026-12-02）
 
-本指南保留通用 Compose/隔离测试方式；维护者原生 IDEA + Next dev 复用同一个 spark-postgres 服务，长期固定两套独立库及同名低权限角色：`merchivra` 日常测试、`merchivra_us_r1` 真实联调。禁止复制测试记录、混用凭据或擅自删除。真实库已建、此前 bootRun 28P01 待修复；按 [INT-005](../integrations/private-seller-import.md) 检查跨库 CONNECT/本机 R1 凭据及 `Merchivra Real (R1)`，备份与安全启动。维护者纠正：仅现有 spark-redis 6379，不新增容器。local DB0、r1 DB1（先核对索引未占用，可覆盖）；共享凭据仅限无真实数据 R0，真实隔离、独立安全凭据、限流和审批仍待核。详见 INT-005 第2节。更多见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
+2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），local/r1 只是运行模式，不再要求 `merchivra_us_r1`。两模式共用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。 本指南保留通用 Compose/隔离测试方式；仅现有 spark-redis 6379，不新增容器。详见 [INT-005](../integrations/private-seller-import.md) 第2节。
 
 ### 独立账号与权限隔离（维护者确认）
 
-维护者确认共享 PostgreSQL 实例、每项目及真实/测试环境独立数据库、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将仅两个库的隔离报告当作整个集群安全证明，不改变其他项目 ACL。 Flyway 只管理当前授权库内应用 schema，不负责共享集群的角色/库初始化。既有两个库不重建。本机环境变量或显式外部 YAML 保留各自密码，不提交仓库。管理员只读执行下列检查（在仓库根目录，授权 root 管理连接）：
+每项目独立数据库及低权限角色；本机仅复用 `merchivra`。管理员核对角色 LOGIN、无 superuser/createdb/createrole/replication/bypassrls、无非必要角色成员关系及其他项目 CONNECT/PUBLIC 权限；不得修改其他项目 ACL。Flyway 仅管理授权库内 schema。旧双库检查作为历史工具保留，不再作为当前单库启动前置。
 
-```bash
-docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < scripts/check_local_database_isolation.sql
-```
-
-脚本不输出密码、对象数据或其他项目名称；检查同名 owner、LOGIN/低权限、无角色成员关系、各自 CONNECT、两库 PUBLIC CONNECT 与跨库 CONNECT；`MERCHIVRA_PAIR_ISOLATION=PASS` 仅代表点时目录权限检查通过。 `other_connect_pairs` 是其他非模板数据库可连接组合数（包括 postgres）；非0需要管理员另行评估，不会自动撤销任何授权，也不证明可读对象。必须另验宿主 TCP 密码、pg_hba.conf 与实际应用；不凭脚本证明全实例隔离。FAIL 先检查具体字段，审查合法使用者后再决定最小授权修正；不批量执行 REVOKE 或修改其他项目。详见 [INT-005](../integrations/private-seller-import.md)。
+宿主机可交互执行 `psql -X -h 127.0.0.1 -p 5432 -U merchivra -d merchivra -W -c 'SELECT current_database(), current_user;'` 核对连接；不得将密码写入命令或日志。
 
 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.active: r1`；IDEA 直接启动自动加载 `application-r1.yml`，不再强制导入私有文件或依赖工作目录。显式环境变量 `SPRING_PROFILES_ACTIVE` / 命令行可覆盖；日常测试选 local（8081/3001），Docker/Compose 与普通测试选 default（8080/3000），完整 PG18 CI 保留 ci-v222。不启用真实请求、不提交真实密码。
 

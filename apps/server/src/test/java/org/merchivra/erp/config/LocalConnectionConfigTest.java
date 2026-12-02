@@ -145,12 +145,12 @@ class LocalConnectionConfigTest {
     void activeR1LoadsWithoutPrivateFileOrWorkingDirectory(@TempDir Path module) {
         try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                 "--user.dir=" + module.resolve("absent"),
-                "--R1_DB_PASSWORD=synthetic-r1-only", "--R1_REDIS_PASSWORD=synthetic-r1-redis")) {
+                "--DB_PASSWORD=synthetic-existing-db", "--R1_REDIS_PASSWORD=synthetic-r1-redis")) {
             var env = ctx.getEnvironment();
             assertTrue(java.util.Arrays.asList(env.getActiveProfiles()).contains("r1"));
-            assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1", env.getProperty("spring.datasource.url"));
-            assertEquals("merchivra_us_r1", env.getProperty("spring.datasource.username"));
-            assertEquals("synthetic-r1-only", env.getProperty("spring.datasource.password"));
+            assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
+            assertEquals("merchivra", env.getProperty("spring.datasource.username"));
+            assertEquals("synthetic-existing-db", env.getProperty("spring.datasource.password"));
             assertEquals("6379", env.getProperty("spring.data.redis.port"));
             assertEquals("1", env.getProperty("spring.data.redis.database"));
             assertEquals("synthetic-r1-redis", env.getProperty("spring.data.redis.password"));
@@ -197,15 +197,37 @@ class LocalConnectionConfigTest {
             String prefix = profile.equals("local") ? "LOCAL" : "R1";
             try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                     "--spring.profiles.active=" + profile,
-                    "--" + prefix + "_DB_PASSWORD=synthetic-db",
+                    "--DB_PASSWORD=synthetic-db",
                     "--REDIS_PASSWORD=synthetic-shared",
                     "--" + prefix + "_REDIS_DATABASE=4")) {
                 var env = ctx.getEnvironment();
                 assertEquals("6379", env.getProperty("spring.data.redis.port"));
                 assertEquals("4", env.getProperty("spring.data.redis.database"));
+                assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
+                assertEquals("merchivra", env.getProperty("spring.datasource.username"));
+                assertEquals("synthetic-db", env.getProperty("spring.datasource.password"));
                 assertEquals("synthetic-shared", env.getProperty("spring.data.redis.password"));
                 assertEquals("false", env.getProperty("merchivra.redis.sessions-enabled"));
                 assertEquals("false", env.getProperty("merchivra.spapi.rate-limit.enabled"));
+            }
+        }
+    }
+
+    @Test
+    void bothNativeProfilesAcceptExistingLocalPasswordButIgnoreOldR1DatabasePassword() {
+        for (String profile : new String[]{"local", "r1"}) {
+            try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                    "--spring.profiles.active=" + profile,
+                    "--LOCAL_DB_PASSWORD=synthetic-existing-db",
+                    "--R1_DB_PASSWORD=synthetic-retired-db",
+                    "--REDIS_PASSWORD=synthetic-redis")) {
+                var env = ctx.getEnvironment();
+                assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
+                assertEquals("merchivra", env.getProperty("spring.datasource.username"));
+                assertEquals("synthetic-existing-db", env.getProperty("spring.datasource.password"));
+                assertEquals("false", env.getProperty("merchivra.demo.enabled"));
+                assertEquals("false", env.getProperty("merchivra.spapi.enabled"));
+                assertEquals("false", env.getProperty("merchivra.spapi.oauth.enabled"));
             }
         }
     }
@@ -226,7 +248,7 @@ class LocalConnectionConfigTest {
             var env = ctx.getEnvironment();
             assertEquals("synthetic-external-db", env.getProperty("spring.datasource.password"));
             assertEquals("synthetic-external-redis", env.getProperty("spring.data.redis.password"));
-            assertEquals("merchivra_us_r1", env.getProperty("spring.datasource.username"));
+            assertEquals("merchivra", env.getProperty("spring.datasource.username"));
         }
     }
 

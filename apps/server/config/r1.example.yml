@@ -1,5 +1,6 @@
 # Optional external YAML: copy privately, chmod 600, select explicitly with SPRING_CONFIG_ADDITIONAL_LOCATION.
-# Connection targets and safety switches come from application-r1.yml.
+# Existing merchivra database and safety switches come from application-r1.yml.
+# Use the existing merchivra role password, never the retired R1 database password.
 # No refresh token or one-shot import fields here.
 spring:
   datasource:
