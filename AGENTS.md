@@ -9,6 +9,11 @@
 - 复用 Session/CSRF/Owner/tenant/Marketplace、Springdoc/OpenAPI + Orval、Zod、TanStack、Base UI。Redis 按已批准运行边界使用，不另造事实库、鉴权、通用客户端。
 - 普通变更直接提交 `main`，不新建例行分支/PR；写入前校验 HEAD，禁止 force push。代码、测试、文档须保持一致。
 
+## 维护者长期范围（2026-12-02）
+
+- 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 采用现有单体 Spring Boot + Next.js + PostgreSQL、Redis 仅按需（正式 SP-API 限流必需），优先真实业务闭环、易用性与低维护成本。不新增 SaaS 计费、跨客户运营平台、微服务、Kubernetes、消息队列、分库分表或其他未证必要的基础设施；保留现有 tenant/Owner/CSRF/站点隔离、审计、会计及双人独立复核门禁，不因自用缩减安全边界。FBA 与 FBM 分开验证履约、费用、库存归属及退款/退货 COGS；不得以 FBA 口径覆盖 FBM 物流及本地出库成本。
+- 本机环境及固定业务库以 [开发指南](docs/development.md#维护者长期本机环境2026-12-02) 为准：复用原 `merchivra`，不为每轮任务重建库；真实接入前必须备份、核验测试数据隔离、更换公开/已披露密码；未经明确批准不删库、数据、卷或迁移。原生共存端口 8081/3001，Compose/CI 8080/3000 不变。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。

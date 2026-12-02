@@ -9,6 +9,10 @@
 
 [English](README.md) · [当前事实](docs/current-status.md) · [唯一现行 P0 计划](docs/roadmap/current-plan.md) · [文档中心](docs/README.md) · [开发指南](docs/development.md) · [工程规范](docs/governance/engineering-standards.md) · [安全](SECURITY.md)
 
+## 当前维护目标
+
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 现阶段优先单店实际商品、采购、FBA/FBM 履约、费用与净利润，不为商业 SaaS 增加额外设施。已有 tenant/权限/独立财务审核继续保留。固定业务库复用与安全转换见 [开发指南](docs/development.md) 和 [私有应用联调](docs/integrations/private-seller-import.md)，不自动删除历史测试库。
+
 ## 新会话如何继续开发
 
 先读 [AGENTS.md](AGENTS.md)、[现行任务队列](docs/roadmap/current-plan.md)、[当前事实](docs/current-status.md)，核对 main 和 Actions；优先续办未验收任务。一个任务一个会话，结束前持久化交接；只有全部验收成功才关闭任务。详见[文档控制](docs/governance/document-control.md)。无需旧聊天历史。

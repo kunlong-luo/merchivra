@@ -1,6 +1,6 @@
 # Merchivra · 当前事实与验收状态
 
-**CURRENT · 2026-11-27 · Next-only 工程 A3 已完成；V291 外部材料阻塞。** 这是当前快照，不是版本流水账。每次开工先核对实际 main HEAD 与 Actions；本页可能滞后于正在运行的 CI。任务顺序仅看 [current-plan.md](roadmap/current-plan.md)。
+**CURRENT · 2026-12-02 · Next-only A3 已完成；V291 R0 安全转换及外部材料阻塞。** 这是当前快照，不是版本流水账。每次开工先核对实际 main HEAD 与 Actions；本页可能滞后于正在运行的 CI。任务顺序仅看 [current-plan.md](roadmap/current-plan.md)。
 
 ## 当前任务交接
 
@@ -12,7 +12,10 @@
 - 真实本机：维护者提供 2026-11-27 20:47 (+08:00) 启动日志，Java25.0.4、Spring Boot 4.1.2、Hikari 连接 PG18.7、122 项 Flyway 校验成功、schema V125、8081 启动、初始 OWNER 创建成功；此为维护者日志证据，非当前 SHA 自动化验收。维护者本地验收回执（2026-11-27，执行人：维护者；精确本地 SHA、用例输入、逐项日志/截图未提供）：管理员登录/退出、左侧菜单滚动及视觉、商品与 SKU、供应商与采购、仓库及库存、订单与退款、FBA 货件、财务报表及利润页面、Redis 本机认证，9/9 报告通过，无报告缺陷。记录为维护者功能级验收，不声称逐操作覆盖、独立重算或当前 SHA 自动化验证；Redis 认证不等于本机启用 Redis Session/限流。
 - 财务与上线：核对该基线 CostProfitReadinessService 第308–313行仍 false/false/false/null，application.yml 中 SPAPI/OAuth/写入默认 false，V143 gate 始终拒绝批准/部署，[#104](https://github.com/kunlong-luo/merchivra/issues/104) OPEN。E1–E5、DEC-06/07/08、G1 未证；78/100 不变，realizedNetProfit=null，OAuth OFF，NO-GO。
 - 2026-11-28 维护者回执：本人私有应用，US/NA（ATVPDKIKX0DER）；LWA Client ID/Secret/Refresh Token 已备；Product Listing、Amazon Fulfillment、Finance and Accounting、Inventory and Order Tracking 报告已获批。未提交真实值、审批原件或 Seller ID；实际 Seller ID、独立环境、Redis 配额、受控出站批准及真实核验仍待确认。
-- 唯一下一动作：按 [INT-005 US R0/R1](integrations/private-seller-import.md) 第2A节建立独立 PG18 库及专用 Redis（建议6381）、私有配置、US 占位店铺；回传 R0 与受控审批结果，再按第3节执行一次性导入与单站点核验。实际出站尚未执行，R1 NOT_RUN、V291 BLOCKED，不领取 V292。真实资料不得上传 Git 或聊天。
+- 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
+- 维护者报告 `merchivra_us_r1` 已建且 psql 登录成功；后续本机 bootRun 失败（2026-11-28 14:45 +08:00 日志 SQLSTATE 28P01，用户 merchivra_us_r1），没有证据表明原 merchivra 认证失败。专用 Redis PONG/noeviction/SET NX PX/Lua TIME 报告通过；完整应用限流、6381 宿主映射及密码轮换未证。无真实调用或数据迁移。
+- 唯一下一动作：维护者按 [INT-005](integrations/private-seller-import.md) 第2节 A 对原 `merchivra` 业务库备份/恢复演练、只读盘点测试数据、确认可保留/清理范围并轮换公开数据库及 OWNER 密码；保留 `merchivra_us_r1` 不删不迁移。专用 Redis 基础预检已报告通过但宿主映射及已披露密码轮换待核；私有 YAML 切换与本机安全启动未验证。R0 BLOCKED，R1 NOT_RUN；未获安全审批不得开启实际出站。
+- 精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 本轮更新长期范围与本机文档，未改代码/数据库/秘密/门禁。新提交 `docs: align self-hosted single-store scope and stable local database` 快 CI 待核。
 - 精确基线 [`ffc599896a55f08a6461d8ac7543b32dd5118c5b`](https://github.com/kunlong-luo/merchivra/commit/ffc599896a55f08a6461d8ac7543b32dd5118c5b) [快 CI #46101466457](https://github.com/kunlong-luo/merchivra/actions/runs/46101466457) SUCCESS：Java #140844637319、Next #140844637491、Compose #140844637545 成功；PG18 #140844638203、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 本轮仅更新文档，未更改应用默认开关/权限或真实调用；新提交 `docs(v291): prepare US private seller R0 and R1` 快 CI 待核。
 - 精确基线 [`7dd29280438be1d53d3788b400e5cfc4b523ec0c`](https://github.com/kunlong-luo/merchivra/commit/7dd29280438be1d53d3788b400e5cfc4b523ec0c) [快 CI #46005938792](https://github.com/kunlong-luo/merchivra/actions/runs/46005938792) SUCCESS：Next #140528987913、Java #140528988203、Compose #140528988268；PG18 #140528990185、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。完整 A3 仍对应 efe94b5841b05dfa14de6fea0167a0bb3badebd2，7/7。 实际源码核查发现真实 SP-API 强制 Redis 限流；私有导入已实现，Marketplace 核验支持私有模式，站点预设仅 US/DE/JP，Orders/Listing/FBA 与 Finances 需独立角色审核。新提交 `docs(v291): prepare private seller read-only integration` 仅更新文档，未开启真实授权、未调用 Amazon、无业务/迁移变更，新 SHA 快 CI 待核。
 

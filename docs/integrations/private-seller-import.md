@@ -1,6 +1,6 @@
 # INT-005 · 私有 Seller 自授权导入与真实只读联调（V19 / V291）
 
-**CURRENT · 2026-11-28。维护者确认使用自己的 Amazon 私有 Seller 应用；方案准备完成，真实网络/凭证及角色尚未验证。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
+**CURRENT · 2026-12-02。维护者确认个人自用与复用原 merchivra；R0 安全转换待完成，R1 NOT_RUN。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
 
 ## 1. 已有实现和真实阻塞
 
@@ -11,214 +11,167 @@
 - **实际代码限制：** `LocalSellerSetupService.MARKETPLACES` 与 `apps/web/src/lib/setup.ts` 目前只支持 US(NA)、DE(EU)、JP(FE)。若真实站点不是三者之一，先报告站点/区域，添加正确官方 Marketplace ID、币种、时区和正反测试；不能假选美国或直接插库。Amazon 支持更多站点不等于项目已经支持。
 - `SpApiSellerGrantVault` 的 Orders/Listing/FBA 门禁要求 `Inventory and Order Tracking` 的真实外部审批证据与独立 Reviewer；Finances 要求 `Finance and Accounting` 独立审核，不能复用前者。单独一个 Owner 无法自审。实际调用前须明确项目本地受控出站审批及 Amazon 应用角色范围；无真实资料不得开启。Ads 不属于此 SP-API 私有授权，另行联调。
 
-## 2. 第一轮：只做准备（可立即执行，真实网络仍 OFF）
+## 2. R0：固定业务库与私有配置（真实网络 OFF）
 
-1. 在 Amazon 官方开发者后台确认应用类型 Private Seller、站点、已批准角色；准备 Seller ID（不是本地 UUID）、LWA Client ID、Client Secret、Self-Authorization Refresh Token。仅在你自己的受控环境保管，不在聊天、Git、截图、IDEA 共享运行配置、shell 历史或公共 CI 中提供。官方 [入门](https://developer-docs.amazon.com/sp-api/docs/onboarding-overview) 说明私有应用在开发者控制台自授权；不需要公有 Appstore 发布或网站回调。
-2. 新建独立 PG18 测试库/低权限角色，不复用已有合成数据或公开测试密码；用私有强密码初始化新 OWNER，成功后将 BOOTSTRAP_USERNAME 与 BOOTSTRAP_PASSWORD 都显式置空（已有账号不会因改环境而改密码）。私有配置位于仓库外 `~/.config/merchivra/application.yml`（local profile 自动导入），目录700、文件600；使用秘密管理器/IDEA 私有环境注入 DB/LWA/Vault 等，不保存 Refresh Token 到常驻文件。Vault Key 使用随机32字节 Base64（`openssl rand -base64 32`，安全保存输出而非转发），固定备份，不每次启动重新生成；单一 v1 key 使用 `SPAPI_OAUTH_ENCRYPTION_KEY_BASE64`，keyring 与该值二选一。
-3. 本机保持 `DEMO_ENABLED=false`、`SPAPI_ENABLED=false`、所有真实同步/授权 OFF，启动 IDEA local profile（8081）和 `pnpm dev:local`（3001）。登录“核心业务数据 → 本地店铺配置与测试工具”，创建一个真实站点对应的 LOCAL 占位店铺并添加 Marketplace。仅在已登录自己的浏览器本地查看同源 `/api/v1/auth/me` 返回 activeTenantId、`/api/v1/seller-accounts` 返回所选 id；记录对应 UUID，不要发到聊天。确认实际区域与授权主体一致。
-4. 确认独立 Redis 可用、最小权限、私有凭据、TLS/网络边界、Amazon DPP/AUP 及 G1/G2 安全负责人批准受控只读试验。无批准继续 BLOCKED，可先在官方后台导出 E1 文件，不开启真实 API。
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。另报告专用 Redis PONG/noeviction、SET NX PX 成功与重放 nil、Lua TIME 通过。未核实宿主6381映射、密码轮换、实际 Spring 限流。R1 NOT_RUN。
 
-## 2A. US 首轮本机安全配置（维护者已报告 LWA 就绪）
+### A. 复用原库前的安全转换（当前唯一下一动作）
 
-2026-11-28 维护者回执：本人私有应用，US/NA（ATVPDKIKX0DER）；LWA Client ID/Secret/Refresh Token 已备；Product Listing、Amazon Fulfillment、Finance and Accounting、Inventory and Order Tracking 报告已获批。未提交真实值、审批原件或 Seller ID；实际 Seller ID、独立环境、Redis 配额、受控出站批准及真实核验仍待确认。 不再询问应用类型、站点和 LWA 准备情况；首先完成下列 **R0**。仅使用美国站，不新增其他 Marketplace。官方 [私有开发者](https://developer-docs.amazon.com/sp-api/docs/register-as-a-private-developer)、[北美正式端点](https://developer-docs.amazon.com/sp-api/docs/sp-api-endpoints) 确认私有自授权路径及 NA 区域（`https://sellingpartnerapi-na.amazon.com`）。
-
-### A. 新的隔离数据库（建议名称，可自行调整）
-
-已有 spark-postgres 可复用服务，不复用原测试数据库、旧 OWNER 或公开密码。只在经授权的本机管理员会话中执行，若角色/库已存在则先核对归属，不删除、不覆盖、不重跑。每条语句 autocommit，`CREATE DATABASE` 不在事务内：
+固定 `127.0.0.1:5432/merchivra` 与原低权限 `merchivra` 角色。原库曾做功能测试且有旧 OWNER；其数据、角色、密码当前状态未重新验证。保留另建的 `merchivra_us_r1`，不切换为主库，不删、不合并。先停止 Merchivra 后端与同步任务（不停止 spark-iot）。使用已有私有密码在本机核对连接及当前角色（若没有宿主 psql，可在容器内执行，但宿主连接路径仍需核验）：
 
 ```bash
-docker exec -it spark-postgres psql -X -U root -d postgres
+docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra -d merchivra -W -c 'SELECT current_database(), current_user;'
 ```
 
-在 psql 中依次输入（\password 交互输入独立强密码，不出现在 SQL/命令历史）：
-
-```sql
-CREATE ROLE merchivra_us_r1 NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-SET password_encryption = 'scram-sha-256';
-\password merchivra_us_r1
-ALTER ROLE merchivra_us_r1 LOGIN;
-CREATE DATABASE merchivra_us_r1 OWNER merchivra_us_r1;
-REVOKE CONNECT ON DATABASE merchivra_us_r1 FROM PUBLIC;
-\q
-```
-
-`docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c "SELECT current_database(), current_user;"` 验证。集群管理员仍有其既有权限；不修改原测试库或 spark-iot 数据。首次新库 Flyway 由 Spring 自动执行。
-
-### B. 专用 Redis（建议 6381；先检查端口和容器名未占用）
-
-已有共享 spark-redis 的 PONG 不证明真实配额，不修改其策略。推荐使用独立 Redis 8 容器、loopback、noeviction、独立密码。以下是建议本机操作（不是已执行事实），需要已存在的 Redis 8.10.1-alpine 镜像或从可信镜像源获取；如果端口、名称或目录已存在，先停下核查，不覆盖或删除：
+先备份：使用经授权的 PG18 工具与只读所需权限，在受控本机目录保存 `pg_dump -Fc` 的原库备份（如从容器调用，管理员 `root` 必须已经获授权，禁止借此访问其他项目库）；以下命令不输出密码、不删除现有备份：
 
 ```bash
-umask 077
-install -d -m 700 "$HOME/.config/merchivra"
-# 仅新建：若目录已存在，mkdir 会失败，不应继续覆盖。
 (
   set -eu
-  d="$HOME/.config/merchivra/redis-us-r1"
-  mkdir -m 700 "$d"
-  mkdir -m 700 "$d/data"
-  secret=$(openssl rand -hex 32)
-  printf 'bind 0.0.0.0\nprotected-mode yes\nport 6379\nrequirepass %s\nmaxmemory 128mb\nmaxmemory-policy noeviction\nappendonly yes\ndir /data\n' "$secret" > "$d/redis.conf"
-  unset secret
-  docker run -d --name merchivra-redis-us-r1 \
-    --user "$(id -u):$(id -g)" \
-    -p 127.0.0.1:6381:6379 \
-    --mount "type=bind,src=$d/redis.conf,dst=/etc/redis/redis.conf,readonly" \
-    --mount "type=bind,src=$d/data,dst=/data" \
-    redis:8.10.1-alpine redis-server /etc/redis/redis.conf
+  umask 077
+  d="$HOME/.config/merchivra/backups"
+  mkdir -p "$d"
+  chmod 700 "$d"
+  f=$(mktemp "$d/merchivra-XXXXXX.dump")
+  docker exec spark-postgres pg_dump -U root -d merchivra -Fc > "$f"
+  docker exec -i spark-postgres pg_restore --list < "$f" >/dev/null
+  printf 'Backup archive listing checked; restore rehearsal still required.\n'
 )
 ```
 
-密码只在本机受控编辑器查看 `redis.conf`，不要打印、截图或发给他人。通过 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 私下输入密码；交互中依次执行 `PING`、`CONFIG GET maxmemory-policy`、`SET merchivra:r1:preflight:<自拟随机后缀> 1 NX PX 10000`（首次 OK、立即同键重放 nil）、`EVAL "return redis.call('TIME')" 0`、`QUIT`。把尖括号占位替换为本机随机无敏感后缀；键自动过期，不使用 FLUSHDB。应得到 PONG、noeviction、SET NX 成功/重复拒绝及 Lua TIME 结果。这是连接/权限基础预检，非完整 GCRA 验收；原 `scripts/smoke_redis_quota.py` 固定指向 disposable Compose，不能直接对现有共享实例执行。实际 R1 将验证应用限流入口（SET NX PX/PTTL）；后续 R3–R5 才验证操作级 GCRA。重启/停止后额度状态须谨慎复验；不得通过清空 Redis 消除 429。
+备份列表成功不是恢复成功；实际恢复验证使用独立临时数据库，不覆盖原库或真实库。备份可能包含私密信息，按受控目录保护/加密备份并测试恢复，不能上传 Git 或聊天。先只读审计原库内各租户、店铺、商品、采购、订单、库存、财务、授权、审计、演示来源及未知来源；由维护者确认保留或清理范围。若不能证明隔离/区分测试数据，保持真实出站关闭；先制定最小的可回滚清理方案并取得明确授权。不提供一键 TRUNCATE/DROP，不删除 Flyway 历史，不将 MOCK 当 LIVE，不把原库整库迁到 R1 库。
 
-### C. 私有环境文件（在仓库外；不提交）
+原库 DB 密码以前是公开测试值，必须轮换；管理员进入 `docker exec -it spark-postgres psql -X -U root -d postgres` 后单独执行 `SET password_encryption = 'scram-sha-256';`，然后单独一行执行 `\password merchivra` 并输入两次新密码、等提示符返回；不能把后续 SQL 与 psql 元命令整段粘贴。检查角色 login、非 superuser/createdb/createrole、数据库 owner，并核对当前 PUBLIC CONNECT 与必要授权（变更需审查）。再用新密码验证连接。既有 OWNER 不能靠 BOOTSTRAP_PASSWORD 重置；必须通过已验证的安全账户管理/恢复流程更换公开旧密码并使旧会话失效；若当前没有适用的已验证流程，记录阻塞，先实现并测试最小修复，不直接改 password_hash 或假设启动即轮换。未经核验不导入真实数据或授权。
 
-在受控编辑器新建 `~/.config/merchivra/us-r1.env`，先设文件权限600；以下是 Bash 环境模板，所有占位必须由本人私下替换，使用正确 shell 引号，不能原样启动。不要把 Refresh Token 写入文件。已有 `~/.config/merchivra/application.yml` 由 local profile 自动导入，如其中存在同名 Spring 属性直接值，应先核对/备份冲突配置，不能让旧 DB/开关覆盖该独立环境；IDEA 也不得留冲突运行参数。只使用一个安全配置来源。
+### B. 保留专用 Redis
 
-```bash
-DB_URL='jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1'
-DB_USER='merchivra_us_r1'
-DB_PASSWORD='<新数据库强密码>'
-REDIS_HOST='127.0.0.1'
-REDIS_PORT='6381'
-REDIS_DATABASE='0'
-REDIS_PASSWORD='<专用Redis密码>'
-BOOTSTRAP_USERNAME='r1-owner'
-BOOTSTRAP_PASSWORD='<独立管理员密码，至少16位>'
-BOOTSTRAP_TENANT_NAME='Merchivra US R1'
-LWA_CLIENT_ID='<本机LWA Client ID>'
-LWA_CLIENT_SECRET='<本机LWA Client Secret>'
-SPAPI_OAUTH_ENCRYPTION_KEY_BASE64='<一次生成的32字节Base64密钥>'
-SPAPI_OAUTH_ENCRYPTION_KEYRING=''
-SPAPI_OAUTH_ACTIVE_KEY_VERSION=1
-SERVER_ADDRESS='127.0.0.1'
-SERVER_PORT=8081
-DEMO_ENABLED=false
-SPAPI_ENABLED=false
-SPAPI_SANDBOX=true
-SPAPI_ALLOW_WRITES=false
-SPAPI_PRIVATE_ENABLED=false
-SPAPI_OAUTH_ENABLED=false
-SPAPI_VERIFICATION_ENABLED=false
-SPAPI_RATE_LIMIT_ENABLED=false
-SPAPI_APPROVED_BURSTS=''
-REDIS_HEALTH_ENABLED=true
-REDIS_SESSIONS_ENABLED=false
-SPAPI_PRIVATE_IMPORT_ENABLED=false
-TEAM_ENABLED=false
-SPAPI_ORDERS_ROLE_REVIEW_ENABLED=false
-SPAPI_FINANCES_ROLE_REVIEW_ENABLED=false
-ORDERS_SYNC_ENABLED=false
-ORDERS_SYNC_MODE=MOCK
-ORDERS_SYNC_LIVE_APPROVED=false
-CATALOG_SYNC_ENABLED=false
-FINANCES_SYNC_ENABLED=false
-SPAPI_REPORTS_ENABLED=false
-ORDERS_SYNC_SCHEDULER_ENABLED=false
-CATALOG_SYNC_SCHEDULER_ENABLED=false
-FINANCES_SYNC_SCHEDULER_ENABLED=false
-SPAPI_REPORTS_SCHEDULER_ENABLED=false
-OPS_SCHEDULER_ENABLED=false
-PROFIT_REPORT_SCHEDULER_ENABLED=false
+专用实例 `merchivra-redis-us-r1` 已报告基本预检通过，不重建、不 FLUSHDB。执行 `docker ps --filter name=merchivra-redis-us-r1 --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'`，预期宿主映射 `127.0.0.1:6381->6379/tcp`，非外网绑定。曾披露过专用密码，先停 Merchivra、使用私有编辑器轮换该容器自己的配置 `requirepass`（保留持久数据/原策略，不打印秘密），按实际挂载方式安全重启该专用实例并更新本机配置；确保配置实际生效，旧密码拒绝。不能修改 spark-redis 或其他容器。用 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 验证 PING、CONFIG GET maxmemory-policy、随机短期 SET NX PX 重放及 EVAL TIME；只回传 PASS/FAIL。应用限流和 GCRA 尚待实际验证。原创建流程见 [历史快照](https://github.com/kunlong-luo/merchivra/blob/afe0ca692c4594c0bd826d38ec1852797d6d1d00/docs/integrations/private-seller-import.md#b-专用-redis建议-6381先检查端口和容器名未占用)；不为每轮联调建新实例。
+
+### C. 唯一私有配置（IDEA 直接启动）
+
+使用已有 local profile 自动加载的 `~/.config/merchivra/application.yml`，目录700、文件600；先审查、备份并合并旧配置，不覆盖未核实设置。停用旧 `us-r1.env` 的 source 和 IDEA 冲突环境/命令行参数；仅保留在私有目录，不传出。不要将以下示例的占位符原样启动，秘密由本人本地填写。既有 OWNER 已安全轮换时 bootstrap 两项留空；若确实是空库才按合法初始化流程提供新强密码，禁止重设已存在账号。R0 不需要填 Amazon LWA/Vault，首次 R1 受控审批后才填；Vault 随机32字节 Base64 一次生成、加密备份、不每次生成；不在配置写 Refresh Token 或 import 四项值。
+
+```yaml
+server:
+  address: 127.0.0.1
+  port: 8081
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/merchivra
+    username: merchivra
+    password: '本机新数据库密码'
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6381
+      database: 0
+      password: '本机轮换后的专用Redis密码'
+management:
+  health:
+    redis:
+      enabled: true
+merchivra:
+  bootstrap:
+    username: ''
+    password: ''
+  demo:
+    enabled: false
+  redis:
+    sessions-enabled: false
+  team:
+    enabled: false
+  spapi:
+    enabled: false
+    sandbox: true
+    allow-writes: false
+    private:
+      enabled: false
+    verification:
+      enabled: false
+    private-import:
+      enabled: false
+    rate-limit:
+      enabled: false
+      approved-bursts: ''
+    oauth:
+      enabled: false
+      encryption-key-base64: ''
+      encryption-keyring: ''
+      active-key-version: 1
+    lwa-client-id: ''
+    lwa-client-secret: ''
+    orders-role-review:
+      enabled: false
+    finances-role-review:
+      enabled: false
+    reports:
+      enabled: false
+      scheduler-enabled: false
+  orders-sync:
+    mode: MOCK
+    enabled: false
+    live-approved: false
+    scheduler-enabled: false
+  catalog-sync:
+    enabled: false
+    scheduler-enabled: false
+  finances-sync:
+    enabled: false
+    scheduler-enabled: false
+  operations:
+    scheduler-enabled: false
+  finance:
+    profit-report:
+      scheduler-enabled: false
 ```
 
-本地生成 Vault Key 一次（`openssl rand -base64 32` 仅在私密终端执行，安全备份；不要每次重置）。检查文件 `chmod 600 ~/.config/merchivra/us-r1.env`。不在前端、共享 IDEA 配置、命令参数或 CI 使用任何秘密。不要启用 shell xtrace。
+上述是私有 Spring 原生属性，不是改仓库 YAML 命名。若从旧 env 启动过，退出该 shell；核对 `SPRING_DATASOURCE_*`、`SPRING_APPLICATION_JSON` 等是否覆盖（只检查变量名/存在性，绝不输出值）。旧 R1 28P01 应通过校验实际目标、用户名及密码解决，而非禁用 Flyway 或重新建库。
 
-### D. R0 启动及美国站占位
+### D. R0 本机启动
 
-停现有 Merchivra 后端（不停止 spark-iot），在独立终端使用同一私有环境启动；IDEA 也可使用等效私有运行配置，但不应在 Git 中保存凭据。首次启动不出站：
+原库安全转换完成、确认独立测试不污染业务库后，IDEA 选择 `Merchivra Local (spark-db)` 或 Active profiles=local，直接 Run；命令等价：
 
 ```bash
-cd /home/spark/Projects/github/merchivra
+cd ~/Projects/github/merchivra
 git pull --ff-only
 git rev-parse HEAD
-(
-  set +x
-  set -a
-  . "$HOME/.config/merchivra/us-r1.env"
-  set +a
-  ./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'
-)
+./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'
 ```
 
-另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001；以新 OWNER 登录。在“核心业务数据 → 本地店铺配置与测试工具”创建 US 单店铺，选择 NA、美国站（ATVPDKIKX0DER）。查看已登录同源 `/api/v1/auth/me` 的 activeTenantId、`/api/v1/seller-accounts` 的选中 id；只在本机记录 UUID。新 OWNER 建立后，编辑私有文件令 BOOTSTRAP_USERNAME 与 BOOTSTRAP_PASSWORD 均为空，保留独立已建账号。不要将 UUID、账号或凭据回传。
+前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待 R0 PASS 与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
 
-R0 完成且受控只读试验安全审批明确通过后，按第3节一次性导入/核验。**R1 仅调用 Sellers v1 的站点参与读取，不同步订单、商品、库存、财务，不启动 Reports、scheduler、Ads 或写入。** Amazon 角色报告不构成 Merchivra 双人角色审核，R2 仍待证。通过预期为 PRIVATE_SELF、VERIFIED/CONNECTED、verifiedMarketplaceCount=1（只配置 US）；不代表独立 Seller 身份认证或真实利润。
+## 3. R1：获明确受控只读批准后，仅 US 站点核验
 
-## 3. 获明确受控只读批准后：首轮仅站点核验
-
-以下是**条件式本机配置**，不是当前启用指令。只在独立本地非 Demo 环境以私有环境变量提供；保留原仓库默认 OFF：
-
-```dotenv
-DEMO_ENABLED=false
-SPAPI_ENABLED=true
-SPAPI_SANDBOX=false
-SPAPI_ALLOW_WRITES=false
-SPAPI_PRIVATE_ENABLED=true
-SPAPI_OAUTH_ENABLED=false
-SPAPI_VERIFICATION_ENABLED=true
-SPAPI_RATE_LIMIT_ENABLED=true
-SPAPI_APPROVED_BURSTS=
-REDIS_HEALTH_ENABLED=true
-REDIS_SESSIONS_ENABLED=false
-SPAPI_PRIVATE_IMPORT_ENABLED=false
-SPAPI_ORDERS_ROLE_REVIEW_ENABLED=false
-SPAPI_FINANCES_ROLE_REVIEW_ENABLED=false
-ORDERS_SYNC_ENABLED=false
-ORDERS_SYNC_LIVE_APPROVED=false
-CATALOG_SYNC_ENABLED=false
-FINANCES_SYNC_ENABLED=false
-SPAPI_REPORTS_ENABLED=false
-ORDERS_SYNC_SCHEDULER_ENABLED=false
-CATALOG_SYNC_SCHEDULER_ENABLED=false
-FINANCES_SYNC_SCHEDULER_ENABLED=false
-SPAPI_REPORTS_SCHEDULER_ENABLED=false
-```
-
-另以私有环境设置 DB_URL/DB_USER/DB_PASSWORD、REDIS_HOST/REDIS_PORT/REDIS_DATABASE/REDIS_PASSWORD、LWA_CLIENT_ID/LWA_CLIENT_SECRET、SPAPI_OAUTH_ENCRYPTION_KEY_BASE64（或 keyring），均不在示例填真实值。私有应用不需要 SPAPI_APP_ID、SPAPI_OAUTH_REDIRECT_URI 公有回调配置；实际获批应用角色、正确站点、网络与配额仍必须核验。
-
-**一次性导入**：停常驻后端及所有 Worker，保持上述只读配置及验证 OFF 可选（导入自身无远程交换），独立本机 Bash 环境继承上述私有变量。以下 UUID 与 Seller ID 也只在本机输入；使用隐藏输入避免命令历史和终端回显。不要在共享 shell、debug/trace 或录屏中运行。
+先确认 R0、Amazon DPP/AUP 和受控出站安全批准，私有应用 Seller ID 与实际主体匹配。仅在本机私有 YAML 中填写 `merchivra.spapi.lwa-client-id`、`lwa-client-secret`、`oauth.encryption-key-base64`（或 keyring 二选一）真实值；默认开关保持 OFF，公有 OAuth、write、scheduler、所有同步保持 false。以下命令使用 Spring **实际属性名** 的非敏感 CLI 参数覆盖私有 YAML 直接值，仅在获批独立进程生效；不把秘密作为 CLI 参数。初次导入停常驻后端及 Worker，核对库为 `merchivra`，不重复导入已存在 grant：
 
 ```bash
-cd /home/spark/Projects/github/merchivra
+cd ~/Projects/github/merchivra
 (
   set +x
-  set -a
-  . "$HOME/.config/merchivra/us-r1.env"
-  set +a
-  export SPAPI_ENABLED=true SPAPI_SANDBOX=false SPAPI_PRIVATE_ENABLED=true
-  export SPAPI_RATE_LIMIT_ENABLED=true
+  set -eu
   read -r -s -p 'Local tenant UUID: ' SPAPI_PRIVATE_IMPORT_TENANT_ID; echo
   read -r -s -p 'Local seller account UUID: ' SPAPI_PRIVATE_IMPORT_ACCOUNT_ID; echo
   read -r -s -p 'Amazon Seller ID: ' SPAPI_PRIVATE_IMPORT_SELLER_ID; echo
   read -r -s -p 'LWA refresh token: ' SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN; echo
   export SPAPI_PRIVATE_IMPORT_TENANT_ID SPAPI_PRIVATE_IMPORT_ACCOUNT_ID
   export SPAPI_PRIVATE_IMPORT_SELLER_ID SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN
-  export SPAPI_PRIVATE_IMPORT_ENABLED=true
-  export SPAPI_VERIFICATION_ENABLED=false
-  ./apps/server/gradlew -p apps/server --no-daemon --console=plain bootRun --args='--spring.profiles.active=local --server.address=127.0.0.1 --server.port=0'
+  ./apps/server/gradlew -p apps/server --no-daemon --console=plain bootRun --args='--spring.profiles.active=local --server.address=127.0.0.1 --server.port=0 --merchivra.spapi.enabled=true --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=true --merchivra.spapi.verification.enabled=false --merchivra.spapi.sandbox=true'
 )
 ```
 
-使用独立子 shell，导入值不留在父 shell；确认正常进程退出、没有错误、无 token 日志。环境变量仍可能被同权限进程读取，真实环境须受控；不要使用 --debug/--scan，不上传完整日志。此宿主机命令是按当前代码设计的操作方案，尚未真实执行。导入失败保持关闭，核对目标、UUID、已有 grant、Key、区域，不删除现存数据或绕过权限。常驻重启时确保 IMPORT=false、4项 import 输入均不存在、verification=true 仅在批准环境。使用同一个私有配置文件，以下只覆盖 R1 所需开关，后续停止子 shell 后默认文件仍为 OFF：
+导入自身不发真实请求，sandbox=true 且 verification=false；一次性 Runner 完成后进程退出。真实 token 只在短生命周期子 shell 环境中，由 base YAML 四项 import 占位解析；不得在私有 YAML/IDEA 覆盖这四项直接值。环境仍可能被同权限进程读取，受控本机执行、不调试/录屏/上传日志。失败时保持 OFF，核对 scope 与状态，不删密文或绕过保护。随后常驻 R1 进程仅站点核验，使用相同库及 Vault Key：
 
 ```bash
-cd /home/spark/Projects/github/merchivra
+cd ~/Projects/github/merchivra
 (
   set +x
-  set -a
-  . "$HOME/.config/merchivra/us-r1.env"
-  set +a
   unset SPAPI_PRIVATE_IMPORT_TENANT_ID SPAPI_PRIVATE_IMPORT_ACCOUNT_ID
   unset SPAPI_PRIVATE_IMPORT_SELLER_ID SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN
-  export SPAPI_PRIVATE_IMPORT_ENABLED=false
-  export SPAPI_ENABLED=true SPAPI_SANDBOX=false SPAPI_PRIVATE_ENABLED=true
-  export SPAPI_RATE_LIMIT_ENABLED=true SPAPI_VERIFICATION_ENABLED=true
-  ./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'
+  ./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local --merchivra.spapi.enabled=true --merchivra.spapi.sandbox=false --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=false --merchivra.spapi.rate-limit.enabled=true --merchivra.spapi.verification.enabled=true --merchivra.spapi.oauth.enabled=false --merchivra.spapi.allow-writes=false'
 )
 ```
 
-前端“卖家授权”选店，期望 PRIVATE_SELF/PENDING_VERIFICATION，点击“手动验证 Marketplace”一次；通过为 VERIFIED/CONNECTED。失败只回传脱敏 HTTP/错误枚举，不反复点击。
+确认无其他高优先级配置、所有同步/角色审核/Reports/scheduler 均 OFF。前端“卖家授权”选 US 店铺，预期 PRIVATE_SELF/PENDING_VERIFICATION；人工点击“手动验证 Marketplace”一次，预期 VERIFIED/CONNECTED 与 verifiedMarketplaceCount=1。Sellers v1 不独立证明 Seller ID/其他角色；失败只回传脱敏状态、错误枚举，不重复快速点击。结束停止该进程，常规 IDEA 启动恢复 R0 OFF；不把 R1 参数保存到常驻共享运行配置。以上命令按代码及 Spring 配置优先级设计，未在维护者机器实际运行，不把方案写成验收。
 
 ## 4. 分步扩大读权限（首轮通过且分别获批后）
 
@@ -243,3 +196,5 @@ cd /home/spark/Projects/github/merchivra
 精确基线 [`7dd29280438be1d53d3788b400e5cfc4b523ec0c`](https://github.com/kunlong-luo/merchivra/commit/7dd29280438be1d53d3788b400e5cfc4b523ec0c) [快 CI #46005938792](https://github.com/kunlong-luo/merchivra/actions/runs/46005938792) SUCCESS：Next #140528987913、Java #140528988203、Compose #140528988268；PG18 #140528990185、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。完整 A3 仍对应 efe94b5841b05dfa14de6fea0167a0bb3badebd2，7/7。 本轮核查与方案编写不调用 Amazon，不导入 Token，不运行实际商家数据。新文档 SHA CI 另核。
 
 精确基线 [`ffc599896a55f08a6461d8ac7543b32dd5118c5b`](https://github.com/kunlong-luo/merchivra/commit/ffc599896a55f08a6461d8ac7543b32dd5118c5b) [快 CI #46101466457](https://github.com/kunlong-luo/merchivra/actions/runs/46101466457) SUCCESS：Java #140844637319、Next #140844637491、Compose #140844637545 成功；PG18 #140844638203、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 新回执及 R0/R1 本地配置尚未在维护者机器执行验证；本轮未调用 Amazon 或修改实际配置。
+
+精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 本轮只更新文档，不改变本机数据库、凭据、启动开关或代码，新的文档 SHA CI 待核。

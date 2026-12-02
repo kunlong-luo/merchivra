@@ -2,6 +2,22 @@
 
 > **2026-11-21 的当前规范**：Java 25 / Spring Boot 4.1.2 / Gradle Wrapper / PostgreSQL 18；React 19 + **Next.js 16.4.5 App Router**；Node 24 + **pnpm 12.20.0（只用这一种前端包管理器）**。默认本地 `web` 为 Next Node，不是 Vite SPA。项目处于 pre-alpha、生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) NO-GO，Seller/Ads OAuth 和真实写入禁止启用。完整状态见 [当前事实基线](current-status.md)。
 
+## 维护者长期本机环境（2026-12-02）
+
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
+
+| 项目 | 当前约定 / 已知事实 |
+| --- | --- |
+| 本机 | Pop!_OS 24.04（此前报告）；IntelliJ IDEA；项目位于 `~/Projects/github/merchivra`；已报告 Java 25.0.4、PG18.7；CPU/内存/磁盘、实际 Node/pnpm/Docker 版本、当前本地 HEAD 待核，不编造 |
+| spark-iot-farm | 原前端3000、后端8080、`spark-postgres` 5432、`spark-redis` 6379（此前报告）；不启停、删卷或改其缓存策略 |
+| Merchivra 原生 | local profile、127.0.0.1:8081 + Next 127.0.0.1:3001；IDEA 共享运行配置 Merchivra Local (spark-db)，前端 `pnpm dev:local` |
+| PostgreSQL | 复用 `spark-postgres` 127.0.0.1:5432、固定业务库及角色 `merchivra`；另建过 `merchivra_us_r1`，保留不删、不迁移、不作为新默认 |
+| Redis | 复用已经准备的专用 `merchivra-redis-us-r1`（约定宿主6381，待核映射），已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；需更换已披露密码、核实宿主映射和实际应用限流；共享6379 不作真实限流 |
+| 私有配置 | 优先单一仓库外 `~/.config/merchivra/application.yml`（local profile 已自动导入）；旧 `us-r1.env` 仅保留为私有历史，不再 source；检查 IDEA 环境/参数冲突。目录700/文件600，不提交真实配置 |
+| 测试边界 | CI/破坏性测试/Mock 使用独立 disposable PG18 与 Redis，不在固定业务库执行；无备份、未证明测试数据隔离或旧密码未更换时不导入真实材料 |
+
+固定数据库不等于已完成数据切换或清理。详细备份、数据检查、密码及 R0/R1 步骤以 [INT-005](integrations/private-seller-import.md) 为准。当前运行状态见[当前事实](current-status.md)。不要要求每阶段重建数据库或重新安装服务；只在有回归或必要依赖时复核。
+
 ## 1. 安装和版本约束
 
 - JDK **25**，Spring Boot **4.1.2**，使用 `apps/server/gradlew`（不要新建 Maven/pom）。
@@ -147,4 +163,4 @@ curl -i http://127.0.0.1:3000/api/v1/auth/me
 
 ### 私有 Seller 应用真实只读联调（V291）
 
-维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。先确认实际站点（当前 US/DE/JP 预设）、独立数据库/强密码、Redis 配额与实际角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。
+维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；复用固定 merchivra 业务库须先备份、核对测试数据、更换公开密码，继续专用 Redis、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。

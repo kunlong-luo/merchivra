@@ -2,6 +2,10 @@
 
 > **本地默认 Next.js 16（2026-11-21）**：`deploy/compose.yaml` 与 `deploy/compose.spark-db.yaml` 的 `web` 已切到 React 19 / Next.js 16 独立 Node（本地 `127.0.0.1:3000`）。原有 Vite/Nginx 认证回退服务已删除，隔离切换演练使用两个 Next 实例。切换**仅限本地与隔离测试**，尚未代表真实目标环境 HTTPS、审计、人工 G1/G2/G3 签署或生产放行；#104 NO-GO，Amazon Seller/Ads OAuth/真实写入仍关闭。`compose.production.yaml` 只是配置覆盖层，不能直接公网部署。
 
+## 维护者固定本机方案（2026-12-02）
+
+本指南仍保留通用 Compose/隔离测试方式；维护者日常优先采用原生 IDEA local + Next dev，共用现有 `spark-postgres` 服务但固定专属 `merchivra` 数据库/角色。现有 `merchivra_us_r1` 保留，已建库不等于选择为正式业务库；无需重复创建或直接删除。业务库首次真实接入前按 [INT-005](../integrations/private-seller-import.md) 执行备份、只读数据审计及密码轮换；不得运行合成破坏性脚本或在真实数据上执行下文卸载步骤。共享 spark-iot Redis 6379 不改动；已准备的专用限流 Redis 约定6381（映射待核），基础预检通过但已披露密码须轮换。详细本机资料见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
+
 ## 一、架构与运行服务数
 
 Merchivra 目前是 **三层服务**，而不是三个必须独立采购的数据库/中间件：
