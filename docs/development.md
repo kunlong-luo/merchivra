@@ -2,21 +2,24 @@
 
 > **2026-11-21 的当前规范**：Java 25 / Spring Boot 4.1.2 / Gradle Wrapper / PostgreSQL 18；React 19 + **Next.js 16.4.5 App Router**；Node 24 + **pnpm 12.20.0（只用这一种前端包管理器）**。默认本地 `web` 为 Next Node，不是 Vite SPA。项目处于 pre-alpha、生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) NO-GO，Seller/Ads OAuth 和真实写入禁止启用。完整状态见 [当前事实基线](current-status.md)。
 
-## 维护者长期本机环境（2026-12-02）
+## 维护者长期本机环境（最新用户回执）
 
-2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
+个人自用、US 单店、FBA+FBM、100 SKU/日100单以内为设计参考，不是硬上限或实测 SLO。最新决定为保留测试库与真实联调库两套固定数据库，取代上一版本单库复用决定。
 
-| 项目 | 当前约定 / 已知事实 |
+| 项目 | 维护者报告的实际环境 / 约定 |
 | --- | --- |
-| 本机 | Pop!_OS 24.04（此前报告）；IntelliJ IDEA；项目位于 `~/Projects/github/merchivra`；已报告 Java 25.0.4、PG18.7；CPU/内存/磁盘、实际 Node/pnpm/Docker 版本、当前本地 HEAD 待核，不编造 |
-| spark-iot-farm | 原前端3000、后端8080、`spark-postgres` 5432、`spark-redis` 6379（此前报告）；不启停、删卷或改其缓存策略 |
-| Merchivra 原生 | local profile、127.0.0.1:8081 + Next 127.0.0.1:3001；IDEA 共享运行配置 Merchivra Local (spark-db)，前端 `pnpm dev:local` |
-| PostgreSQL | 复用 `spark-postgres` 127.0.0.1:5432、固定业务库及角色 `merchivra`；另建过 `merchivra_us_r1`，保留不删、不迁移、不作为新默认 |
-| Redis | 复用已经准备的专用 `merchivra-redis-us-r1`（约定宿主6381，待核映射），已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；需更换已披露密码、核实宿主映射和实际应用限流；共享6379 不作真实限流 |
-| 私有配置 | 优先单一仓库外 `~/.config/merchivra/application.yml`（local profile 已自动导入）；旧 `us-r1.env` 仅保留为私有历史，不再 source；检查 IDEA 环境/参数冲突。目录700/文件600，不提交真实配置 |
-| 测试边界 | CI/破坏性测试/Mock 使用独立 disposable PG18 与 Redis，不在固定业务库执行；无备份、未证明测试数据隔离或旧密码未更换时不导入真实材料 |
+| 本机 | Pop!_OS 24.04 LTS（noble，x86_64）；Intel Core i5-13500H，16逻辑CPU；内存31GiB（快照可用13GiB），swap31GiB；根分区98G，已用73G、可用21G（79%） |
+| 工具 | IDEA；Temurin Java25.0.4 / SDKMAN 25.0.4-tem；Node24.20.0；pnpm12.23.0；Git2.56.1；Docker29.10.1 / Compose5.8.1 |
+| 版本约束 | 实际 pnpm12.23.0 不等于仓库 pin12.20.0；当前仍遵循 packageManager/CI 固定12.20.0，独立升级任务方可修改版本或锁文件 |
+| 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
+| 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `~/.config/merchivra/application.yml`；公开旧密码应轮换 |
+| 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `~/.config/merchivra/r1.yml`，非 local profile，显式加载；不从测试库复制记录 |
+| Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；仍须轮换已披露密码、验证应用限流。共享6379只用于经批准的非真实用途 |
+| 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
+| 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
+| 资源边界 | 根分区仅21G可用，不重复拉取大型镜像、创建全套服务或运行无关全量测试；按需检查 `df -h /`、`docker system df`，禁止未审查 prune/删卷；CPU/内存快照不代表性能压测结果 |
 
-固定数据库不等于已完成数据切换或清理。详细备份、数据检查、密码及 R0/R1 步骤以 [INT-005](integrations/private-seller-import.md) 为准。当前运行状态见[当前事实](current-status.md)。不要要求每阶段重建数据库或重新安装服务；只在有回归或必要依赖时复核。
+以上是维护者提供的点时快照；不复制无关项目列表、容器/网络全量清单、卷标识、机器专属路径或秘密到公开仓库。CI/破坏性测试仍仅独立 disposable PG18/Redis，非上述两套持久库。私有文件目录700/文件600，R1 凭证不得出现在测试配置。切换及 R0/R1 操作仅看 [INT-005](integrations/private-seller-import.md)；无需每阶段新建数据库或重复已通过预检。
 
 ## 1. 安装和版本约束
 
@@ -163,4 +166,4 @@ curl -i http://127.0.0.1:3000/api/v1/auth/me
 
 ### 私有 Seller 应用真实只读联调（V291）
 
-维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；复用固定 merchivra 业务库须先备份、核对测试数据、更换公开密码，继续专用 Redis、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。
+维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；保留原 merchivra 测试库、使用现有 merchivra_us_r1 真实联调库；修复 28P01、验证跨库隔离和安全凭据，继续专用 Redis、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。

@@ -4,7 +4,7 @@
 
 ## 维护者固定本机方案（2026-12-02）
 
-本指南仍保留通用 Compose/隔离测试方式；维护者日常优先采用原生 IDEA local + Next dev，共用现有 `spark-postgres` 服务但固定专属 `merchivra` 数据库/角色。现有 `merchivra_us_r1` 保留，已建库不等于选择为正式业务库；无需重复创建或直接删除。业务库首次真实接入前按 [INT-005](../integrations/private-seller-import.md) 执行备份、只读数据审计及密码轮换；不得运行合成破坏性脚本或在真实数据上执行下文卸载步骤。共享 spark-iot Redis 6379 不改动；已准备的专用限流 Redis 约定6381（映射待核），基础预检通过但已披露密码须轮换。详细本机资料见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
+本指南保留通用 Compose/隔离测试方式；维护者原生 IDEA + Next dev 复用同一个 spark-postgres 服务，长期固定两套独立库及同名低权限角色：`merchivra` 日常测试、`merchivra_us_r1` 真实联调。禁止复制测试记录、混用凭据或擅自删除。真实库已建、此前 bootRun 28P01 待修复；按 [INT-005](../integrations/private-seller-import.md) 检查跨库 CONNECT/独立私有配置，备份与安全启动。共享 spark-redis 6379 不动；专用 Redis 已确认宿主6381、基础预检通过，已披露密码须轮换。更多见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
 
 ## 一、架构与运行服务数
 

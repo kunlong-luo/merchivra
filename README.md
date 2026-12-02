@@ -11,7 +11,7 @@
 
 ## Current maintainer scope
 
-As confirmed on 2026-12-02: personal self-hosted use, one US store, FBA + FBM, up to 100 SKUs and 100 orders/day as a planning range, not a hard limit or verified SLO. Prioritize actual operational and profit workflows, not commercial SaaS infrastructure. Retain tenant boundaries, independent role/accounting review and all security gates. Reuse the original `merchivra` business database only after backup, test-data review and credential rotation; retain the prior R1 database without automatic deletion or migration. See [development](docs/development.md) and [private integration](docs/integrations/private-seller-import.md). Production remains NO-GO.
+As confirmed on 2026-12-02: personal self-hosted use, one US store, FBA + FBM, up to 100 SKUs and 100 orders/day as a planning range, not a hard limit or verified SLO. Prioritize actual operational and profit workflows, not commercial SaaS infrastructure. Retain tenant boundaries, independent role/accounting review and all security gates. Maintain two existing, separate databases: `merchivra` for daily synthetic tests and `merchivra_us_r1` for controlled real integration, with distinct roles, credentials and private configuration. Do not copy synthetic records into R1 or automatically delete either database. See [development](docs/development.md) and [private integration](docs/integrations/private-seller-import.md). Production remains NO-GO.
 
 ## Start a new task session
 

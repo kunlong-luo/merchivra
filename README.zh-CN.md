@@ -11,7 +11,7 @@
 
 ## 当前维护目标
 
-2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期复用原 `merchivra` 数据库。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 现阶段优先单店实际商品、采购、FBA/FBM 履约、费用与净利润，不为商业 SaaS 增加额外设施。已有 tenant/权限/独立财务审核继续保留。固定业务库复用与安全转换见 [开发指南](docs/development.md) 和 [私有应用联调](docs/integrations/private-seller-import.md)，不自动删除历史测试库。
+2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 现阶段优先单店实际商品、采购、FBA/FBM 履约、费用与净利润，不为商业 SaaS 增加额外设施。已有 tenant/权限/独立财务审核继续保留。固定双库隔离与真实库安全配置见 [开发指南](docs/development.md) 和 [私有应用联调](docs/integrations/private-seller-import.md)，不自动删除历史测试库。
 
 ## 新会话如何继续开发
 
