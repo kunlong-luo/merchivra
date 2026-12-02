@@ -84,17 +84,15 @@ pnpm dev
 
 ### 与 spark-iot-farm 共存：项目内 local / r1 profile（推荐 Pop!_OS）
 
-从仓库根目录执行一次（`cp -n` 不覆盖已有私有文件；占位空值须本机填好）：
+首次使用真实联调时在 IDEA 选择共享 Gradle 运行配置 **Merchivra Init R1 Config**，点击 Run 自动创建缺失的 `apps/server/config/private/r1.yml`。日常测试若确需新的私有覆盖，另选 **Merchivra Init Local Config**；不会自动生成测试覆盖而改变既有测试启动。两任务在 POSIX 文件系统创建目录700/文件600，不覆盖现有文件、不读旧秘密、不启动后端/数据库或发网络请求；已有文件权限不符时只提示修正。无需手工复制模板。终端等价命令（在仓库根目录）：
 
 ```bash
-umask 077
-mkdir -p apps/server/config/private
-chmod 700 apps/server/config/private
-cp -n apps/server/config/local.example.yml apps/server/config/private/local.yml
-cp -n apps/server/config/r1.example.yml apps/server/config/private/r1.yml
-chmod 600 apps/server/config/private/*.yml
-git check-ignore apps/server/config/private/local.yml apps/server/config/private/r1.yml
+./apps/server/gradlew -p apps/server --no-daemon initR1Config
+# 仅在需要测试环境私有覆盖时执行：
+./apps/server/gradlew -p apps/server --no-daemon initLocalConfig
 ```
+
+任务只生成空秘密的模板，真实值须在本机 IDEA 编辑，不向聊天或 Git 提供密码。
 
 用 IDEA 编辑项目内的私有 YAML；这些文件被 Git 和 server Docker build context 忽略，不放进 `src/main/resources` 或 JAR。仅公开模板可提交。旧用户 home YAML 和 us-r1.env 不再自动加载；若曾配置，手工核对并迁移对应秘密（不覆盖/不删除旧文件，真实和测试密码不可混用）。两套共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 的模块工作目录为 `apps/server`，命令行等价 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'` 或 `r1`。直接 Spring Boot 运行时也必须将 working directory 设为 `apps/server`，只激活一种 profile。R1 必须存在私有文件，无文件启动失败，默认不出站、不继承公开密码；R0 尚未验收，不能直接开启真实验证。具体操作见 [INT-005](integrations/private-seller-import.md)。
 

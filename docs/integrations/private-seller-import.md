@@ -49,16 +49,13 @@ SELECT
 
 ### C. 项目内私有配置（IDEA 直接启动）
 
-两种 Profile 各自导入后端模块下的私有文件，工作目录必须为 `apps/server`。测试 `local` 可选导入 `config/private/local.yml`；真实 `r1` **必须**导入 `config/private/r1.yml`。公共 Profile 配置固定不同数据库、R1 专用 Redis、端口及默认 OFF 门禁；不读取旧 home YAML。复制对应公开模板并填写秘密：
+两种 Profile 各自导入后端模块下的私有文件，工作目录必须为 `apps/server`。测试 `local` 可选导入 `config/private/local.yml`；真实 `r1` **必须**导入 `config/private/r1.yml`。公共 Profile 配置固定不同数据库、R1 专用 Redis、端口及默认 OFF 门禁；不读取旧 home YAML。在 IDEA 选择 **Merchivra Init R1 Config** 点击 Run（首次即可；已有配置原样保留），自动按700/600权限创建项目内文件。不会启动后端、数据库或调用 Amazon。终端等价：
 
 ```bash
-umask 077
-mkdir -p apps/server/config/private
-chmod 700 apps/server/config/private
-cp -n apps/server/config/r1.example.yml apps/server/config/private/r1.yml
-chmod 600 apps/server/config/private/r1.yml
-git check-ignore apps/server/config/private/r1.yml
+./apps/server/gradlew -p apps/server --no-daemon initR1Config
 ```
+
+只生成公开模板内容，不自动猜测/重置密码，不读旧配置。
 
 在 IDEA 打开 `apps/server/config/private/r1.yml`，填写 R1 数据库密码、轮换后专用 Redis 密码。若确实空库，设置独立 bootstrap 账号及至少16位密码，首次登录后两项置空；既有 OWNER 不会自动重置。R0 无须 LWA/Vault；获批准后才填，Vault Key 固定安全备份。不填 refresh token 或一次性 import 四项。不要修改公共 profile 为真实值，不使用 `src/main/resources` 存储秘密。私有目录已 Git 忽略并从 Docker context 排除，禁止强制添加。不要 source 旧 us-r1.env；审查旧 IDEA/环境/CLI 参数冲突，旧配置仅本机保留，必要秘密手工迁移。R1 默认空密码、空 bootstrap、实际出站 OFF，不继承公开测试密码。
 
