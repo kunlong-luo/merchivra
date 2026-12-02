@@ -46,6 +46,8 @@ jobs:
         run: ./apps/server/gradlew -p apps/server --no-daemon --console plain test
       - name: Verify external secret files stay ignored
         run: |
+          git check-ignore -q apps/server/config/private/dev.yml
+          git check-ignore -q apps/server/config/private/prod.yml
           git check-ignore -q apps/server/config/private/local.yml
           git check-ignore -q apps/server/config/private/r1.yml
       - name: JaCoCo report (full milestone only)

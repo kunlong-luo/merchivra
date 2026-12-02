@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-02 VERIFIED (synthetic)，完整精确证据见[现行计划](roadmap/current-plan.md)。退役 r1 精确提交 `6b3e02f4bd63eed13ce662c8f112193264c47047` [CI #46994826711](https://github.com/kunlong-luo/merchivra/actions/runs/46994826711) 与 [Redis #46994826720](https://github.com/kunlong-luo/merchivra/actions/runs/46994826720) SUCCESS。dev/test/prod 迁移 `refactor(config): standardize dev test prod profiles` CI 待核，下一动作核实该提交，CFG-03 不领取。 V291/R0 BLOCKED，78/100，NO-GO。
+- CFG-02 VERIFIED (synthetic)，完整精确证据见[现行计划](roadmap/current-plan.md)。退役 r1 精确提交 `6b3e02f4bd63eed13ce662c8f112193264c47047` [CI #46994826711](https://github.com/kunlong-luo/merchivra/actions/runs/46994826711) 与 [Redis #46994826720](https://github.com/kunlong-luo/merchivra/actions/runs/46994826720) SUCCESS。dev/test/prod 精确代码 `14de5ddec51d8f2a98f54dc50264f9db5773f81a` [CI #46996138127](https://github.com/kunlong-luo/merchivra/actions/runs/46996138127) Java/Next/Compose PASS，PG18及完整HTTP SKIPPED；[Redis #46996138097](https://github.com/kunlong-luo/merchivra/actions/runs/46996138097) PASS（均 attempt=1）。因 V222 Profile/容器运行契约变更，仍须完整隔离 A3；本轮增加明确里程碑 CFG-A3-dev-test-prod-profile-regression，使用原有工作流变更触发规则，补 dev/prod 私有文件 ignore 验收。新 SHA A3 待核；未 VERIFIED 不领取 CFG-03。维护者要求去掉 docker-ri，当前 main Git Tree 无 docker-ri/docker-r1 或 R1 Docker 配置文件，不猜测删除现有 Compose/本机服务；本机对象待明确。 V291/R0 BLOCKED，78/100，NO-GO。
 - CFG-01 已 VERIFIED (synthetic)，精确 SHA `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`，完整证据见 [现行计划](roadmap/current-plan.md)。
 
 ## 当前任务交接
