@@ -6,6 +6,16 @@
 
 本指南保留通用 Compose/隔离测试方式；维护者原生 IDEA + Next dev 复用同一个 spark-postgres 服务，长期固定两套独立库及同名低权限角色：`merchivra` 日常测试、`merchivra_us_r1` 真实联调。禁止复制测试记录、混用凭据或擅自删除。真实库已建、此前 bootRun 28P01 待修复；按 [INT-005](../integrations/private-seller-import.md) 检查跨库 CONNECT/项目内 `apps/server/config/private/r1.yml`（Git/Docker 排除）及 `Merchivra Real (R1)`，备份与安全启动。共享 spark-redis 6379 不动；专用 Redis 已确认宿主6381、基础预检通过，已披露密码须轮换。更多见[开发指南](../development.md)。所有真实开关默认 OFF，生产 NO-GO。
 
+### 独立账号与权限隔离（维护者确认）
+
+维护者确认共享 PostgreSQL 实例、每项目及真实/测试环境独立数据库、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将仅两个库的隔离报告当作整个集群安全证明，不改变其他项目 ACL。 Flyway 只管理当前授权库内应用 schema，不负责共享集群的角色/库初始化。既有两个库不重建。项目内 `config/private/` 保留各自密码，不提交仓库。管理员只读执行下列检查（在仓库根目录，授权 root 管理连接）：
+
+```bash
+docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < scripts/check_local_database_isolation.sql
+```
+
+脚本不输出密码、对象数据或其他项目名称；检查同名 owner、LOGIN/低权限、无角色成员关系、各自 CONNECT、两库 PUBLIC CONNECT 与跨库 CONNECT；`MERCHIVRA_PAIR_ISOLATION=PASS` 仅代表点时目录权限检查通过。 `other_connect_pairs` 是其他非模板数据库可连接组合数（包括 postgres）；非0需要管理员另行评估，不会自动撤销任何授权，也不证明可读对象。必须另验宿主 TCP 密码、pg_hba.conf 与实际应用；不凭脚本证明全实例隔离。FAIL 先检查具体字段，审查合法使用者后再决定最小授权修正；不批量执行 REVOKE 或修改其他项目。详见 [INT-005](../integrations/private-seller-import.md)。
+
 ## 一、架构与运行服务数
 
 Merchivra 目前是 **三层服务**，而不是三个必须独立采购的数据库/中间件：

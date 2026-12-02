@@ -29,17 +29,13 @@ psql -X -h 127.0.0.1 -p 5432 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT
 docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'
 ```
 
-如果认证失败，经授权进入 `docker exec -it spark-postgres psql -X -U root -d postgres`，先单独执行 `SET password_encryption = 'scram-sha-256';`，然后单独一行 `\password merchivra_us_r1`，输入两次新独立密码、等提示符返回。不能把后续 SQL 与 psql 元命令整段粘贴。不得重置测试角色密码来修复真实角色。只读检查两个库及角色：
+如果认证失败，经授权进入 `docker exec -it spark-postgres psql -X -U root -d postgres`，先单独执行 `SET password_encryption = 'scram-sha-256';`，然后单独一行 `\password merchivra_us_r1`，输入两次新独立密码、等提示符返回。不能把后续 SQL 与 psql 元命令整段粘贴。不得重置测试角色密码来修复真实角色。只读检查两个库及角色（仓库根目录，已授权管理员）：
 
-```sql
-SELECT datname, pg_get_userbyid(datdba) AS owner
-FROM pg_database WHERE datname IN ('merchivra','merchivra_us_r1');
-SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole
-FROM pg_roles WHERE rolname IN ('merchivra','merchivra_us_r1');
-SELECT
-  has_database_privilege('merchivra','merchivra_us_r1','CONNECT') AS test_to_r1,
-  has_database_privilege('merchivra_us_r1','merchivra','CONNECT') AS r1_to_test;
+```bash
+docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < scripts/check_local_database_isolation.sql
 ```
+
+只回传布尔检查与状态行。脚本不修改权限；PASS 只证明两库的当前目录权限，`other_connect_pairs` 非0 提示还有其他非模板库 CONNECT，需另外评估，不自动修改其他项目。密码认证仍须单独测试。
 
 应各自为同名 owner、LOGIN/非 superuser/createdb/createrole，两个跨库 CONNECT 均 false。若 PUBLIC 或额外授予使其可跨库访问，先核对现有合法使用者，由管理员审查后仅对这两个库撤销不必要 CONNECT，不改其他库/集群配置；禁止以伪造角色或 superuser 绕过。两套库已有数据均不删除；R1 如有既存记录，先只读审计并备份，确认无 Mock/测试凭证污染再真实导入。私有安全备份使用 PG18 pg_dump -Fc，目录700/文件600；pg_restore --list 不是恢复成功，恢复演练在独立临时库执行。当前不搬迁、不清理原测试库。测试环境旧公开密码也应独立轮换；R1 绝不使用公开密码，已有 OWNER 不会被 BOOTSTRAP_PASSWORD 重置，必须通过经验证的安全账户流程轮换并失效旧 Session。
 

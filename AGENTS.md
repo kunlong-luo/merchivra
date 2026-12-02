@@ -16,6 +16,8 @@
 
 - 维护者业务需求回执（2026-12-02）：中国供应商、采购原币 CNY/USD、FBA 海运头程、FBM 美国第三方海外仓、USD/CNY 双币报表、库存计价方法尚未决定、Amazon Ads 正在使用、PingPong 收款、全部合法可获取历史订单、每30分钟自动增量同步、中英双语切换。既有个人自用、US单店、FBA+FBM、100 SKU/日100单以内及双库隔离不变。此为产品需求确认，不是财务政策、第三方接口授权、真实测试或生产批准。 权威需求及缺口见 [PRD](docs/requirements/mvp.md)、[FR](docs/requirements/functional.md)、[财务口径](docs/product/finance-rulebook.md) 和 [现行计划](docs/roadmap/current-plan.md)。禁止未签署自行选择库存计价/汇率/分摊、默认取得全部历史或以30分钟分页轮询冒充周期增量同步。
 
+- 维护者确认共享 PostgreSQL 实例、每项目及真实/测试环境独立数据库、同名低权限角色与独立强密码；root 仅管理员使用，应用不使用 root，不共享真实密码；角色无 superuser/createdb/createrole/replication/bypassrls 或额外角色成员关系，按实际使用者核对 CONNECT/PUBLIC 授权。不得将仅两个库的隔离报告当作整个集群安全证明，不改变其他项目 ACL。 只读检查入口见[部署指南](docs/deployment/local-spark-db.md)。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。

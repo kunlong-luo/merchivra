@@ -105,6 +105,8 @@ E1：UNKNOWN
 
 精确基线 [`bd4b648c0342f0318fe576b0675672ea1d1cb190`](https://github.com/kunlong-luo/merchivra/commit/bd4b648c0342f0318fe576b0675672ea1d1cb190) [快 CI #46844613936](https://github.com/kunlong-luo/merchivra/actions/runs/46844613936) SUCCESS：Compose #143333592364、Next #143333592770、Java #143333592922；PG18 #143333596100、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 新增无网络的项目内配置初始化入口；新 SHA CI 待核，未改变 R0/R1 门禁。
 
+精确基线 [`c9ec3d3feb46689f4707625f5d6180818cc2d509`](https://github.com/kunlong-luo/merchivra/commit/c9ec3d3feb46689f4707625f5d6180818cc2d509) [快 CI #46845422667](https://github.com/kunlong-luo/merchivra/actions/runs/46845422667) FAILURE：Java #143336349110、Next #143336349551 SUCCESS；Java 原始日志确认 `PASS native setup: separate profiles, private permissions, no overwrite`，两套配置创建/700/600/重跑保护实际通过。Compose #143336349616 仅 V109 文档守卫失败（current-status 24081 UTF-8 bytes 超24000），PG18 #143336351531 SKIPPED；[独立 Redis #46845422834](https://github.com/kunlong-luo/merchivra/actions/runs/46845422834) SUCCESS（合成，不是本机）。 本轮补充共享 PostgreSQL 双库账号隔离只读检查，并压缩现行事实，完整历史见[压缩前快照](https://github.com/kunlong-luo/merchivra/blob/c9ec3d3feb46689f4707625f5d6180818cc2d509/docs/current-status.md)。下一动作仍为 R0：执行 INT-005 A 认证及只读隔离检查；未修改真实权限，SQL 本机未执行。
+
 ## 后续队列（一次只领取一项）
 
 | ID | 状态 | 前置 | 验收标准 |
