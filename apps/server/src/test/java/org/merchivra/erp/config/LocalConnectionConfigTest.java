@@ -2,6 +2,13 @@ package org.merchivra.erp.config;
 
 import java.io.IOException;
 import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.Banner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.context.annotation.Configuration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.MapPropertySource;
@@ -10,6 +17,8 @@ import org.springframework.core.env.PropertySourcesPropertyResolver;
 import org.springframework.core.io.ClassPathResource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LocalConnectionConfigTest {
     private PropertySourcesPropertyResolver resolver(Map<String, Object> overrides) throws IOException {
@@ -88,7 +97,7 @@ class LocalConnectionConfigTest {
 
     @Test
     void yamlContainsNoLegacyEnvironmentPlaceholders() throws IOException {
-        for (String resource : new String[]{"application.yml", "application-local.yml"}) {
+        for (String resource : new String[]{"application.yml", "application-local.yml", "application-r1.yml"}) {
             try (var in = new ClassPathResource(resource).getInputStream()) {
                 String yaml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                 org.junit.jupiter.api.Assertions.assertFalse(yaml.contains("MERCHIVRA_"));
@@ -112,5 +121,76 @@ class LocalConnectionConfigTest {
         assertEquals("true", config.getProperty("spring.flyway.validate-on-migrate"));
         assertEquals("false", config.getProperty("merchivra.spapi.enabled"));
         assertEquals("false", config.getProperty("merchivra.spapi.oauth.enabled"));
+    }
+    // Minimal Spring context exercises real ConfigData imports without a DB or network.
+    @Configuration(proxyBeanMethods = false)
+    static class ConfigOnly {}
+
+    private SpringApplication configApp() {
+        var app = new SpringApplication(ConfigOnly.class);
+        app.setWebApplicationType(WebApplicationType.NONE);
+        app.setBannerMode(Banner.Mode.OFF);
+        app.setLogStartupInfo(false);
+        app.setRegisterShutdownHook(false);
+        return app;
+    }
+
+    @Test
+    void localAndR1LoadSeparateProjectFiles(@TempDir Path module) throws IOException {
+        var dir = Files.createDirectories(module.resolve("config/private"));
+        Files.writeString(dir.resolve("local.yml"), """
+                spring:
+                  datasource:
+                    password: synthetic-local-only
+                """);
+        Files.writeString(dir.resolve("r1.yml"), """
+                spring:
+                  datasource:
+                    password: synthetic-r1-only
+                  data:
+                    redis:
+                      password: synthetic-r1-redis
+                """);
+        try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                "--spring.profiles.active=local", "--user.dir=" + module)) {
+            var env = ctx.getEnvironment();
+            assertEquals("synthetic-local-only", env.getProperty("spring.datasource.password"));
+            assertEquals("merchivra", env.getProperty("spring.datasource.username"));
+        }
+        try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                "--spring.profiles.active=r1", "--user.dir=" + module)) {
+            var env = ctx.getEnvironment();
+            assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1", env.getProperty("spring.datasource.url"));
+            assertEquals("merchivra_us_r1", env.getProperty("spring.datasource.username"));
+            assertEquals("synthetic-r1-only", env.getProperty("spring.datasource.password"));
+            assertEquals("6381", env.getProperty("spring.data.redis.port"));
+            assertEquals("synthetic-r1-redis", env.getProperty("spring.data.redis.password"));
+            assertEquals("", env.getProperty("merchivra.bootstrap.password"));
+            assertEquals("", env.getProperty("merchivra.bootstrap.username"));
+            assertEquals("8081", env.getProperty("server.port"));
+            for (String gate : new String[]{"merchivra.spapi.enabled", "merchivra.spapi.oauth.enabled",
+                    "merchivra.spapi.allow-writes", "merchivra.spapi.private-import.enabled",
+                    "merchivra.spapi.verification.enabled", "merchivra.orders-sync.enabled",
+                    "merchivra.catalog-sync.enabled", "merchivra.finances-sync.enabled",
+                    "merchivra.spapi.reports.enabled", "merchivra.spapi.reports.scheduler-enabled"}) {
+                assertEquals("false", env.getProperty(gate), gate);
+            }
+        }
+    }
+
+    @Test
+    void r1MissingPrivateFileFailsClosed(@TempDir Path module) throws IOException {
+        Files.createDirectories(module.resolve("config/private"));
+        var error = assertThrows(RuntimeException.class, () ->
+                configApp().run("--spring.config.location=classpath:/application.yml",
+                        "--spring.profiles.active=r1", "--user.dir=" + module));
+        boolean missingR1 = false;
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause.getMessage() != null && cause.getMessage().contains("r1.yml")) {
+                missingR1 = true;
+                break;
+            }
+        }
+        assertTrue(missingR1, "Missing R1 private file must stop config loading");
     }
 }

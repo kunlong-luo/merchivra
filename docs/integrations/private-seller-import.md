@@ -45,95 +45,30 @@ SELECT
 
 专用实例 `merchivra-redis-us-r1` 已报告基本预检通过，不重建、不 FLUSHDB。执行 `docker ps --filter name=merchivra-redis-us-r1 --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'`，预期宿主映射 `127.0.0.1:6381->6379/tcp`，非外网绑定。曾披露过专用密码，先停 Merchivra、使用私有编辑器轮换该容器自己的配置 `requirepass`（保留持久数据/原策略，不打印秘密），按实际挂载方式安全重启该专用实例并更新本机配置；确保配置实际生效，旧密码拒绝。不能修改 spark-redis 或其他容器。用 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 验证 PING、CONFIG GET maxmemory-policy、随机短期 SET NX PX 重放及 EVAL TIME；只回传 PASS/FAIL。应用限流和 GCRA 尚待实际验证。原创建流程见 [历史快照](https://github.com/kunlong-luo/merchivra/blob/afe0ca692c4594c0bd826d38ec1852797d6d1d00/docs/integrations/private-seller-import.md#b-专用-redis建议-6381先检查端口和容器名未占用)；不为每轮联调建新实例。
 
-### C. 独立私有 R1 配置（不加载测试 local profile）
+### C. 项目内私有配置（IDEA 直接启动）
 
-测试继续用 local profile 与 `~/.config/merchivra/application.yml`，其中不得有真实 LWA/Vault/Refresh Token。真实 R1 使用另一个文件 `~/.config/merchivra/r1.yml`（目录700、文件600），显式 `--spring.profiles.active=r1 --spring.config.additional-location=file:.../r1.yml`，不加载 local profile 自动导入的测试 YAML；仓库无专用 r1 profile 文件，仍加载基础配置，额外文件必须存在，不能 optional。先审查并备份现有配置，不 source 旧 us-r1.env。模板占位必须本人本机填写，R1 数据库/OWNER 密码与测试不同。若确实空库，bootstrap 两项填写新账号和至少16位独立强密码，首次登录后置空；若已有 OWNER 必须核验安全状态。R0 不填 LWA/Vault，获批后填写；随机32字节 Base64 一次生成并安全备份，不保存 Refresh Token/import 四项值。
+两种 Profile 各自导入后端模块下的私有文件，工作目录必须为 `apps/server`。测试 `local` 可选导入 `config/private/local.yml`；真实 `r1` **必须**导入 `config/private/r1.yml`。公共 Profile 配置固定不同数据库、R1 专用 Redis、端口及默认 OFF 门禁；不读取旧 home YAML。复制对应公开模板并填写秘密：
 
-```yaml
-server:
-  address: 127.0.0.1
-  port: 8081
-spring:
-  datasource:
-    url: jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1
-    username: merchivra_us_r1
-    password: '本机真实联调库密码'
-  data:
-    redis:
-      host: 127.0.0.1
-      port: 6381
-      database: 0
-      password: '本机轮换后的专用Redis密码'
-management:
-  health:
-    redis:
-      enabled: true
-merchivra:
-  bootstrap:
-    username: ''
-    password: ''
-  demo:
-    enabled: false
-  redis:
-    sessions-enabled: false
-  team:
-    enabled: false
-  spapi:
-    enabled: false
-    sandbox: true
-    allow-writes: false
-    private:
-      enabled: false
-    verification:
-      enabled: false
-    private-import:
-      enabled: false
-    rate-limit:
-      enabled: false
-      approved-bursts: ''
-    oauth:
-      enabled: false
-      encryption-key-base64: ''
-      encryption-keyring: ''
-      active-key-version: 1
-    lwa-client-id: ''
-    lwa-client-secret: ''
-    orders-role-review:
-      enabled: false
-    finances-role-review:
-      enabled: false
-    reports:
-      enabled: false
-      scheduler-enabled: false
-  orders-sync:
-    mode: MOCK
-    enabled: false
-    live-approved: false
-    scheduler-enabled: false
-  catalog-sync:
-    enabled: false
-    scheduler-enabled: false
-  finances-sync:
-    enabled: false
-    scheduler-enabled: false
-  operations:
-    scheduler-enabled: false
-  finance:
-    profit-report:
-      scheduler-enabled: false
+```bash
+umask 077
+mkdir -p apps/server/config/private
+chmod 700 apps/server/config/private
+cp -n apps/server/config/r1.example.yml apps/server/config/private/r1.yml
+chmod 600 apps/server/config/private/r1.yml
+git check-ignore apps/server/config/private/r1.yml
 ```
 
-上述是私有 Spring 原生属性，不是改仓库 YAML 命名。若从旧 env 启动过，退出该 shell；核对 `SPRING_DATASOURCE_*`、`SPRING_APPLICATION_JSON` 等是否覆盖（只检查变量名/存在性，绝不输出值）。旧 R1 28P01 应通过校验实际目标、用户名及密码解决，而非禁用 Flyway 或重新建库。
+在 IDEA 打开 `apps/server/config/private/r1.yml`，填写 R1 数据库密码、轮换后专用 Redis 密码。若确实空库，设置独立 bootstrap 账号及至少16位密码，首次登录后两项置空；既有 OWNER 不会自动重置。R0 无须 LWA/Vault；获批准后才填，Vault Key 固定安全备份。不填 refresh token 或一次性 import 四项。不要修改公共 profile 为真实值，不使用 `src/main/resources` 存储秘密。私有目录已 Git 忽略并从 Docker context 排除，禁止强制添加。不要 source 旧 us-r1.env；审查旧 IDEA/环境/CLI 参数冲突，旧配置仅本机保留，必要秘密手工迁移。R1 默认空密码、空 bootstrap、实际出站 OFF，不继承公开测试密码。
 
 ### D. R0 本机启动
 
-R1 认证及隔离确认后，停止测试 IDEA/Next 进程，退出旧浏览器会话。IDEA 新建**私有** Spring Boot 运行配置（不保存到仓库），Active profiles=r1，Program arguments 添加 `--spring.config.additional-location=file:/实际用户主目录/.config/merchivra/r1.yml --spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1 --spring.datasource.username=merchivra_us_r1`；无冲突环境或 JVM/CLI 配置。普通测试仍用原 local profile。以下终端命令等价，git pull 前先检查本地 next-env.d.ts diff 与 .serena 私有状态，不 reset/clean：
+R1 认证及隔离确认后，停止测试 IDEA/Next 进程并退出旧会话。选择仓库新增 Gradle 运行配置 `Merchivra Real (R1)`；普通测试仍用 `Merchivra Local (spark-db)`。终端命令等价；git pull 前先检查本地 next-env.d.ts 和 .serena，不 reset/clean：
 
 ```bash
 cd ~/Projects/github/merchivra
 git pull --ff-only
 git rev-parse HEAD
-./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1 --spring.config.additional-location=file:$HOME/.config/merchivra/r1.yml --spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1 --spring.datasource.username=merchivra_us_r1"
+./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1"
 ```
 
 前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待 R0 PASS 与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。
@@ -153,7 +88,7 @@ cd ~/Projects/github/merchivra
   read -r -s -p 'LWA refresh token: ' SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN; echo
   export SPAPI_PRIVATE_IMPORT_TENANT_ID SPAPI_PRIVATE_IMPORT_ACCOUNT_ID
   export SPAPI_PRIVATE_IMPORT_SELLER_ID SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN
-  ./apps/server/gradlew -p apps/server --no-daemon --console=plain bootRun --args="--spring.profiles.active=r1 --spring.config.additional-location=file:$HOME/.config/merchivra/r1.yml --spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1 --spring.datasource.username=merchivra_us_r1 --server.address=127.0.0.1 --server.port=0 --merchivra.spapi.enabled=true --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=true --merchivra.spapi.verification.enabled=false --merchivra.spapi.sandbox=true"
+  ./apps/server/gradlew -p apps/server --no-daemon --console=plain bootRun --args="--spring.profiles.active=r1 --server.address=127.0.0.1 --server.port=0 --merchivra.spapi.enabled=true --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=true --merchivra.spapi.verification.enabled=false --merchivra.spapi.sandbox=true"
 )
 ```
 
@@ -165,11 +100,11 @@ cd ~/Projects/github/merchivra
   set +x
   unset SPAPI_PRIVATE_IMPORT_TENANT_ID SPAPI_PRIVATE_IMPORT_ACCOUNT_ID
   unset SPAPI_PRIVATE_IMPORT_SELLER_ID SPAPI_PRIVATE_IMPORT_REFRESH_TOKEN
-  ./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1 --spring.config.additional-location=file:$HOME/.config/merchivra/r1.yml --spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1 --spring.datasource.username=merchivra_us_r1 --merchivra.spapi.enabled=true --merchivra.spapi.sandbox=false --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=false --merchivra.spapi.rate-limit.enabled=true --merchivra.spapi.verification.enabled=true --merchivra.spapi.oauth.enabled=false --merchivra.spapi.allow-writes=false"
+  ./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1 --merchivra.spapi.enabled=true --merchivra.spapi.sandbox=false --merchivra.spapi.private.enabled=true --merchivra.spapi.private-import.enabled=false --merchivra.spapi.rate-limit.enabled=true --merchivra.spapi.verification.enabled=true --merchivra.spapi.oauth.enabled=false --merchivra.spapi.allow-writes=false"
 )
 ```
 
-确认无其他高优先级配置、所有同步/角色审核/Reports/scheduler 均 OFF。前端“卖家授权”选 US 店铺，预期 PRIVATE_SELF/PENDING_VERIFICATION；人工点击“手动验证 Marketplace”一次，预期 VERIFIED/CONNECTED 与 verifiedMarketplaceCount=1。Sellers v1 不独立证明 Seller ID/其他角色；失败只回传脱敏状态、错误枚举，不重复快速点击。结束停止该进程，私有 R1 IDEA 启动恢复 R0 OFF（切回测试须停 R1、退出旧会话并确认测试库）；不把 R1 参数保存到常驻共享运行配置。以上命令按代码及 Spring 配置优先级设计，未在维护者机器实际运行，不把方案写成验收。
+确认无其他高优先级配置、所有同步/角色审核/Reports/scheduler 均 OFF。前端“卖家授权”选 US 店铺，预期 PRIVATE_SELF/PENDING_VERIFICATION；人工点击“手动验证 Marketplace”一次，预期 VERIFIED/CONNECTED 与 verifiedMarketplaceCount=1。Sellers v1 不独立证明 Seller ID/其他角色；失败只回传脱敏状态、错误枚举，不重复快速点击。结束停止该进程，共享 R1 IDEA 启动恢复 R0 OFF（切回测试须停 R1、退出旧会话并确认测试库）；不把 R1 参数保存到常驻共享运行配置。以上命令按代码及 Spring 配置优先级设计，未在维护者机器实际运行，不把方案写成验收。
 
 ## 4. 分步扩大读权限（首轮通过且分别获批后）
 
@@ -198,3 +133,5 @@ cd ~/Projects/github/merchivra
 精确基线 [`afe0ca692c4594c0bd826d38ec1852797d6d1d00`](https://github.com/kunlong-luo/merchivra/commit/afe0ca692c4594c0bd826d38ec1852797d6d1d00) [快 CI #46102271154](https://github.com/kunlong-luo/merchivra/actions/runs/46102271154) SUCCESS：Next #140847142211、Java #140847142517、Compose #140847142592；PG18 #140847143594、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 历史单库复用方案已被最新双库决定取代，历史提交保留。
 
 精确基线 [`73041d6172134459a8677f12f7b1ec3ab7b6a91a`](https://github.com/kunlong-luo/merchivra/commit/73041d6172134459a8677f12f7b1ec3ab7b6a91a) [快 CI #46838308918](https://github.com/kunlong-luo/merchivra/actions/runs/46838308918) SUCCESS：Next #143312151879、Java #143312152453、Compose #143312152625；PG18 #143312154389、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 双库独立配置启动命令尚未在维护者本机执行，R1 NOT_RUN。本轮不改运行时代码、实际数据库或秘密。
+
+精确基线 [`3f8cf832f0d530a543125cc81c90d7f296feb7bc`](https://github.com/kunlong-luo/merchivra/commit/3f8cf832f0d530a543125cc81c90d7f296feb7bc) [快 CI #46839222098](https://github.com/kunlong-luo/merchivra/actions/runs/46839222098) SUCCESS：Compose #143315240803、Java #143315241252、Next #143315241313；PG18 #143315242994、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。 本轮改用项目内私有配置、R1 profile 与 IDEA 运行配置；新增隔离加载/缺失文件拒绝测试。未执行维护者本机认证/实际出站；新 SHA CI 待核。

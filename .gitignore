@@ -18,6 +18,7 @@ apps/web/out/
 *.iml
 .DS_Store
 # Secrets and local state
+/apps/server/config/private/
 .env
 .env.*
 !.env.example

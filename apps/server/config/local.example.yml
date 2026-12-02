@@ -1,0 +1,12 @@
+# Copy to config/private/local.yml, edit locally, never commit that file.
+# Test database only. No real Amazon credentials.
+spring:
+  datasource:
+    password: ''
+  data:
+    redis:
+      password: ''
+merchivra:
+  bootstrap:
+    username: ''
+    password: ''

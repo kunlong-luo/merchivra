@@ -1,0 +1,4 @@
+# Keep local configuration and generated files out of Docker build context.
+config/private/
+.gradle/
+build/

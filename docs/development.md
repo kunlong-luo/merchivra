@@ -12,8 +12,8 @@
 | 工具 | IDEA；Temurin Java25.0.4 / SDKMAN 25.0.4-tem；Node24.20.0；pnpm12.23.0；Git2.56.1；Docker29.10.1 / Compose5.8.1 |
 | 版本约束 | 实际 pnpm12.23.0 不等于仓库 pin12.20.0；当前仍遵循 packageManager/CI 固定12.20.0，独立升级任务方可修改版本或锁文件 |
 | 共享服务 | spark-iot web3000/core8080、spark-postgres 5432（PG18/PostGIS3.6 镜像）、spark-redis 6379（Redis8.10.1-alpine），快照均 healthy；不启停其他项目或改其网络/数据卷/策略 |
-| 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `~/.config/merchivra/application.yml`；公开旧密码应轮换 |
-| 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `~/.config/merchivra/r1.yml`，非 local profile，显式加载；不从测试库复制记录 |
+| 测试库 | spark-postgres 内 `merchivra` / 角色 `merchivra`；日常合成功能测试，不含真实授权/数据；IDEA local profile + 私有 `apps/server/config/private/local.yml`；公开旧密码应轮换 |
+| 真实联调库 | 同服务的 `merchivra_us_r1` / 角色同名；已有建库/psql 成功回执，但 bootRun 28P01 待解决；使用独立私有 `apps/server/config/private/r1.yml`，r1 profile 自动必需导入；不从测试库复制记录 |
 | Redis | 专用 `merchivra-redis-us-r1` 已报告 PONG/noeviction/SET NX PX/Lua TIME 通过；最新 docker ps 确认 127.0.0.1:6381→6379 运行中；仍须轮换已披露密码、验证应用限流。共享6379只用于经批准的非真实用途 |
 | 原生端口 | 两套配置均使用后端8081/前端3001，互斥运行；切换前停止旧进程并清除浏览器会话/重新登录，确认实际数据库；不启动两套同端口服务 |
 | 本地 Git | 用户快照 main、afe0ca692c4594c0bd826d38ec1852797d6d1d00，`apps/web/next-env.d.ts` 修改、`.serena/` 未跟踪；不可擅自 restore/reset/clean 或提交工具私有状态，先审查 diff，再快进；非当前远端 SHA |
@@ -82,11 +82,25 @@ pnpm dev
 
 **Next.js 在 127.0.0.1:3000**，本地后端在 **127.0.0.1:8080**；默认 `next.config.ts` 将 `/api/**` 同源代理至后端。8080 不可用时前端不会凭空提供真实业务数据。旧 Vite 认证入口已删除，宿主机共存使用 `pnpm dev:local`。
 
-### 与 spark-iot-farm 共存：仓库内置 local profile（推荐 Pop!_OS）
+### 与 spark-iot-farm 共存：项目内 local / r1 profile（推荐 Pop!_OS）
+
+从仓库根目录执行一次（`cp -n` 不覆盖已有私有文件；占位空值须本机填好）：
+
+```bash
+umask 077
+mkdir -p apps/server/config/private
+chmod 700 apps/server/config/private
+cp -n apps/server/config/local.example.yml apps/server/config/private/local.yml
+cp -n apps/server/config/r1.example.yml apps/server/config/private/r1.yml
+chmod 600 apps/server/config/private/*.yml
+git check-ignore apps/server/config/private/local.yml apps/server/config/private/r1.yml
+```
+
+用 IDEA 编辑项目内的私有 YAML；这些文件被 Git 和 server Docker build context 忽略，不放进 `src/main/resources` 或 JAR。仅公开模板可提交。旧用户 home YAML 和 us-r1.env 不再自动加载；若曾配置，手工核对并迁移对应秘密（不覆盖/不删除旧文件，真实和测试密码不可混用）。两套共享 Gradle 运行配置 `Merchivra Local (spark-db)` 与 `Merchivra Real (R1)` 的模块工作目录为 `apps/server`，命令行等价 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'` 或 `r1`。直接 Spring Boot 运行时也必须将 working directory 设为 `apps/server`，只激活一种 profile。R1 必须存在私有文件，无文件启动失败，默认不出站、不继承公开密码；R0 尚未验收，不能直接开启真实验证。具体操作见 [INT-005](integrations/private-seller-import.md)。
 
 宿主机可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（主配置有公开测试默认值，local profile 继承；实际部署通过环境变量覆盖）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
 
-如已有其他应用占用 8080/3000，可在仓库外的 `~/.config/merchivra/application.yml` 设置以下本地覆盖（真实密码自行填入；仅文件所有者可读写）：
+如已有其他应用占用 8080/3000，可在项目内的 `apps/server/config/private/local.yml` 设置以下本地覆盖（真实密码自行填入；仅文件所有者可读写）：
 
 ```yaml
 spring:
@@ -105,7 +119,7 @@ merchivra:
     enabled: false
 ```
 
-仓库内置 `application-local.yml` 默认连接 127.0.0.1:5432/merchivra 和 127.0.0.1:6379，后端只监听 127.0.0.1:8081，并自动读取上述用户私有 YAML（设置 `chmod 700 ~/.config/merchivra; chmod 600 ~/.config/merchivra/application.yml`）。IDEA 导入 Gradle 项目后直接选择共享运行配置 `Merchivra Local (spark-db)`；或者在已有 Spring Boot 运行配置将 Active profiles 设为 `local`，或执行 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`。删去冲突的旧启动参数（尤其是已有短密码的 BOOTSTRAP_PASSWORD 或旧私有 YAML）；主配置提供符合16位校验的公开一次性测试管理员与工作空间默认值。仅空 local_credential 表会初始化，已有账号不会被重置。非一次性环境必须显式覆盖这些公开测试值。主配置中的数据库/Redis 默认密码仅是维护者明确要求公开的测试值，未经实际认证验证，任何非一次性环境或共享服务的真实密码必须使用私有 YAML 或环境覆盖；默认 Session/限流关闭；不得清空/改动共享实例。保持 Seller/Ads OAuth、同步、真实写入关闭，非 Demo 未核证文件仍不能传输。
+仓库内置 `application-local.yml` 默认连接 127.0.0.1:5432/merchivra 和 127.0.0.1:6379，后端只监听 127.0.0.1:8081，并自动读取上述用户私有 YAML（设置 `chmod 700 apps/server/config/private; chmod 600 apps/server/config/private/local.yml`）。IDEA 导入 Gradle 项目后直接选择共享运行配置 `Merchivra Local (spark-db)`；或者在已有 Spring Boot 运行配置将 Active profiles 设为 `local`，或执行 `./apps/server/gradlew -p apps/server --no-daemon bootRun --args='--spring.profiles.active=local'`。删去冲突的旧启动参数（尤其是已有短密码的 BOOTSTRAP_PASSWORD 或旧私有 YAML）；主配置提供符合16位校验的公开一次性测试管理员与工作空间默认值。仅空 local_credential 表会初始化，已有账号不会被重置。非一次性环境必须显式覆盖这些公开测试值。主配置中的数据库/Redis 默认密码仅是维护者明确要求公开的测试值，未经实际认证验证，任何非一次性环境或共享服务的真实密码必须使用私有 YAML 或环境覆盖；默认 Session/限流关闭；不得清空/改动共享实例。保持 Seller/Ads OAuth、同步、真实写入关闭，非 Demo 未核证文件仍不能传输。
 
 前端使用新增的 Pop!_OS/Linux 专用 Next 开发脚本（本地 3001，自动代理 8081）：
 

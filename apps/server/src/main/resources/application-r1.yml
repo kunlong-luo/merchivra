@@ -1,0 +1,77 @@
+# Native US read-only integration. Never use in Compose or CI.
+# Start with the backend module as working directory; the private file is mandatory.
+# Real egress is OFF until explicitly approved and overridden for R1.
+spring:
+  config:
+    import: "file:${user.dir}/config/private/r1.yml"
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/merchivra_us_r1
+    username: merchivra_us_r1
+    password: ''
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6381
+      database: 0
+      password: ''
+server:
+  address: 127.0.0.1
+  port: 8081
+management:
+  health:
+    redis:
+      enabled: true
+merchivra:
+  bootstrap:
+    username: ''
+    password: ''
+    tenant-name: Merchivra US R1
+  demo:
+    enabled: false
+  redis:
+    sessions-enabled: false
+  team:
+    enabled: false
+  spapi:
+    enabled: false
+    sandbox: true
+    allow-writes: false
+    private:
+      enabled: false
+    private-import:
+      enabled: false
+    verification:
+      enabled: false
+    rate-limit:
+      enabled: false
+      approved-bursts: ''
+    oauth:
+      enabled: false
+      encryption-key-base64: ''
+      encryption-keyring: ''
+      active-key-version: 1
+    lwa-client-id: ''
+    lwa-client-secret: ''
+    orders-role-review:
+      enabled: false
+    finances-role-review:
+      enabled: false
+    reports:
+      enabled: false
+      scheduler-enabled: false
+  orders-sync:
+    mode: MOCK
+    enabled: false
+    live-approved: false
+    scheduler-enabled: false
+  catalog-sync:
+    enabled: false
+    scheduler-enabled: false
+  finances-sync:
+    enabled: false
+    scheduler-enabled: false
+  operations:
+    scheduler-enabled: false
+  finance:
+    profit-report:
+      scheduler-enabled: false

@@ -1,0 +1,21 @@
+# Copy to config/private/r1.yml, chmod 600, fill privately.
+# Connection targets and safety switches come from application-r1.yml.
+# No refresh token or one-shot import fields here.
+spring:
+  datasource:
+    password: ''
+  data:
+    redis:
+      password: ''
+merchivra:
+  bootstrap:
+    # On a new empty database, set a distinct login and >=16-character password.
+    # Clear both after initial login; existing OWNER is not reset by bootstrap.
+    username: ''
+    password: ''
+  spapi:
+    # Fill only for the approved private read-only trial.
+    lwa-client-id: ''
+    lwa-client-secret: ''
+    oauth:
+      encryption-key-base64: ''
