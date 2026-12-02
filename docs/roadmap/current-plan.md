@@ -117,6 +117,8 @@ E1：UNKNOWN
 
 精确基线 [`7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5`](https://github.com/kunlong-luo/merchivra/commit/7f5dc12f4ed3e5e5bbd1ae4d16e640c2f1e91cf5) [快 CI #46847840580](https://github.com/kunlong-luo/merchivra/actions/runs/46847840580) SUCCESS：React 19 / Next.js 16 #143344582024 SUCCESS；Java 25 / Gradle tests #143344582342 SUCCESS；Docker Compose / three-service and spark-db modes #143344582507 SUCCESS；PostgreSQL 18 / real Flyway migrations #143344583909 SKIPPED。 当前只更新文档；新 SHA CI 待核。
 
+精确基线 [`10b3f71ebea52b3cea903d216998738a45e128e4`](https://github.com/kunlong-luo/merchivra/commit/10b3f71ebea52b3cea903d216998738a45e128e4) [快 CI #46849228754](https://github.com/kunlong-luo/merchivra/actions/runs/46849228754) SUCCESS：Compose #143349291138、Java #143349291363、Next #143349291470；PG18 #143349293254 SKIPPED。 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。 新 SHA CI 待核；当前唯一下一动作仍为本机 R0 无真实材料启动检查。
+
 ## 后续队列（一次只领取一项）
 
 | ID | 状态 | 前置 | 验收标准 |

@@ -76,13 +76,15 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 ### D. R0 本机启动
 
+维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。
+
 R1 认证及隔离确认后，停止测试 IDEA/Next 进程并退出旧会话。选择仓库新增 Gradle 运行配置 `Merchivra Real (R1)`；普通测试仍用 `Merchivra Local (spark-db)`。终端命令等价；git pull 前先检查本地 next-env.d.ts 和 .serena，不 reset/clean：
 
 ```bash
 cd ~/Projects/github/merchivra
 git pull --ff-only
 git rev-parse HEAD
-./apps/server/gradlew -p apps/server --no-daemon bootRun --args="--spring.profiles.active=r1"
+./apps/server/gradlew -p apps/server --no-daemon bootRun
 ```
 
 前端另一个终端 `cd apps/web; pnpm dev:local`，访问 127.0.0.1:3001。核验 PostgreSQL Hikari、Flyway validate、后端8081、Redis 健康及已有安全 OWNER 登录。若已有 US LOCAL 店铺/站点，复用经核对的合格记录；若没有才通过“核心业务数据 → 本地店铺配置与测试工具”创建 NA、US/ATVPDKIKX0DER，不重复创建。仅在已登录本机查看 `/api/v1/auth/me` activeTenantId 和 `/api/v1/seller-accounts` 的 id，保留本机，不发给聊天。待完整 R0 PASS（包含未披露的专用 Redis 密码及旧密码拒绝验证）与受控出站审批明确后执行 R1；没有审批先取合法 E1 原件，不开启真实请求。

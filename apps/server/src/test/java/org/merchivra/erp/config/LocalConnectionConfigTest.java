@@ -179,6 +179,41 @@ class LocalConnectionConfigTest {
     }
 
     @Test
+    void defaultNativeProfileLoadsR1AndExplicitBaseDoesNot(@TempDir Path module) throws IOException {
+        var dir = Files.createDirectories(module.resolve("config/private"));
+        Files.writeString(dir.resolve("r1.yml"), """
+                spring:
+                  datasource:
+                    password: synthetic-default-r1
+                """);
+        try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                "--user.dir=" + module)) {
+            var env = ctx.getEnvironment();
+            assertTrue(java.util.Arrays.asList(env.getDefaultProfiles()).contains("r1"));
+            assertEquals("merchivra_us_r1", env.getProperty("spring.datasource.username"));
+            assertEquals("synthetic-default-r1", env.getProperty("spring.datasource.password"));
+            assertEquals("6381", env.getProperty("spring.data.redis.port"));
+            assertEquals("8081", env.getProperty("server.port"));
+            assertEquals("false", env.getProperty("merchivra.spapi.enabled"));
+        }
+        try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                "--spring.profiles.active=default", "--user.dir=" + module,
+                "--DB_HOST=postgres", "--DB_PASSWORD=synthetic-container")) {
+            var env = ctx.getEnvironment();
+            assertEquals("jdbc:postgresql://postgres:5432/merchivra", env.getProperty("spring.datasource.url"));
+            assertEquals("synthetic-container", env.getProperty("spring.datasource.password"));
+            assertEquals("8080", env.getProperty("server.port"));
+        }
+    }
+
+    @Test
+    void defaultNativeProfileWithoutPrivateFileFailsClosed(@TempDir Path module) {
+        assertThrows(RuntimeException.class, () ->
+                configApp().run("--spring.config.location=classpath:/application.yml",
+                        "--user.dir=" + module));
+    }
+
+    @Test
     void r1MissingPrivateFileFailsClosed(@TempDir Path module) throws IOException {
         Files.createDirectories(module.resolve("config/private"));
         var error = assertThrows(RuntimeException.class, () ->

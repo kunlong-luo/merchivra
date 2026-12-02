@@ -20,6 +20,8 @@
 
 - 2026-12-02 维护者选择：本机暂不轮换 Redis 密码，测试与 R1 可复用同一现有 Redis 密码（实际一致性未核实），保留 6379 spark-redis 与 6381 merchivra-redis-us-r1 两个实例，保留各自 PostgreSQL 独立账号/密码。只允许在无真实材料、无真实出站、loopback 本地 R0 启动检查范围临时使用；不复制/写入公开密码，不修改 Redis 实例、不清空数据、不降低现有角色/会计门禁。此前披露的 Redis 密码仍视为已暴露，R1 真实材料/出站与正式生产安全批准前须使用未披露的专用强密码并验证旧密码拒绝；当前选择不视作该门禁通过。 具体例外与关闭条件见 [INT-005](docs/integrations/private-seller-import.md) 第2节。
 
+- 维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。
@@ -35,7 +37,7 @@
 - 每次明确输入、原币、租户、未知/冲突、兼容性和正反例。财务、权限、库存、数据库和跨进程变更按 [CI/A3 分层规范](docs/testing/ci-policy.md) 验收；仅 disposable PG18 可执行破坏性合成脚本。
 - 每次记录精确 SHA、实际通过/失败/跳过的任务，不能继承旧 SHA 的绿灯。评分只引用 [当前评分记录](docs/governance/project-scorecard-v231-2026-11-24.md) 的最新复评，不在本规则硬编码当前分数；不因版本数、重复 UI、内部自述或文档数量自动加分。V232/E1 及后续真实关卡以当前计划为准。
 - 更新权威入口，不重复创建规则文件：事实进 current-status、计划进 current-plan、规范进 ENG-001，历史版本与精确 CI 进专项证据。具体删留遵循 [文档控制](docs/governance/document-control.md)，目录作用见[根 README](README.zh-CN.md)。禁止重建旧 `Agent.md`。
-- 本地默认 Next 3000 + Spring 8080 + PG18；单独前端启动不会启动后端。401 未登录、403 权限不足、5xx/连接异常服务未准备；不得禁用鉴权或暴露 Actuator。UI 需验证移动/桌面、键盘、加载/空/错误/权限状态，见 [DESIGN.md](DESIGN.md) 与 [开发指南](docs/development.md)。
+- Compose/基础 default 为 Next 3000 + Spring 8080 + PG18；本机无显式 Profile 默认 r1，8081/3001；单独前端启动不会启动后端。401 未登录、403 权限不足、5xx/连接异常服务未准备；不得禁用鉴权或暴露 Actuator。UI 需验证移动/桌面、键盘、加载/空/错误/权限状态，见 [DESIGN.md](DESIGN.md) 与 [开发指南](docs/development.md)。
 
 ## 单任务会话（强制）
 

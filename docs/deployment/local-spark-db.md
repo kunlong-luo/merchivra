@@ -16,6 +16,8 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 脚本不输出密码、对象数据或其他项目名称；检查同名 owner、LOGIN/低权限、无角色成员关系、各自 CONNECT、两库 PUBLIC CONNECT 与跨库 CONNECT；`MERCHIVRA_PAIR_ISOLATION=PASS` 仅代表点时目录权限检查通过。 `other_connect_pairs` 是其他非模板数据库可连接组合数（包括 postgres）；非0需要管理员另行评估，不会自动撤销任何授权，也不证明可读对象。必须另验宿主 TCP 密码、pg_hba.conf 与实际应用；不凭脚本证明全实例隔离。FAIL 先检查具体字段，审查合法使用者后再决定最小授权修正；不批量执行 REVOKE 或修改其他项目。详见 [INT-005](../integrations/private-seller-import.md)。
 
+维护者确认：`application.yml` 采用 Spring Boot 原生 `spring.profiles.default: r1`；无显式 active profile 时本机直接运行默认 r1，工作目录 apps/server，仍必需 Git/Docker 排除的私有 r1.yml。测试显式选 local（8081/3001）；普通基础/容器显式选 default（8080/3000），Dockerfile 和两套 Compose 固定 default，测试资源默认 default，完整 PG18 CI 保留 ci-v222。不是强制 active，不启用真实请求，不提交真实密码。
+
 ## 一、架构与运行服务数
 
 Merchivra 目前是 **三层服务**，而不是三个必须独立采购的数据库/中间件：
@@ -160,7 +162,7 @@ export DB_PASSWORD='your-dedicated-database-password'
 export BOOTSTRAP_USERNAME=your_admin
 export BOOTSTRAP_PASSWORD='your-unique-16-plus-character-password'
 export DEMO_ENABLED=false
-(cd apps/server && ./gradlew bootRun)
+(cd apps/server && ./gradlew bootRun --args='--spring.profiles.active=default')
 ```
 
 终端 B：

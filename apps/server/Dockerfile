@@ -35,6 +35,8 @@ ARG MERCHIVRA_BUILD_REVISION=""
 LABEL org.opencontainers.image.source="https://github.com/kunlong-luo/merchivra" \
       org.opencontainers.image.revision="${MERCHIVRA_BUILD_REVISION}"
 WORKDIR /app
+# Container startup must never inherit the native R1 default profile.
+ENV SPRING_PROFILES_ACTIVE=default
 RUN useradd --system --uid 10001 merchivra
 COPY --from=build /build/build/libs/merchivra-server.jar /app/app.jar
 USER 10001

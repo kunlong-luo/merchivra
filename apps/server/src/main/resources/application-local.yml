@@ -1,5 +1,5 @@
 # Native Pop!_OS / shared spark-db development only. Activate explicitly.
-# Container and CI defaults remain in application.yml.
+# Container and CI select base/default explicitly; native default profile is r1.
 # Test password defaults are inherited from application.yml.
 # Run from the backend module; use config/private/local.yml for private test overrides.
 spring:

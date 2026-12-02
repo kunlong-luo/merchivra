@@ -39,6 +39,10 @@ springdoc:
         - /api/v1/operations/marketplaces/**
 
 spring:
+  profiles:
+    # Native IDEA / bootRun defaults to R1; explicit active profiles win.
+    # Containers, tests and isolated CI deliberately select their own profile.
+    default: r1
   application:
     name: merchivra-server
   datasource:
