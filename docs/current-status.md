@@ -13,7 +13,7 @@
 - 2026-11-28 维护者回执：本人私有应用，US/NA（ATVPDKIKX0DER）；LWA Client ID/Secret/Refresh Token 已备；Product Listing、Amazon Fulfillment、Finance and Accounting、Inventory and Order Tracking 报告已获批。未提交真实值、审批原件或 Seller ID；实际 Seller ID、独立环境、Redis 配额、受控出站批准及真实核验仍待确认。
 - 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。
 - 维护者报告 `merchivra_us_r1` 已建且 psql 登录成功；后续本机 bootRun 失败（2026-11-28 14:45 +08:00 日志 SQLSTATE 28P01，用户 merchivra_us_r1），没有证据表明原 merchivra 认证失败。专用 Redis PONG/noeviction/SET NX PX/Lua TIME 报告通过；6381 宿主映射最新已确认，完整应用限流及密码轮换未证。无真实调用或数据迁移。
-- 唯一下一动作：按 [INT-005](integrations/private-seller-import.md) 第2节 A 确认 other_connect_pairs 的归属（只读区分 postgres 维护库与其他业务库），测试 `merchivra_us_r1` 宿主 TCP 密码认证、专用 Redis 已披露密码轮换、初始化/填写项目内 r1.yml、R0 IDEA 启动和安全 OWNER 登录；双库目录权限已通过，不重建、不重复执行已通过检查，R0 BLOCKED、R1 NOT_RUN。
+- 唯一下一动作：按 INT-005 第2节 B–D 完成专用 Redis 已披露密码轮换及认证、初始化/填写项目内 r1.yml（使用已经验证的 R1 数据库密码），启动 IDEA `Merchivra Real (R1)`，验证宿主机 JDBC、Flyway、Redis health 与安全 OWNER 登录；若 R1 库有既存数据先审计和备份。双库目录权限与容器内数据库认证已通过，禁止重新建库或重复修改权限；R0 BLOCKED、R1 NOT_RUN，真实出站默认 OFF。
 - 本机资源/工具/端口详细快照以[开发指南](development.md)为准，pnpm12.23.0 已统一；双库、独立账号和独立密码规范见[部署指南](deployment/local-spark-db.md)。
 - 本地用户快照 main `afe0ca692c4594c0bd826d38ec1852797d6d1d00`，next-env.d.ts 修改、.serena/ 未跟踪；不清除、不覆盖。更新后的本地 SHA 待核。
 
@@ -26,8 +26,10 @@
 
 - 精确基线 [`c9ec3d3feb46689f4707625f5d6180818cc2d509`](https://github.com/kunlong-luo/merchivra/commit/c9ec3d3feb46689f4707625f5d6180818cc2d509) [快 CI #46845422667](https://github.com/kunlong-luo/merchivra/actions/runs/46845422667) FAILURE：Java #143336349110、Next #143336349551 SUCCESS；Java 原始日志确认 `PASS native setup: separate profiles, private permissions, no overwrite`，两套配置创建/700/600/重跑保护实际通过。Compose #143336349616 仅 V109 文档守卫失败（current-status 24081 UTF-8 bytes 超24000），PG18 #143336351531 SKIPPED；[独立 Redis #46845422834](https://github.com/kunlong-luo/merchivra/actions/runs/46845422834) SUCCESS（合成，不是本机）。 本轮压缩旧基线重复记录，保持 V109 上限；新增只读 `scripts/check_local_database_isolation.sql`，不修改本机数据库/权限、不连接真实 Amazon。新提交 `chore(local): audit database isolation and compact current status` CI 待核；SQL 当时未在用户 PG18 运行，R0 BLOCKED。
 
-- 2026-12-02 维护者本机 SQL 回执（非代理直连，本机实际 HEAD 未重新提供）：BEGIN/ROLLBACK 正常；correct_scope、objects_present、own_database、least_privilege、no_role_memberships、own_connect、no_public_connect、no_peer_connect 均 t，MERCHIVRA_PAIR_ISOLATION=PASS；other_connect_pairs=2（角色×其他非模板库的组合数，不等于两个数据库；未确定是 postgres 维护库还是其他业务库）。两套 Merchivra 库目录权限检查通过；仍需核查其他 CONNECT 组合及宿主 TCP 认证，不能据此认定整个集群隔离或密码已轮换。不得自动修改其他数据库。
+- 2026-12-02 维护者本机回执：MERCHIVRA_PAIR_ISOLATION=PASS，八项检查均 t；other_connect_pairs=2 已通过实际查询确认仅 `merchivra → postgres`、`merchivra_us_r1 → postgres`，未发现其他非模板业务库 CONNECT。随后 `docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'` 成功，返回数据库与角色均 merchivra_us_r1。容器内 TCP 密码认证已通过，不是宿主机 JDBC 或完整 R0 通过；不重复建库、检查或重置正确密码。未取得密码强度/轮换、当前本机 SHA、Redis 密码轮换或实际应用启动证据。
 - 精确基线 [`71c5b1eb13f4c25276f165f1f34bc7b8d52f6f29`](https://github.com/kunlong-luo/merchivra/commit/71c5b1eb13f4c25276f165f1f34bc7b8d52f6f29) [快 CI #46846143862](https://github.com/kunlong-luo/merchivra/actions/runs/46846143862) SUCCESS：React 19 / Next.js 16 #143338804151 SUCCESS；Java 25 / Gradle tests #143338804554 SUCCESS；Docker Compose / three-service and spark-db modes #143338804645 SUCCESS；PostgreSQL 18 / real Flyway migrations #143338807021 SKIPPED。 本轮仅记录新增本机回执，未修改运行时代码/数据库/权限/真实开关；新文档 SHA CI 待核。
+
+- 精确基线 [`09bcf01115f620698ac2c59ff42a19eef22d5394`](https://github.com/kunlong-luo/merchivra/commit/09bcf01115f620698ac2c59ff42a19eef22d5394) [快 CI #46847042579](https://github.com/kunlong-luo/merchivra/actions/runs/46847042579) SUCCESS：Java 25 / Gradle tests #143341865806 SUCCESS；Docker Compose / three-service and spark-db modes #143341866251 SUCCESS；React 19 / Next.js 16 #143341866354 SUCCESS；PostgreSQL 18 / real Flyway migrations #143341868151 SKIPPED。 本轮仅记录维护者认证和隔离回执，更新下一动作；未修改运行代码/数据库/权限/真实授权，新文档 SHA CI 待核。
 
 ## V291 本地配置与前端维护
 

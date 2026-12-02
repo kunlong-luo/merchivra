@@ -1,6 +1,6 @@
 # INT-005 · 私有 Seller 自授权导入与真实只读联调（V19 / V291）
 
-**CURRENT · 2026-12-02。维护者确认个人自用与双库隔离；R0 真实联调库认证待修复，R1 NOT_RUN。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
+**CURRENT · 2026-12-02。维护者确认个人自用与双库隔离；R0 双库目录权限及容器内认证通过，宿主 JDBC/Redis 与安全启动待验证；R1 NOT_RUN。** 当前不授权出站、不修改默认配置，V291 BLOCKED、#104 NO-GO。旧 V19 说明及旧 Compose 命令见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/7dd29280438be1d53d3788b400e5cfc4b523ec0c/docs/integrations/private-seller-import.md)，旧命令不得照抄。现行 Spring 环境变量无 MERCHIVRA_ 前缀（Compose 宿主输入另有映射）。
 
 ## 1. 已有实现和真实阻塞
 
@@ -17,9 +17,9 @@
 
 2026-12-02 维护者确认：个人自用（self-hosted）、美国站单店铺、FBA+FBM、SKU 不超过100、日订单不超过100，长期保留两套独立数据库：`merchivra` 日常测试、`merchivra_us_r1` 真实只读联调。规模是维护者给出的规划范围，不是硬编码业务上限、实测 SLO 或生产许可。 2026-11-28 报告 US/NA、LWA 三项准备完毕、四项 Amazon 角色已获批准；不再重复询问。维护者报告 `merchivra_us_r1` 已创建并 psql 登录成功，后续 Spring bootRun 日志 28P01（该用户密码认证失败）；**不将该故障当作原 merchivra 的认证失败**。另报告专用 Redis PONG/noeviction、SET NX PX 成功与重放 nil、Lua TIME 通过。最新用户 docker ps 已确认专用实例宿主127.0.0.1:6381映射；密码轮换及实际 Spring 限流仍待核。R1 NOT_RUN。
 
-### A. 已建真实联调库认证修复（唯一下一动作）
+### A. 已建真实联调库目录权限及容器内认证（维护者报告通过）
 
-2026-12-02 维护者本机 SQL 回执（非代理直连，本机实际 HEAD 未重新提供）：BEGIN/ROLLBACK 正常；correct_scope、objects_present、own_database、least_privilege、no_role_memberships、own_connect、no_public_connect、no_peer_connect 均 t，MERCHIVRA_PAIR_ISOLATION=PASS；other_connect_pairs=2（角色×其他非模板库的组合数，不等于两个数据库；未确定是 postgres 维护库还是其他业务库）。两套 Merchivra 库目录权限检查通过；仍需核查其他 CONNECT 组合及宿主 TCP 认证，不能据此认定整个集群隔离或密码已轮换。不得自动修改其他数据库。 只在需核对剩余组合时执行以下只读查询（不打印其他库名，仅按类别计数）：
+2026-12-02 维护者本机回执：MERCHIVRA_PAIR_ISOLATION=PASS，八项检查均 t；other_connect_pairs=2 已通过实际查询确认仅 `merchivra → postgres`、`merchivra_us_r1 → postgres`，未发现其他非模板业务库 CONNECT。随后 `docker exec -it spark-postgres psql -X -h 127.0.0.1 -U merchivra_us_r1 -d merchivra_us_r1 -W -c 'SELECT current_database(), current_user;'` 成功，返回数据库与角色均 merchivra_us_r1。容器内 TCP 密码认证已通过，不是宿主机 JDBC 或完整 R0 通过；不重复建库、检查或重置正确密码。未取得密码强度/轮换、当前本机 SHA、Redis 密码轮换或实际应用启动证据。
 
 ```sql
 SELECT CASE WHEN d.datname = 'postgres' THEN 'maintenance' ELSE 'other_business' END AS scope,
@@ -54,7 +54,7 @@ docker exec -i spark-postgres psql -X -U root -d postgres -v ON_ERROR_STOP=1 < s
 
 应各自为同名 owner、LOGIN/非 superuser/createdb/createrole，两个跨库 CONNECT 均 false。若 PUBLIC 或额外授予使其可跨库访问，先核对现有合法使用者，由管理员审查后仅对这两个库撤销不必要 CONNECT，不改其他库/集群配置；禁止以伪造角色或 superuser 绕过。两套库已有数据均不删除；R1 如有既存记录，先只读审计并备份，确认无 Mock/测试凭证污染再真实导入。私有安全备份使用 PG18 pg_dump -Fc，目录700/文件600；pg_restore --list 不是恢复成功，恢复演练在独立临时库执行。当前不搬迁、不清理原测试库。测试环境旧公开密码也应独立轮换；R1 绝不使用公开密码，已有 OWNER 不会被 BOOTSTRAP_PASSWORD 重置，必须通过经验证的安全账户流程轮换并失效旧 Session。
 
-### B. 保留专用 Redis
+### B. 保留专用 Redis（当前下一动作）
 
 专用实例 `merchivra-redis-us-r1` 已报告基本预检通过，不重建、不 FLUSHDB。执行 `docker ps --filter name=merchivra-redis-us-r1 --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'`，预期宿主映射 `127.0.0.1:6381->6379/tcp`，非外网绑定。曾披露过专用密码，先停 Merchivra、使用私有编辑器轮换该容器自己的配置 `requirepass`（保留持久数据/原策略，不打印秘密），按实际挂载方式安全重启该专用实例并更新本机配置；确保配置实际生效，旧密码拒绝。不能修改 spark-redis 或其他容器。用 `docker exec -it merchivra-redis-us-r1 redis-cli --askpass` 验证 PING、CONFIG GET maxmemory-policy、随机短期 SET NX PX 重放及 EVAL TIME；只回传 PASS/FAIL。应用限流和 GCRA 尚待实际验证。原创建流程见 [历史快照](https://github.com/kunlong-luo/merchivra/blob/afe0ca692c4594c0bd826d38ec1852797d6d1d00/docs/integrations/private-seller-import.md#b-专用-redis建议-6381先检查端口和容器名未占用)；不为每轮联调建新实例。
 
