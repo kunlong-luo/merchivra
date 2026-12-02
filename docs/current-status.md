@@ -2,6 +2,10 @@
 
 **CURRENT · 2026-12-02 · Next-only A3 已完成；V291 R0 真实库认证及外部材料阻塞。** 这是当前快照，不是版本流水账。每次开工先核对实际 main HEAD 与 Actions；本页可能滞后于正在运行的 CI。任务顺序仅看 [current-plan.md](roadmap/current-plan.md)。
 
+## 配置维护交接
+
+- CFG-01 IN_PROGRESS；维护者批准 CFG-01–08，详细队列见现行计划。业务 V291 BLOCKED 与 R0 下一动作不变。仅维护 Next 命令，不改变安全门禁；完成后核实精确 SHA CI，再领取 CFG-02。
+
 ## 当前任务交接
 
 - Task: V291

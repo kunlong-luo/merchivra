@@ -2,6 +2,23 @@
 
 **CURRENT · 2026-12-02 · 单任务会话队列。** 以 [AGENTS.md](../../AGENTS.md) 为规则，[当前事实](../current-status.md) 为验收事实；main / Gradle / pnpm，#104 NO-GO，realizedNetProfit=null。优先级不代表生产授权。
 
+## 配置维护子队列（维护者批准，2026-12-02）
+
+V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本队列仅维护工程配置，不领取 V292、不启用真实出站/授权、不改变财务门禁；每次只执行一个 CFG，核实该提交 CI 后才领取下一项。V291 的 Task/State 字段仍是业务主任务；CFG 的状态独立记录。
+
+| 编号 | 单任务范围 | 验收 | 状态 |
+| --- | --- | --- | --- |
+| CFG-01 | 统一 Next.js dev/build/start/typecheck 命令；保留 Pages | 本机 3001→8081、CI/Compose 3000→8080；两套 TS 检查及生成前置钩子；CI、Docker、文档引用一致 | IN_PROGRESS |
+| CFG-02 | 合并 Orval 配置与生成机制 | 六模块合同、生成差异、缓存和安全 mutator 回归 | PLANNED |
+| CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | PLANNED |
+| CFG-04 | 环境变量契约及秘密注入 | 映射核对、双库隔离、缺秘密拒绝、不打开导入门禁 | PLANNED |
+| CFG-05 | Dockerfile、Compose 与健康检查 | 两套基础模式、canary/TLS、数据库健康及会话边界回归 | PLANNED |
+| CFG-06 | Git Ignore 与 Docker Ignore | 干净 checkout 生成、秘密/构建产物排除 | PLANNED |
+| CFG-07 | scripts 分类 | 先查引用，迁移调用者，保留所有有效验收 | PLANNED |
+| CFG-08 | README、AGENTS、规范与集中回归 | 目录与命令索引一致、精确 SHA 快 CI/适用 A3，不冒充真实验收 | PLANNED |
+
+当前维护动作：CFG-01；依据 `1fb80bbd07a81478d6fdf80e8157f6047db2d07e` [快 CI](https://github.com/kunlong-luo/merchivra/actions/runs/46856436965) 与 [Redis CI](https://github.com/kunlong-luo/merchivra/actions/runs/46856436800) SUCCESS，PG18 完整验收按快 CI 跳过。CFG-02 仅在 CFG-01 VERIFIED 后领取。
+
 ## 当前任务
 
 ### V291 · 单一真实订单/批次/结算财务证据闭环
