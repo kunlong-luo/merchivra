@@ -6,7 +6,7 @@
 
 当前优先项 **IMPLEMENTED_PENDING_VERIFICATION（文档候选待评审与CI）**。先完善需求/架构，再由维护者设计原型；正式多租户、多用户、多店铺和权限。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
 
-交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；在同一PRODUCT-DESIGN-01完成剩余9项DASH/AUTO/MOCK/SYS-08/UI/API跨域详细差距，再完整物理模型/权限/API/验收交叉复核与维护者评审，之后才设计原型。本轮17项COST/FIN/PAY/RPT，累计65/74详细差距（含未定位入口），剩9项入口级；财务实际利润仍null，V64非全局快照，V188非净利润，V194非外证，DEC及真实费用/资金/退款COGS待签核；新增合同未执行。
+交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；在同一PRODUCT-DESIGN-01进行完整物理数据模型、现行迁移、权限字典/API/QA与页面的逐FR交叉复核，统一冲突及候选合同，列维护者待决策与签收清单，产品架构签收后才设计原型。本轮9项DASH/AUTO/MOCK/SYS-08/UI/API，累计74/74详细差距编号集合一致、无重复或遗漏（含未定位入口），非实现或验收率；API/UX/NFR/QA候选未执行，G1/真实门禁不变。
 
 ## 配置维护子队列（维护者批准，2026-12-02）
 

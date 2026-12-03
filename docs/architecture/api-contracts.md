@@ -194,3 +194,21 @@
 | FIN-07 | P2仅领域边界，不注册正式总账API | 科目/复式凭证/账簿/法定报表需独立会计政策、专业评审及范围批准，非首发目标 |
 
 统一报表DTO候选：period basis（订单发生/财务入账/实际资金日）、currency/viewCurrency、sourceCoverage按费用类/站点、eligible/blocked/pending及未分配余额、ruleVersion/fxVersion/sourceManifest、snapshotKind（即时/按批捕获/全局一致候选）、blockerCodes、verified flags、nullable amounts。字段无权与业务UNKNOWN区分；无法授权的汇总/下载拒绝或受控裁剪，不以隐藏列代替服务端权限。现有V64/V188/V194合同不原地重定义；新增版本须迁移兼容、OpenAPI及独立重算验收。
+
+
+## PRODUCT-DESIGN-01 · 经营/运营/设置与通用接口候选（第七轮）
+
+现有代码证据见[RTM第七轮](../requirements/traceability.md)。以下扩展或新增均为候选，/api/v1省略，沿用Session/CSRF、原授权事实、contextVersion与同一grant。新增权限码名称在总体IAM交叉复核后统一，不自动启用。
+
+| FR | 复用及候选接口 | 数据、授权及失败边界 |
+|---|---|---|
+| DASH-01/02 | 保留/business-overview与质量CSV、/operations/summary及findings/page；候选/dashboard/metrics、/trends | dashboard.read及底层订单/库存/财务字段权限；显式店铺站点集合、日期/时区/原币、覆盖/截止时间、可回钻链接；上期无基数不造增长率；质量CSV非损益 |
+| AUTO-01 | 保留replenishment policies/suggestions/priorities/purchase-drafts、operations规则；规则预览候选 | operations.configure及对应业务scope、rule version、阈值/时效、来源指纹、expectedVersion及requestKey；缺数据/过期拒绝生成草稿；不自动对外下单或平台改动 |
+| AUTO-02 | 保留/operations/findings/page、scan、state/claim/release/snooze/unsnooze/attention-audit、exception-insights；统一待办来源引用候选 | operations.read/resolve及底层scope、source identity、状态版本、责任人、暂缓原因与期限；认领不能授予审批资格；底层事实未解决不能假标完成；重开审计 |
+| AUTO-03 | 候选/notifications、/{id}/read、/notification-subscriptions | 仅本人授权范围、来源事件/接收者/渠道去重、偏好及版本；查询与生成均重验，撤权后无标题/计数/内容泄漏；外部渠道暂不启用 |
+| MOCK-01 | 保留独立Pages及受控/demo系列；sandbox replay/advance仅隔离test/disposable环境候选 | 明确MOCK origin及固定数据集，不接真实凭据；持久业务库/真实连接禁止写合成事实；不把LOCAL状态当安全隔离证明 |
+| SYS-08 | 保留域规则及lot-proof-files；候选/settings/dictionaries、/parameters、/files（通用元数据索引） | settings.configure及领域权限；namespace/key、类型、版本、生效日、i18n标签；文件真实类型/大小/AV/SHA/原归属/下载审计；关键政策另审批，不提供在线SQL/secret读取 |
+| UI-01 | 候选/auth/preferences语言及独立报表币种偏好；不由语言切换授权或折算 | 个人范围、locale、viewCurrency、version；支持zh-CN/en，未批FX仍不可换算；业务状态码与翻译文案分离 |
+| API-01 | 复用Springdoc/OpenAPI、Orval七组现有生成和merchivraFetch；逐端点统一合同 | 稳定operationId/schema、HTTP status+机器码+requestId、分页/cursor、幂等及expectedVersion；请求身份以服务器为准，错误不含秘密/PII；现有客户端兼容逐项迁移 |
+
+统一API复核需列出实际Controller method/path、条件开关、DTO/校验、权限/字段/数据来源、查询事务、幂等键、cursor范围、错误字典、OpenAPI operationId、Orval或手写消费方及正反例；不因文档接口候选而提前生成或暴露端点。API错误建议保留可机读code/requestId及HTTP状态，前端本地化显示，不能解析中文文案判断业务状态。允许现有204/file/CSV及域契约的明确差异，不强制改写已冻结财务接口；完整生成覆盖、版本兼容与CI差异需后续验证。

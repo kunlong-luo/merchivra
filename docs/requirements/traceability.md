@@ -189,6 +189,28 @@
 相关前端入口以上轮/历史RTM为索引，不将文件名关联冒充页面验收。详细候选见[财务口径](../product/finance-rulebook.md)、[API](../architecture/api-contracts.md)、[业务流程](../product/core-flows.md)与[QA](acceptance.md)。本轮无代码变更、无外部API调用、无新测试执行。
 
 
+
+## 第七轮 · DASH/AUTO/MOCK/SYS-08/UI/API 9项详细差距（2026-12-04）
+
+基线 [2ba0c416e5ad](https://github.com/kunlong-luo/merchivra/tree/2ba0c416e5ad641164faf4ef25c601ad05774a6b)。本轮核对Controller映射、部分Service/SQL/调度与测试方法、Next入口/路由/导航/传输及生成配置。全量74项均有详细差距记录（包括未定位专属入口），非实现率、非完整运行或逐DDL验证。路径相对/api/v1，mp为内部站点UUID。
+
+| FR | 实际代码和接口证据 | UI/测试方法（未执行） | 待完善 |
+|---|---|---|---|
+| FR-DASH-01 | GET /business-overview、/export.csv；BusinessOverviewService按tenant逐Marketplace读全库来源质量、订单/Listing/库存观测、V64报告；不跨币重算或聚合 | BusinessOverviewWorkspace.tsx；BusinessOverviewServiceTest.ownerOverviewReadsFullCanonicalTablesNotUiFirstPageOrDemo、moreThanHundredMarketplacesFailInsteadOfOmittingTheRemainder、ownerControllerScopesBothJsonAndCsvToServerSelectedTenant | 授权店铺集合与字段、统一日期/币种过滤，真实利润门禁、来源时间及有界全库分页；不能把质量CSV当损益表 |
+| FR-DASH-02 | GET /operations/summary、/findings/page；/exception-insights/marketplaces/{mp}及history；BusinessOverviewService提供逐站点质量和报告而非完整经营趋势 | BusinessOverviewWorkspace.tsx、OperationsWorkspace.tsx；BusinessOverviewServiceTest.csvReusesV64FormulaSafeEncoderAndNeverForgesUnknownContribution、OperationsExceptionInsightsServiceTest.driftAlwaysTakesPrecedenceEvenWhenLocallyResolved | 日周月趋势/上期同口径、无基数不造增幅、同筛选回钻及授权待办 |
+| FR-AUTO-01 | /replenishment/marketplaces/{mp}/policies、demand-signals、supplier-quotes、priorities、suggestions及purchase-drafts；/operations/marketplaces/{mp}/rules；OperationsScheduler默认900000ms扫描，不是订单增量启动 | Replenishment相关工作区、OperationsWorkspace.tsx；ReplenishmentDecisionTest.unknownIsNotZeroStock、staleOrFutureOrNullTimeNeverGeneratesPurchaseQuantity；ReplenishmentPurchaseDraftServiceTest.secondRequestKeyForSameObservationCannotProduceAnotherOrder | 规则版本、来源新鲜度及试算、人工确认，防重复采购，不自动修改平台 |
+| FR-AUTO-02 | /operations/findings/page、summary、scan、findings/{id}/state/claim/release/snooze/unsnooze及attention-audit；OperationsAutomationService tenant锁、同源键去重及CLEARED再OPEN；exception-insights priority/history | OperationsWorkspace.tsx；OperationsAutomationServiceTest.scansSerializeTenantAndWriteNoSellerDataOrAmazonRequests、foreignFindingIsInvisibleAndDoesNotMutate、repeatedDoneIsIdempotentAndCreatesNoAudit；OperationsExceptionInsightsServiceTest.mandatoryHumanEvidenceGatesPrecedeBalancedAssignment | 跨域待办统一来源引用而非另造状态；认领不是授权或独立审批资格；细粒度资源、复核/重开、原始异常不被关闭按钮覆盖 |
+| FR-AUTO-03 | 现有findings/claim/snooze及摘要是任务基础；Git Tree未定位专属Notification/Subscription类 | OperationsWorkspace.tsx关联；OperationsAutomationServiceTest.genuineTransitionWritesScopedAudit | 独立站内收件箱、订阅、已读/未读、去重、撤权后不可见；外部推送渠道未批 |
+| FR-MOCK-01 | /demo/accounts/orders/listings/inventory/fba/overview、core-status、sync-runs；/demo/sandbox/{mp}/replay、pages/advance；DemoCoreImporter固定虚构tenant，SandboxSyncService允许当前tenant的LOCAL-/UNCONFIGURED站点写合成事实，开关conditional | PagesDemo.tsx、App.tsx模拟sync入口；DemoCoreImporterTest.rejectsCrossTenantOrUnknownSellerSource、rejectsNegativeInventoryAndNonMockModes；DemoSyncServiceTest.sameIdempotencyKeyDoesNotWriteSnapshotTwice、failedSimulationRecordsStatusWithoutChangingSnapshot | LOCAL/UNCONFIGURED不证明数据库无真实数据；目标隔离disposable环境，禁止持久真实库运行合成导入/回放，不以MOCK通过真实验收 |
+| FR-SYS-08 | /operations/marketplaces/{mp}/rules及规则审计；/finance/marketplaces/{mp}/classification-rules（前轮）；/purchasing/lot-proof-files/{proofId}上传/metadata/download；LotProofBinaryService tenant+proof、原件SHA、AV及下载审计 | OperationsWorkspace.tsx及既有附件界面关联；LotProofBinaryServiceTest.checksActualByteMagicNotFilenameOrMimeHeader、scannerFailureMustRefuseProofBeforeAnyTenantQueryOrByteInsert、downloadWritesActorTenantProofFileAndDigestBeforeReturningBytes | 租户参数/枚举/字典、版本及语言标签、通用受控文件入口待设计；不得通过任意字典绕过财务枚举、授权、扫描或秘密边界 |
+| FR-UI-01 | Next app/layout.tsx固定lang=zh-CN；app/[view]/page.tsx只校验路由marker；portal.tsx单Root；workbench-routes.ts 11个view，非Owner归core；NextWorkbenchNavigation中文及Owner过滤；App.tsx按activeView给CoreWorkspace独立key/initialSection | workbench-routes-v100.test.ts支持稳定deep link、拒绝未知路由、V286 committed route与role；当前未逐浏览器/组件执行 | 完整中英词典、语言偏好、币种独立、细粒度菜单能力与真实逐路由渲染；14模块候选非现有11路由；不能只凭路径测试称内容已修复 |
+| FR-API-01 | apps/web/orval.config.ts有7组生成目标（finance/fba/ads/operations/purchasing/personal-security/manual-cost）；merchivraFetch仅内部/api/v1、same-origin、no-store、CSRF、204及{data,status,headers}；auth/team等仍有手写客户端 | package.json api:generate/api:check及check-orval-generated.mjs；merchivra-mutator.test.ts拒绝外部URL、真实CSRF、204；当前mutator将错误映射为Error文案 | 完整端点operationId/schema/错误码/requestId/授权版本与分页幂等审查；不能将7组生成视为全API覆盖，禁止重复通用客户端 |
+
+### 全量编号核对
+
+以现行[FR](functional.md)表为唯一范围，逐行比较第三至第七轮详细矩阵：12+24+12+17+9=74，集合一致、无缺项/额外项/重复项；原入口矩阵与历史RTM单独保留，不计入详细行数。P0/P1/P2仍64/9/1，未改旧ID及范围。该核对仅证明每项有审查记录，未证明所有方法、迁移、页面、测试及真实外证完成。下一步是完整物理模型/权限/API/验收交叉复核，不能跳到原型或开发。候选详见[API](../architecture/api-contracts.md)、[UX](../design/navigation-and-page-states.md)、[NFR](nonfunctional.md)、[QA](acceptance.md)。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。
