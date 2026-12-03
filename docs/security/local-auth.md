@@ -66,3 +66,5 @@ docker compose --env-file .env -f deploy/compose.yaml exec server java -jar /app
 候选 `POST /api/v1/auth/password` 使用现有 Session/CSRF、当前凭证及当前可读租户，仅针对自身账号，不接收目标 UUID。所有新密码须至少16 Unicode码点、UTF-8 最多72字节且不同于旧密码；BCrypt(12)。哈希、凭证版本和仅 UUID/版本/动作/时间的审计在同一事务更新。认证时捕获版本、登录成功时及后续已认证请求在 PostgreSQL 复核；旧版本/升级前缺版本的 Session 无效，本地与 Redis 不依赖全库清理。改密当前会话也失效，Redis 清理失败不得恢复旧授权；重置提交前已获准执行的在途请求不保证撤回。候选未完成真实 PG18、CLI TTY、Redis/并发、网页及完整 A3 验收；不要用于真实持久库验收或宣称生产通过。前面章节为历史首批实施记录。
 
 Next 个人安全设置候选位于工作台顶栏，Owner 与可读员工均只能改自己的密码；Base UI Dialog、专用生成契约 `apps/web/openapi/personal-security.json`、现有 CSRF mutator 与身份缓存清除。改密成功直接回登录，不用旧 Cookie 再调用退出。专项隔离验收 `scripts/smoke_personal_password.py` 仅限指定 CI Compose 项目；完整 A3 与专项目标不代表真实部署验收。
+
+CLI 候选还拒绝可能改变有效数据源的 Hikari/JSON/JNDI/自定义类型覆盖，并关闭独立进程库日志；不会打印 JDBC URL、异常或哈希。专项在 CI 用同一容器 JAR 及宿主 Java25 TTY、真实 Next/Chromium mobile/desktop 验证，均须复核当前 SHA 结果；禁止在业务库运行专项脚本。

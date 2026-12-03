@@ -23,6 +23,27 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 class SecurityHttpBoundaryTest {
     @Autowired MockMvc mvc;
     @MockitoBean TenantAccessService tenants;
+    @MockitoBean LocalUserDetailsService users;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder encoder;
+
+    @Test
+    void loginWithPreviouslyCheckedVersionCannotAcquireCurrentSession() throws Exception {
+        // Simulate the old credential snapshot returned before another transaction
+        // commits a reset. BCrypt matches, but the success handler must reject it.
+        var principal = new LocalCredentialPrincipal(java.util.UUID.randomUUID().toString(),
+            encoder.encode("synthetic-old-password"), 1);
+        org.mockito.Mockito.when(users.loadUserByUsername("local-owner")).thenReturn(principal);
+        org.mockito.Mockito.when(tenants.isCurrentCredential(org.mockito.ArgumentMatchers.any()))
+            .thenReturn(false);
+        mvc.perform(post("/api/v1/auth/login")
+            .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+            .param("username","local-owner").param("password","synthetic-old-password"))
+            .andExpect(status().isUnauthorized());
+        org.mockito.Mockito.verify(tenants).isCurrentCredential(
+            org.mockito.ArgumentMatchers.argThat(auth ->
+                auth.getPrincipal() instanceof LocalCredentialPrincipal checked
+                    && checked.credentialVersion()==1));
+    }
 
     @Test
     void healthPingIsPublic() throws Exception {

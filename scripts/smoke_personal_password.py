@@ -11,6 +11,9 @@ import select
 import signal
 import subprocess
 import time
+import ipaddress
+import tempfile
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener, HTTPCookieProcessor
@@ -102,9 +105,10 @@ command=["exec","server","java","-jar","/app/app.jar","reset-password"]
 non_tty=subprocess.run([*compose,"exec","-T","server","java","-jar","/app/app.jar","reset-password"],stdin=subprocess.DEVNULL,capture_output=True,timeout=30)
 assert non_tty.returncode!=0 and b"interactive terminal" in non_tty.stderr+non_tty.stdout
 assert state()=="2:1"
-def tty(inputs, expected):
+def tty(inputs, expected, invocation=None, environment=None):
     master,slave=pty.openpty()
-    process=subprocess.Popen([*compose,*command],stdin=slave,stdout=slave,stderr=slave,start_new_session=True)
+    process=subprocess.Popen(invocation or [*compose,*command],stdin=slave,stdout=slave,stderr=slave,
+        start_new_session=True,env=environment)
     os.close(slave)
     transcript=bytearray()
     deadline=time.monotonic()+75
@@ -169,4 +173,31 @@ assert call(d,"me")[0]==401
 login(winner,401)
 assert call(login(replacement),"me")[0]==200
 assert sql("SELECT string_agg(action,',' ORDER BY credential_version) FROM local_password_audit")=="SELF_CHANGE,LOCAL_RECOVERY"
-print("PASS SEC-PASSWORD-01 HTTP, rollback, concurrent change, old sessions, Docker JAR TTY and audit (Redis="+str(redis)+")")
+# Use the exact built runtime JAR on the runner JVM, not Gradle or source.
+# The ephemeral Docker bridge DB is accessible only inside this isolated CI runner.
+pg_ip=subprocess.check_output(["docker","inspect","--format",
+    "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",pg],text=True).strip()
+assert ipaddress.ip_address(pg_ip).is_private
+host_replacement=password()
+with tempfile.TemporaryDirectory(prefix="sec-password-jar-") as temp:
+    jar=str(Path(temp)/"app.jar")
+    subprocess.run(["docker","cp",cid+":/app/app.jar",jar],check=True,capture_output=True)
+    env={**os.environ,"SPRING_PROFILES_ACTIVE":"test",
+        "TEST_DB_URL":"jdbc:postgresql://"+pg_ip+":5432/merchivra",
+        "DB_USER":"merchivra","DB_PASSWORD":os.environ["MERCHIVRA_DB_PASSWORD"]}
+    tty(prefix()+[("New password (",host_replacement),("Confirm new password",host_replacement),
+        ("Type YES","YES")],True,["java","-jar",jar,"reset-password"],env)
+assert state()=="4:3"
+login(replacement,401)
+browser_replacement=password()
+# Pipe synthetic credentials to the localhost CDP smoke, never command-line arguments.
+result=subprocess.run(["node","scripts/smoke_personal_password_browser.mjs"],
+    input=json.dumps({"username":user,"current":host_replacement,"next":browser_replacement}),
+    text=True,capture_output=True,timeout=150)
+assert result.returncode==0, "Real browser personal security journey failed"
+assert "PASS personal security real Chromium" in result.stdout
+assert state()=="5:4"
+login(host_replacement,401)
+assert call(login(browser_replacement),"me")[0]==200
+assert sql("SELECT string_agg(action,',' ORDER BY credential_version) FROM local_password_audit")=="SELF_CHANGE,LOCAL_RECOVERY,LOCAL_RECOVERY,SELF_CHANGE"
+print("PASS SEC-PASSWORD-01 HTTP, rollback, concurrent change, old sessions, Docker and native JAR TTY, real Chromium and audit (Redis="+str(redis)+")")
