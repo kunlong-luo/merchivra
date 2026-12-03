@@ -143,3 +143,9 @@ the legacy Vite and public static Pages visuals remain separate.
 ### UI-QUALITY-01 第二批终态及平板追加修复
 
 第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) SUCCESS（attempt=1，job 144215626442 实际44组 `ui-matrix`、`PASS UI-QUALITY-02`，artifact 15713490628）。已下载并人工查看44张矩阵首屏及团队表格/404、Core 503/403重点图：团队列宽/移动采购和运营密度改善，768顶栏折行、禁用Demo残留空选择器/提示仍有缺陷。追加 `380dfdb0ec5af11c5854f187273e0d7dbc28977b` 修复平板壳及禁用Demo控件，新增单行/边界及无无效控件断言；[快 CI #47096174248](https://github.com/kunlong-luo/merchivra/actions/runs/47096174248)、[Chromium #47096174244](https://github.com/kunlong-luo/merchivra/actions/runs/47096174244) 待核。仅前端，权限/API/财务/依赖不变。唯一下一动作：核对追加精确CI及新截图，完成有数据/加载/权限矩阵、短桌面/200%缩放/键盘及维护者本机签收；仍非全量验收。
+
+
+### UI-QUALITY-01 第三批 · 采购目录优先与按需录入
+
+第三批精确代码 `8b9433b1a97ba6b5ff7f923d4b9365ab9e7bd1be` [快 CI #47097218682](https://github.com/kunlong-luo/merchivra/actions/runs/47097218682) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47097218576](https://github.com/kunlong-luo/merchivra/actions/runs/47097218576) SUCCESS（job 144221273752 原始 `PASS UI-QUALITY`、`PASS UI-QUALITY-02`、`PASS UI-QUALITY-03`；artifact 15713329040）。复用 Base UI BusinessEntryDialog，采购仓库/供应商目录优先，新建操作按需弹窗；取消零写入、Escape焦点恢复、保存中不可关闭、403保留输入、成功刷新目录，合成接口精确三次显式提交；人工查看采购桌面/移动首屏、弹窗、403与成功首屏六图。仓库目录仍为现有最多200条加载结果，明确非全库总数；业务选择器仍服务器全库搜索。未改后端、权限、API、财务或依赖。上轮平板 `380dfdb0ec5af11c5854f187273e0d7dbc28977b` Chromium #47096174244 SUCCESS（artifact 15713866267，实际查看5张平板/禁用Demo重点图确认单行及无空选择器），快CI #47096174248 cancelled；纯文档 #47096326298 SUCCESS。下一动作：继续同一任务，将采购草稿及财务人工待核对录入按现有门禁重构为按需操作，检查复杂模块分组导航与统一样式，再补加载/有数据/权限、短桌面/200%缩放/键盘及本机签收。
+设计规则：默认展示目录/表格、查询和主要操作入口；短录入使用可复用 Dialog，局部错误、待保存状态、成功回执、焦点恢复和窄屏单列必须有证据。禁止将取消当作写入或把未核对来源伪装成实际财务记录。此次尚未改造采购草稿、财务表单及全部复杂子页面；弹窗和主页面按钮主题仍须统一。
