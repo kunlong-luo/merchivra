@@ -157,7 +157,7 @@ curl -i http://127.0.0.1:3001/api/v1/auth/me
 | 前端冻结安装 | `cd apps/web && pnpm install --frozen-lockfile` |
 | Next 默认开发/构建/运行 | `pnpm dev`（3001→8081） / `pnpm build` / `pnpm start`（loopback 3000） |
 | 隔离开发 | `PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev` |
-| 类型/单元测试 | `pnpm typecheck`（Next typegen + 两套 TS 检查） / `pnpm test` |
+| 类型/单元测试 | `pnpm typecheck`（Next typegen + 默认 Next tsc + Pages/测试 tsc） / `pnpm test` |
 | API 生成合同与漂移核对 | `pnpm api:check` |
 | 公开虚构 Pages 构建（非 ERP） | `pnpm build:pages` |
 | 文档与开发节奏检查 | `python3 scripts/check_docs_consistency_v109.py`、`python3 scripts/check_ci_cadence_v108.py` |
@@ -179,3 +179,7 @@ Orval 六模块统一由 `apps/web/orval.config.ts` 配置。`pnpm api:generate`
 ### 私有 Seller 应用真实只读联调（V291）
 
 维护者使用自有私有应用时，唯一操作入口为 [INT-005](integrations/private-seller-import.md)。US 已确认；只复用现有 merchivra 库；审计既存数据、验证备份、低权限角色和安全凭据，继续现有 Redis 无出站启动检查、核对角色批准；在获独立受控只读审批前保持全部真实开关 OFF。不要把旧 Compose `MERCHIVRA_` 输入变量直接用于宿主 Spring；INT-005 使用短名，一次性 Refresh Token 导入与常驻服务严格分离。公有 OAuth 回调保持关闭，Ads 独立授权，不做远程写入。
+
+### CFG-03 · 前端 TypeScript 配置
+
+`apps/web/tsconfig.base.json` 统一公共 strict、noEmit、ES2022、Bundler、JSX；`tsconfig.json` 为 Next 默认项目，含 app、生产 src、next.config.ts、next-env.d.ts、.next/types 与 .next/dev/types。`tsconfig.pages.json` 覆盖原有全部 src（包括 Vitest）和 Vite config，显式引入 vite/client；不再有 tsconfig.next.json 或全局 src/env.d.ts。IDEA 使用默认 Next 项目，运行 `pnpm typecheck` 检查两套项目，`pnpm test` 与 `pnpm build`、`pnpm build:pages` 保持原入口。`next-env.d.ts` 与 .next、tsbuildinfo 自动生成，不提交、不手改。CI 运行 `node scripts/check-tsconfig-coverage.mjs`（apps/web 内，先生成类型与 Orval），核实 TS 实际文件图及旧源码覆盖；检查 Next typegen/build 不改写配置。官方参考：[Next TypeScript](https://nextjs.org/docs/app/api-reference/config/typescript)、[TSConfig extends](https://www.typescriptlang.org/tsconfig/extends.html)。正式 ERP 仍只有 Next，Pages 只含虚构展示。前端未改变本机 3001→8081、容器 3000→8080 与私有代理。

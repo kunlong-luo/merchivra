@@ -89,3 +89,7 @@ V256：V119 实际 PG18 同 V250 fixture 验证持久化、原摘要、重复/�
 V257：V250 真实表双 JDBC 测试须观察 pg_blocking_pids，验证回滚、同 item 跨 claim 提交数量拒绝及读时审核/成本漂移；JUnit marker 不可跳过。
 
 V258：V256 PG18 job #139053562401 原日志 source_amount ambiguous；追加 V120 而非修改已提交迁移，V250 真实夹具验证全部原认领/退款 event/item 完整覆盖、全退尾差及审核漂移，JUnit marker 强制。未以快 CI 或候选代替实际过账。
+
+### CFG-03 · Next 默认 TypeScript 配置验收
+
+前端快 CI 冻结依赖、Orval 生命周期/差异、`pnpm typecheck`（默认 Next 与 Pages/测试）、真实 TS program 覆盖/隔离检查、Vitest、Next build 与 Pages 安全构建。typegen/build 后用 Git diff 检查三份 tsconfig 不漂移。原 Next standalone HTTP、Chromium、Compose 全链路及 PG18 仍由适用完整 A3 验收；Pages 发布仍由原独立工作流负责。CFG-03 完整 A3 为配置候选的合成回归，不是实际生产验收。

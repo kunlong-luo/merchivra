@@ -96,6 +96,8 @@ jobs:
           test -f next-env.d.ts
           test -z "$(git ls-files -- next-env.d.ts)"
           git check-ignore -q next-env.d.ts
+          node scripts/check-tsconfig-coverage.mjs
+          git diff --exit-code -- tsconfig.json tsconfig.base.json tsconfig.pages.json
       - name: Unit tests
         run: pnpm run test
       - name: Check synthetic browser fixture syntax (full Chromium on milestone)
@@ -103,7 +105,13 @@ jobs:
           node --check ../../scripts/smoke_browser_layout.mjs
           node --test ../../scripts/chrome_devtools_port.test.mjs
       - name: Build primary Next.js 16
-        run: pnpm run build
+        run: |
+          pnpm run build
+          git diff --exit-code -- tsconfig.json tsconfig.base.json tsconfig.pages.json
+      - name: Build and verify public synthetic Pages (separate from ERP)
+        run: |
+          pnpm run build:pages
+          node ../../scripts/check_pages_dist.mjs dist
       - name: Next 16 standalone App Router HTTP smoke (full milestone only)
         if: inputs.full_suite == true
         shell: bash

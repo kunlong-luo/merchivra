@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL:-http://127.0.0.1:8081} next dev --hostname 127.0.0.1 --port ${PORT:-3001}",
     "build": "next build",
-    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.next.json",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.pages.json",
     "test": "vitest run",
     "api:generate": "node scripts/ensure-orval-generated.mjs --all",
     "api:generate:fba": "node scripts/ensure-orval-generated.mjs --project fbaInbound",

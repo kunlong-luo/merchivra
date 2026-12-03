@@ -2,7 +2,7 @@ import type {NextConfig} from 'next'
 import path from 'node:path'
 
 /**
- * V99 migration preview. The real browser Session/CSRF remains backed by
+ * Private Next.js App Router. The real browser Session/CSRF remains backed by
  * Spring Boot on the SAME ORIGIN via a server-side reverse proxy.
  * The NEXT_PUBLIC bundle contains no server URL or Amazon credentials.
  *
@@ -15,7 +15,6 @@ const config:NextConfig={
   reactStrictMode:true,
   output:'standalone',
   outputFileTracingRoot:path.resolve(process.cwd(),'../..'),
-  typescript:{tsconfigPath:'tsconfig.next.json'},
   async rewrites(){
     return [{source:'/api/:path*',destination:backend+'/api/:path*'}]
   }

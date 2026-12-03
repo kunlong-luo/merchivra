@@ -32,7 +32,7 @@
 
 ### Next.js 生成声明（2026-12-03）
 
-`apps/web/next-env.d.ts`、`.next/`、`*.tsbuildinfo` 为生成物，不签入 Git、不手改；现阶段保留 `tsconfig.next.json` 的 include；CFG-03 通过前置验收后拟迁移 Next 到默认 tsconfig.json，隔离 vite/client 声明、保留 Pages/测试及共享源码检查范围，详见现行计划（尚未实施）。现有 `pnpm typecheck` 先 `next typegen` 再执行两套 TS 检查；Orval 的生成前置钩子保持不变。Next 开发/构建自动重建声明，CI 核实生成且未追踪。此为单项工程维护，不改变 CFG 队列、数据库、真实业务或生产门禁。
+`apps/web/next-env.d.ts`、`.next/`、`*.tsbuildinfo` 为生成物，不签入 Git、不手改；CFG-03 已实施：默认 `tsconfig.json` 面向 Next App Router，继承 `tsconfig.base.json`；`tsconfig.pages.json` 保留全部原 src/测试，独立 vite/client 类型；退役 tsconfig.next.json 与 src/env.d.ts，不以 exclude 替代真实 import 图验收。CI 检查实际 TypeScript program、路由生成、无配置漂移及 Pages 静态安全。现有 `pnpm typecheck` 先 `next typegen` 再执行两套 TS 检查；Orval 的生成前置钩子保持不变。Next 开发/构建自动重建声明，CI 核实生成且未追踪。此为单项工程维护，不改变 CFG 队列、数据库、真实业务或生产门禁。
 
 ### 后端配置命名
 

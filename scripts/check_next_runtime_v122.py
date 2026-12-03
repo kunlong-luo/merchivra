@@ -34,7 +34,7 @@ for exact in (
     assert exact in node, f"Unsafe/invalid Next runtime: missing {exact}"
 manifest=json.loads((ROOT / "apps/web/package.json").read_text())
 assert manifest["scripts"]["dev"] == "MERCHIVRA_API_INTERNAL_URL=${MERCHIVRA_API_INTERNAL_URL:-http://127.0.0.1:8081} next dev --hostname 127.0.0.1 --port ${PORT:-3001}"
-assert manifest["scripts"]["typecheck"] == "next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.next.json"
+assert manifest["scripts"]["typecheck"] == "next typegen && tsc --noEmit && tsc --noEmit --project tsconfig.pages.json"
 assert manifest["scripts"]["start"] == "next start --hostname 127.0.0.1 --port ${PORT:-3000}"
 assert manifest["scripts"]["build"] == "next build"
 assert not any(key.endswith(":vite") for key in manifest["scripts"])
@@ -43,6 +43,18 @@ assert "./Root" not in (ROOT / "apps/web/src/main.tsx").read_text()
 assert "MERCHIVRA_API_INTERNAL_URL=http://server:8080" in node
 assert "MERCHIVRA_API_INTERNAL_URL" in next_config
 assert "output:'standalone'" in next_config
+assert "tsconfigPath" not in next_config and "ignoreBuildErrors" not in next_config
+assert not (ROOT / "apps/web/tsconfig.next.json").exists()
+assert not (ROOT / "apps/web/src/env.d.ts").exists()
+next_ts = json.loads((ROOT / "apps/web/tsconfig.json").read_text())
+pages_ts = json.loads((ROOT / "apps/web/tsconfig.pages.json").read_text())
+base_ts = json.loads((ROOT / "apps/web/tsconfig.base.json").read_text())
+assert next_ts["extends"] == pages_ts["extends"] == "./tsconfig.base.json"
+assert base_ts["compilerOptions"]["strict"] and base_ts["compilerOptions"]["noEmit"]
+assert {"next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"} <= set(next_ts["include"])
+assert {"src/**/*.ts", "src/**/*.tsx"} <= set(pages_ts["include"])
+assert "vite/client" not in next_ts["compilerOptions"]["types"]
+assert "vite/client" in pages_ts["compilerOptions"]["types"]
 assert "source:'/api/:path*'" in next_config
 assert "/actuator/health" not in next_config, "Actuator must remain private to backend DNS"
 assert not any(secret in overlay for secret in (
