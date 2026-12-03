@@ -949,3 +949,20 @@ html:has(.next-workbench .workspace){scroll-padding-top:88px}
  .next-workbench .topbar-right .connection,.next-workbench .topbar-right button{white-space:nowrap;font-size:12px;padding:8px 10px}
  .next-workbench .content{padding-inline:20px}
 }
+
+/* Shared business-entry dialog. Portal is outside .next-workbench; use root tokens. */
+.business-entry-backdrop{position:fixed;inset:0;z-index:80;background:#172b4566}
+.business-entry-dialog{position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:24px;background:var(--ui-surface,#fff);border:1px solid var(--ui-border,#dce5ef);border-radius:14px;color:var(--ui-ink,#1c324d);box-shadow:0 20px 64px #14263d40}
+.business-entry-dialog h2{margin:0 0 8px;font-size:20px;line-height:1.4}
+.business-entry-dialog > p{margin:0 0 20px;font-size:13px;line-height:1.6;color:var(--ui-secondary,#516580)}
+.business-entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;min-width:0;margin:0;padding:0;border:0}
+.business-entry-fields .business-field{display:grid;gap:7px;min-width:0}
+.business-entry-fields label{font-size:13px;font-weight:600}
+.business-entry-fields input,.business-entry-fields select{width:100%;min-width:0;min-height:42px;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--ui-border,#dce5ef);border-radius:8px;color:inherit;background:#fff}
+.business-entry-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.business-entry-actions button{margin:0;min-height:40px;white-space:nowrap}
+.business-entry-dialog :is(input,select,button):focus-visible{outline:2px solid #204aa4;outline-offset:2px}
+.business-entry-error{margin:16px 0 0;padding:12px;border-radius:8px;color:#9c4239;background:#fff0ee;font-size:13px;overflow-wrap:anywhere}
+.next-workbench .business-entry-trigger{white-space:nowrap;flex-shrink:0;margin:0}
+.next-workbench .business-directory table{min-width:460px}
+@media(max-width:600px){.business-entry-dialog{padding:18px}.business-entry-fields{grid-template-columns:minmax(0,1fr)}.business-entry-actions button{flex:1}}

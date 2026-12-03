@@ -5,6 +5,7 @@ import InternalSkuPicker from './InternalSkuPicker'
 import SupplierPicker from './SupplierPicker'
 import WarehousePicker from './WarehousePicker'
 import {useConfirmAction} from './components/useConfirmAction'
+import BusinessEntryDialog from './components/BusinessEntryDialog'
 import {
  SupplierDirectoryTable,PurchaseOrdersTable,WarehouseLedgerTable
 } from './components/PurchasingDataTables'
@@ -54,6 +55,9 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
  const [operationReason,setOperationReason]=useState('')
  const [operationKey,setOperationKey]=useState(()=>crypto.randomUUID())
  const [message,setMessage]=useState(''),[failure,setFailure]=useState('')
+ const [warehouseOpen,setWarehouseOpen]=useState(false),[supplierOpen,setSupplierOpen]=useState(false)
+ const [warehouseError,setWarehouseError]=useState(''),[supplierError,setSupplierError]=useState('')
+ const [warehouseNotice,setWarehouseNotice]=useState(''),[supplierNotice,setSupplierNotice]=useState('')
  // Legacy first-200 warehouse directory is now read-only auxiliary labeling.
  const warehouses=useQuery({queryKey:['purchasing',tenantId,'warehouses'],queryFn:fetchWarehouses})
  const stockWarehouse=useQuery({
@@ -81,14 +85,14 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
  const refresh=()=>void client.invalidateQueries({queryKey:['purchasing',tenantId]})
  const warehouseCreated=useMutation({
   mutationFn:()=>createWarehouse(warehouseCode,warehouseName),
-  onSuccess:w=>{setWarehouseCode('');setWarehouseName('');
-    setMessage('本地仓库已创建：'+w.code+'；请在全库选择器中搜索并选用。');
-    setFailure('');refresh()},
-  onError:(e:Error)=>setFailure(e.message)
+  onSuccess:w=>{setWarehouseCode('');setWarehouseName('');setWarehouseOpen(false);
+    setWarehouseNotice('本地仓库已创建：'+w.code+'；请在全库选择器中搜索并选用。');
+    setWarehouseError('');refresh()},
+  onError:(e:Error)=>setWarehouseError(e.message)
  })
  const supplier=useMutation({mutationFn:()=>createSupplier(supplierCode,supplierName),
-  onSuccess:()=>{setMessage('供应商已创建');setFailure('');setSupplierCode('');
-    setSupplierName('');refresh()},onError:(e:Error)=>setFailure(e.message)})
+  onSuccess:s=>{setSupplierNotice('供应商已创建：'+s.code);setSupplierError('');setSupplierCode('');
+    setSupplierName('');setSupplierOpen(false);refresh()},onError:(e:Error)=>setSupplierError(e.message)})
  const created=useMutation({mutationFn:()=>createPurchaseOrder(supplierId,currency,notes,draft),
   onSuccess:d=>{setMessage('采购单草稿已建立');setFailure('');setDraft([]);
     setSelectedId(d.order.id);refresh()},onError:(e:Error)=>setFailure(e.message)})
@@ -108,8 +112,8 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
   onSuccess:d=>{setMessage('实物收货已登记到 V46 待检批次（尚未进入可用库存）：'+d.order.status);
     setReceiveAsnId('');setFailure('');refresh()},
   onError:(e:Error)=>setFailure(e.message)})
- function addSupplier(e:FormEvent){e.preventDefault();supplier.mutate()}
- function addWarehouse(e:FormEvent){e.preventDefault();warehouseCreated.mutate()}
+ function addSupplier(e:FormEvent){e.preventDefault();if(!supplier.isPending){setSupplierError('');supplier.mutate()}}
+ function addWarehouse(e:FormEvent){e.preventDefault();if(!warehouseCreated.isPending){setWarehouseError('');warehouseCreated.mutate()}}
  function create(e:FormEvent){e.preventDefault();if(draft.length&&supplierId)created.mutate()}
  useEffect(()=>setSupplierId(''),[tenantId])
  const remaining=selected.data?.lines.filter(l=>l.receivedQuantity<l.orderedQuantity)??[]
@@ -166,8 +170,12 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
   </nav>
   <section className="panel" id="purchase-warehouse" aria-label="本地仓库">
    <div className="panel-heading"><div><h2>本地仓库</h2>
-    <p>收货时必须选定实际本地仓库；原有未分配仓库的历史收货不会计入仓库流水。</p></div></div>
-   <form className="team-invite-form business-form" onSubmit={addWarehouse}>
+    <p>收货时必须选定实际本地仓库；原有未分配仓库的历史收货不会计入仓库流水。</p></div>
+    <BusinessEntryDialog triggerLabel="新建仓库" title="新建本地仓库"
+     description="建立本地仓库资料，不会修改 Amazon FBA 库存。" submitLabel="建立本地仓库"
+     open={warehouseOpen} busy={warehouseCreated.isPending} error={warehouseError}
+     onOpenChange={open=>{setWarehouseOpen(open);setWarehouseError('');if(!open){setWarehouseCode('');setWarehouseName('')}}}
+     onSubmit={addWarehouse}>
     <div className="business-field"><label htmlFor="warehouse-code">仓库编号</label>
     <input id="warehouse-code" required minLength={2} maxLength={60}
      pattern="[A-Z0-9][A-Z0-9_-]{1,59}" value={warehouseCode}
@@ -175,16 +183,24 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
     <div className="business-field"><label htmlFor="warehouse-name">仓库名称</label>
     <input id="warehouse-name" required minLength={2} maxLength={200}
      value={warehouseName} onChange={e=>setWarehouseName(e.target.value)}/></div>
-    <button type="submit" className="primary-button"
-     disabled={warehouseCreated.isPending}>建立本地仓库</button>
-   </form>
-   {warehouses.isPending?<p className="empty-state">读取仓库中…</p>:
-    warehouses.isError?<p className="setup-error" role="alert">{String(warehouses.error)}</p>:
-    <p className="setup-hint">兼容接口本次读取 {warehouses.data?.length??0} 个仓库（最多 200），
-     不代表本租户仓库总数。收货、库存和调拨使用可搜索全库选择器。</p>}
+
+    </BusinessEntryDialog>
+   </div>
+   {warehouseNotice&&<p className="panel-caption" role="status">{warehouseNotice}</p>}
+   {warehouses.isPending?<p className="empty-state" role="status">读取仓库中…</p>:
+    warehouses.isError?<div className="core-query-error" role="alert"><strong>仓库读取失败</strong><p>{String(warehouses.error)}</p><button type="button" className="refresh-button" onClick={()=>void warehouses.refetch()}>重新读取</button></div>:
+    !warehouses.data?.length?<p className="empty-state">尚无本地仓库。点击“新建仓库”建立第一份仓库资料。</p>:
+    <><div className="table-scroll business-directory" role="region" tabIndex={0} aria-label="已加载的本地仓库">
+     <table><thead><tr><th scope="col">仓库编号</th><th scope="col">仓库名称</th><th scope="col">状态</th></tr></thead>
+     <tbody>{warehouses.data.map(w=><tr key={w.id}><td className="strong-cell">{w.code}</td><td>{w.name}</td><td><span className={`status-chip ${w.status==='ACTIVE'?'chip-green':'chip-muted'}`}>{w.status==='ACTIVE'?'已启用':'已归档'}</span></td></tr>)}</tbody></table>
+    </div><p className="setup-hint">当前加载 {warehouses.data.length} 个仓库（最多 200），不是全库总数。业务操作使用可搜索全库选择器。</p></>}
   </section>
-  <section className="panel" id="purchase-suppliers"><div className="panel-heading"><h2>供应商</h2></div>
-   <form className="team-invite-form business-form" onSubmit={addSupplier}>
+  <section className="panel" id="purchase-suppliers"><div className="panel-heading"><div><h2>供应商</h2><p>搜索、筛选及管理本地供应商资料。</p></div>
+    <BusinessEntryDialog triggerLabel="新建供应商" title="新建供应商"
+     description="添加供应商基础资料，不会自动创建采购单或财务记录。" submitLabel="保存供应商"
+     open={supplierOpen} busy={supplier.isPending} error={supplierError}
+     onOpenChange={open=>{setSupplierOpen(open);setSupplierError('');if(!open){setSupplierCode('');setSupplierName('')}}}
+     onSubmit={addSupplier}>
     <div className="business-field"><label htmlFor="purchase-supplier-code">供应商编号</label>
     <input id="purchase-supplier-code" value={supplierCode}
       onChange={e=>setSupplierCode(e.target.value.toUpperCase())}
@@ -192,9 +208,9 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
     <div className="business-field"><label htmlFor="purchase-supplier-name">供应商名称</label>
     <input id="purchase-supplier-name" value={supplierName}
       onChange={e=>setSupplierName(e.target.value)} minLength={2} maxLength={200} required/></div>
-    <button className="primary-button" type="submit" disabled={supplier.isPending}>
-      新建供应商</button>
-   </form>
+
+    </BusinessEntryDialog></div>
+   {supplierNotice&&<p className="panel-caption" role="status">{supplierNotice}</p>}
    <SupplierDirectoryTable key={tenantId} tenantId={tenantId}/>
   </section>
   <section className="panel full-panel" id="purchase-draft"><div className="panel-heading"><h2>创建采购单草稿</h2></div>

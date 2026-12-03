@@ -2066,17 +2066,22 @@ async function main() {
       await evaluate(send,"document.querySelector('.workspace-empty button').click()")
       await waitFor(send,"location.pathname==='/core'&&document.querySelector('.workspace')?.dataset.workbenchView==='core'",'onboarding opens core setup')
       await send('Page.navigate',{url:base+'/purchasing?empty='+width})
-      await waitFor(send,"!!document.querySelector('#purchase-warehouse .business-form')",'purchase form mounted')
+      await waitFor(send,"!!document.querySelector('#purchase-warehouse .business-entry-trigger')",'purchase entry mounted')
+      assert.equal(await evaluate(send,"!!document.querySelector('#warehouse-code')"),false,'warehouse form hidden until requested')
+      await evaluate(send,"document.querySelector('#purchase-warehouse .business-entry-trigger').click()")
+      await waitFor(send,"!!document.querySelector('.business-entry-dialog #warehouse-code')",'purchase entry dialog mounted')
       const geometry=await evaluate(send,`(()=>{
         const a=document.querySelector('#warehouse-code').getBoundingClientRect()
         const b=document.querySelector('#warehouse-name').getBoundingClientRect()
-        const button=document.querySelector('#purchase-warehouse .primary-button').getBoundingClientRect()
+        const button=document.querySelector('.business-entry-dialog button[type=submit]').getBoundingClientRect()
         return {sameRow:Math.abs(a.top-b.top)<2,buttonWidth:button.width,fieldWidth:a.width}
       })()`)
-      assert.equal(geometry.sameRow,width>760,'purchase form responsive field grid')
-      if(width>760)assert.ok(geometry.buttonWidth<geometry.fieldWidth,'desktop button must not stretch to field width')
+      assert.equal(geometry.sameRow,width>760,'purchase dialog responsive field grid')
+      if(width>760)assert.ok(geometry.buttonWidth<=geometry.fieldWidth,'desktop dialog button not full width')
       await layout(send,width,'purchase-form-'+width)
       await screenshot(send,'purchase-form-'+width+'.png')
+      await evaluate(send,"document.querySelector('.business-entry-dialog button[type=button]').click()")
+      await waitFor(send,"!document.querySelector('.business-entry-dialog')",'purchase entry closes')
       await evaluate(send,"window.scrollTo({top:1200,behavior:'instant'})")
       await waitFor(send,"window.scrollY>200",'long purchase page scroll')
       assert.ok(await evaluate(send,"Math.abs(document.querySelector('.topbar').getBoundingClientRect().top)<2"),'topbar stays visible on scroll')
@@ -2099,7 +2104,7 @@ async function main() {
       ['/orders','orders','.core-onboarding .setup-panel'],
       ['/catalog','catalog','.core-onboarding .setup-panel'],
       ['/inventory','inventory','.core-onboarding .setup-panel'],
-      ['/purchasing','purchasing','#purchase-warehouse .business-form'],
+      ['/purchasing','purchasing','#purchase-warehouse .business-entry-trigger'],
       ['/ops','ops','.mv3-ops-queue .empty-state'],
       ['/finance','finance','.workspace-empty'],
       ['/connections','connections','.workspace-empty'],
