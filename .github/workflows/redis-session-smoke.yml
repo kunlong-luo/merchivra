@@ -9,12 +9,16 @@ on:
       - apps/server/settings.gradle
       - apps/server/gradle.properties
       - apps/server/Dockerfile
-      - apps/web/Dockerfile.next
+      - apps/web/Dockerfile
+      - apps/web/healthcheck.cjs
       - apps/server/src/main/resources/application.yml
       - 'apps/server/src/main/java/org/merchivra/erp/security/RedisSessionConfiguration.java'
       - 'apps/server/src/main/java/org/merchivra/erp/spapi/RedisSpApiRateLimiter.java'
       - 'apps/server/src/main/java/org/merchivra/erp/spapi/SpApiOfficialSdkFactory.java'
       - deploy/compose.yaml
+      - deploy/compose.spark-db.yaml
+      - deploy/compose.production.yaml
+      - scripts/test_next_health_v153.mjs
       - scripts/smoke_redis_session.py
       - scripts/smoke_redis_quota.py
 
@@ -81,7 +85,10 @@ jobs:
           for service in server web; do
             cid=$("${compose[@]}" ps -q "$service")
             test -n "$cid"
+            test "$(docker inspect --format '{{.State.Health.Status}}' "$cid")" = healthy
             test "$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$cid")" = "$GITHUB_SHA"
+            uid=$("${compose[@]}" exec -T "$service" id -u)
+            test "$uid" -gt 0
           done
           curl -fsS --max-time 10 http://127.0.0.1:3000/api/v1/ping >/dev/null
           curl -fsS --max-time 10 http://127.0.0.1:8080/actuator/health >/dev/null

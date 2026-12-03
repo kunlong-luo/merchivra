@@ -15,11 +15,18 @@ parse.add_argument("--compose", action="store_true")
 parse.add_argument("--production", action="store_true")
 args = parse.parse_args()
 
-node = (ROOT / "apps/web/Dockerfile.next").read_text()
+node = (ROOT / "apps/web/Dockerfile").read_text()
 ignore = (ROOT / "apps/web/.dockerignore").read_text().splitlines()
 overlay = (ROOT / "deploy/compose.next.yaml").read_text()
 next_config = (ROOT / "apps/web/next.config.ts").read_text()
-assert not (ROOT / "apps/web/Dockerfile").exists()
+assert not (ROOT / "apps/web/Dockerfile.next").exists()
+server_image = (ROOT / "apps/server/Dockerfile").read_text()
+assert "HEALTHCHECK " in server_image and "/actuator/health" in server_image
+assert "USER 10001" in server_image
+assert "sharing=locked" in server_image and "sharing=locked" in node
+assert "HEALTHCHECK " in node and "/workspace/apps/web/healthcheck.cjs" in node
+assert "COPY --from=build --chown=nextjs:nextjs /workspace/apps/web/healthcheck.cjs" in node
+program = (ROOT / "apps/web/healthcheck.cjs").read_text()
 assert not (ROOT / "apps/web/nginx.conf").exists()
 for exact in (
     "FROM node:24-alpine AS deps",
@@ -74,7 +81,7 @@ if args.compose:
     services = data["services"]
     assert {"postgres","server","web","next-web"} <= services.keys()
     next_web = services["next-web"]
-    assert next_web["build"]["dockerfile"] == "Dockerfile.next"
+    assert next_web["build"]["dockerfile"] == "Dockerfile"
     assert next_web["build"]["args"]["MERCHIVRA_API_INTERNAL_URL"] == "http://server:8080"
     assert next_web["environment"]["NODE_ENV"] == "production"
     assert next_web["environment"]["PORT"] == "3000"
@@ -91,10 +98,11 @@ if args.compose:
     # not merely verify that the Node process has bound a port.
     health = next_web.get("healthcheck", {})
     probe = health.get("test", [])
-    assert probe[:3] == ["CMD", "node", "-e"], "Next readiness requires Node (no curl or shell)"
-    assert len(probe) == 4
-    assert "http://127.0.0.1:3000/api/v1/ping" in probe[3], "Next health must traverse Spring"
-    assert "AbortSignal.timeout(3000)" in probe[3], "Next health must be time bounded"
+    assert probe == ["CMD", "node", "/workspace/apps/web/healthcheck.cjs"], "Use the shared probe shipped in the image"
+    for name in ("web", "next-web"):
+        assert services[name]["depends_on"]["server"]["condition"] == "service_healthy"
+    assert "http://127.0.0.1:3000/api/v1/ping" in program, "Next health must traverse Spring"
+    assert "AbortSignal.timeout(3000)" in program, "Next health must be time bounded"
     # V153: HTTP 200 alone can come from a default proxy or stale SPA.
     # Readiness must verify the real Spring PingController JSON contract;
     # redirects and cacheable gateway responses cannot silently pass.
@@ -120,9 +128,9 @@ if args.compose:
         "cache: 'no-store'",
         "process.exit(ok ? 0 : 1)",
     ):
-        assert expected in probe[3], f"Next health must fail closed: missing {expected}"
+        assert expected in program, f"Next health must fail closed: missing {expected}"
     assert int(health.get("retries", 0)) >= 3
-    assert services["web"]["build"]["dockerfile"] == "Dockerfile.next", "Default web must run Next"
+    assert services["web"]["build"]["dockerfile"] == "Dockerfile", "Default web must run Next"
     assert services["web"]["build"]["args"]["MERCHIVRA_API_INTERNAL_URL"] == "http://server:8080"
     assert services["web"]["ports"][0]["host_ip"] == "127.0.0.1"
     assert str(services["web"]["ports"][0]["target"]) == "3000"

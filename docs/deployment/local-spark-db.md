@@ -261,3 +261,7 @@ React 19 前端**已经实现并构建成功**，有实际登录/会话、核心
 ## 可选 Redis 8 接入（V54）
 
 现在不必新增 Docker 容器即可复用 `spark-redis`：将私有 `.env` 中 `MERCHIVRA_REDIS_PASSWORD` 设置为现有密码，`MERCHIVRA_REDIS_HEALTH_ENABLED=true` 可用于 R0 连通性检查；默认 shared dev 固定 Redis Session/限流 OFF，普通 `.env` 的 `MERCHIVRA_REDIS_SESSIONS_ENABLED` / `MERCHIVRA_SPAPI_RATE_LIMIT_ENABLED` 不传入该模式，不再提供启用教程。隔离合成测试可用 bundled test 的 opt-in，真实使用须另获批准并满足独立认证、隔离、noeviction，禁止改变共享 Redis 全局策略。Redis 连接故障不得自动退回可信本机会话。完整说明和 Redis 8 实际容器验收见 [V54 Redis 指南](redis-session-spapi-v53.md)。
+
+### CFG-05 · 镜像与健康边界（2026-12-03）
+
+标准 Dockerfile 位于 apps/server 和 apps/web，原 Dockerfile.next 不再存在。两套基础 Compose 及 canary 使用同一 Next 健康脚本，初始 web 启动等待 server healthy。Java 的本机 Actuator 200 与 Next 的同源身份/私有 Actuator UP 独立检查，宿主端口仍只发布 loopback，不新增 Actuator 代理。健康状态不是自动重启策略。BuildKit 缓存仅影响构建；revision 是来源声明，需独立核验镜像 ID。bundled Redis 无 AUTH 仅 disposable test，prod 若启用 Redis 且缺密码会拒绝启动；共享 spark-redis 保留现有认证/策略，不自动开启实际业务、Session/配额或改变其他项目数据。生产 Redis 的真实认证/隔离/noeviction/ACL/TLS 仍需独立批准，不把生产 overlay 当正式部署授权。

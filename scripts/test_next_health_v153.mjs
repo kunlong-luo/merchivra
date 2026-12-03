@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * V153/V154/V155: execute the ACTUAL effective Compose healthcheck expression
+ * V153/V154/V155: execute the actual healthcheck script selected by effective Compose command
  * against offline fake Spring and Actuator replies. No network, credentials
  * or Docker runtime is required beyond docker compose config --format json.
  */
@@ -12,9 +12,8 @@ const compose=JSON.parse(readFileSync(0,'utf8'))
 const cmd=compose.services?.['next-web']?.healthcheck?.test
 assert.deepEqual(compose.services?.web?.healthcheck?.test,cmd,
   'Primary web and Next canary must share the same fail-closed healthcheck')
-assert.deepEqual(cmd?.slice(0,3),['CMD','node','-e'])
-assert.equal(cmd?.length,4)
-const program=cmd[3]
+assert.deepEqual(cmd,['CMD','node','/workspace/apps/web/healthcheck.cjs'])
+const program=readFileSync(new URL('../apps/web/healthcheck.cjs',import.meta.url),'utf8')
 assert.equal(typeof program,'string')
 const PING_URL='http://127.0.0.1:3000/api/v1/ping'
 const HEALTH_URL='http://server:8080/actuator/health'
@@ -95,4 +94,4 @@ for(const scenario of cases){
   assert.deepEqual(requested,scenario.requests===2?[PING_URL,HEALTH_URL]:[PING_URL],
     'Health probe did not run only expected endpoints: '+scenario.label)
 }
-console.log('PASS V155: 30 offline Compose healthcheck cases; Spring identity AND private Actuator UP required')
+console.log('PASS V155: 30 offline shared healthcheck cases; Spring identity AND private Actuator UP required')

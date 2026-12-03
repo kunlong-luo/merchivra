@@ -65,6 +65,11 @@ with tempfile.TemporaryDirectory(prefix="merchivra-cfg04c-") as directory:
     for base, profile in (("compose.yaml", "test"), ("compose.spark-db.yaml", "dev")):
         services, server = model(envfile, [base], overrides)
         assert server["SPRING_PROFILES_ACTIVE"] == profile
+        assert services["web"]["build"]["dockerfile"] == "Dockerfile"
+        assert services["web"]["depends_on"]["server"]["condition"] == "service_healthy"
+        assert services["web"]["healthcheck"]["test"] == ["CMD", "node", "/workspace/apps/web/healthcheck.cjs"]
+        assert services["server"]["build"]["args"]["MERCHIVRA_BUILD_REVISION"] == ""
+        assert services["web"]["build"]["args"]["MERCHIVRA_BUILD_REVISION"] == ""
         assert all(str(server.get(k)) == v for k, v in timing.items())
         assert server["DB_PASSWORD"] == "cfg04c-disposable-only"
         if profile == "dev":
@@ -98,4 +103,13 @@ with tempfile.TemporaryDirectory(prefix="merchivra-cfg04c-") as directory:
         assert all(str(server.get(k)) == v for k, v in timing.items())
         if base == "compose.yaml":
             assert server["REDIS_PASSWORD"] == "", "Bundled synthetic Redis must not be advertised as authenticated"
+            # An operator-supplied shared password must never be mapped to bundled no-AUTH Redis.
+            _, challenged = model(envfile, [base, "compose.production.yaml"],
+                                  {"MERCHIVRA_REDIS_SESSIONS_ENABLED": "true",
+                                   "MERCHIVRA_REDIS_PASSWORD": "synthetic-not-auth"}, optional_cache=True)
+            assert challenged["REDIS_SESSIONS_ENABLED"] == "true"
+            assert challenged["REDIS_PASSWORD"] == ""  # prod guard refuses startup
+        else:
+            assert server["REDIS_PASSWORD"] == "cfg04c-synthetic-redis"
+            assert server["REDIS_HOST"] == "spark-redis"  # mapping, not proof of AUTH/isolation
 print("PASS CFG-04C: template coverage, actual Compose mappings and fixed dev/prod boundaries")

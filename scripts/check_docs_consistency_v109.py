@@ -225,7 +225,7 @@ for file in ("docs/roadmap.md", "docs/roadmap/mvp-freeze-release-v108.md",
     if "历史归档" not in load(file):
         errors.append(f"{file}: old current status not marked historical")
 # GitHub's Dependabot ecosystem key 'npm' covers pnpm; do not ban that name.
-for file in ("apps/web/Dockerfile.next",
+for file in ("apps/web/Dockerfile",
              ".github/workflows/ci.yml", ".github/workflows/browser-layout-smoke.yml",
              ".github/workflows/github-pages.yml"):
     content = load(file)

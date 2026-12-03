@@ -2,7 +2,7 @@
 # Historic milestone commentary is retained in Git and domain evidence documents.
 # Current validation scope: docs/current-status.md and docs/testing/ci-policy.md.
 name: MVP milestone full validation
-run-name: "MVP gate · ${{ inputs.milestone || 'CFG-03-A3-next-default-typescript' }} · ${{ github.sha }}"
+run-name: "MVP gate · ${{ inputs.milestone || 'CFG-05-A3-container-health-and-build' }} · ${{ github.sha }}"
 
 on:
   # Exactly one automatic baseline when this workflow first lands on main
@@ -148,6 +148,7 @@ on:
           - CFG-04B-A3-production-credential-binding
           - CFG-04C-A3-environment-contract
           - CFG-03-A3-next-default-typescript
+          - CFG-05-A3-container-health-and-build
 
 permissions:
   contents: read
@@ -165,7 +166,7 @@ jobs:
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
           GITHUB_SHA: ${{ github.sha }}
-          MILESTONE: ${{ inputs.milestone || 'CFG-03-A3-next-default-typescript' }}
+          MILESTONE: ${{ inputs.milestone || 'CFG-05-A3-container-health-and-build' }}
         run: |
           test "$GITHUB_REF_NAME" = "main" || {
             echo "::error::Milestone full test must run on main, not a feature branch"

@@ -93,3 +93,7 @@ V258：V256 PG18 job #139053562401 原日志 source_amount ambiguous；追加 V1
 ### CFG-03 · Next 默认 TypeScript 配置验收
 
 前端快 CI 冻结依赖、Orval 生命周期/差异、`pnpm typecheck`（默认 Next 与 Pages/测试）、真实 TS program 覆盖/隔离检查、Vitest、Next build 与 Pages 安全构建。typegen/build 后用 Git diff 检查三份 tsconfig 不漂移。原 Next standalone HTTP、Chromium、Compose 全链路及 PG18 仍由适用完整 A3 验收；Pages 发布仍由原独立工作流负责。CFG-03 完整 A3 为配置候选的合成回归，不是实际生产验收。
+
+### CFG-05 · 标准镜像与统一健康契约
+
+快速 CI 验两套 Compose JSON（含 revision、service_healthy、同一镜像脚本、prod bundled Redis 密码挑战）和 V153–155 原30用例：读取实际 Compose 选中的 healthcheck.cjs 源码执行，不减少旧正反例；镜像实际拷贝与启动、真实 Next/PG18 和 HTTPS canary 由完整 A3、Redis 工作流实际验证。原有依赖 429 有界重试及冻结版本不变；不因缓存存在或源标签宣称镜像认证、生产验证。

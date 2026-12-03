@@ -141,3 +141,5 @@ Spring Boot 原生属性遵循框架命名，内部业务属性保留 `merchivra
 | 规范/贡献方式/文档分类 | `AGENTS.md`、本文、`CONTRIBUTING.md`、`docs/governance/document-control.md`、`docs/README.md` |
 
 **完成定义**：已有可读代码/文档、聚焦安全负例、当前版本成功的合适测试、没有把外部未知改为“已核验”、当前文档与真实代码吻合。若不能跑完整 A3，必须明确写**未跑/待办**，不能假定通过。
+
+CFG-05：标准 Dockerfile、BuildKit 下载缓存仅用于构建阶段，保持非 root runtime；Java 私有 Actuator 200 与 Next 同源身份+私有 Actuator UP 的共享脚本，Compose 依赖 service_healthy；不得公开 Actuator、用缓存/标签当镜像认证、或把无 AUTH Redis 用于真实生产。共享 Redis 实际认证与隔离另验。具体结果看现行计划。

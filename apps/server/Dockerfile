@@ -10,7 +10,7 @@ COPY src ./src
 # resolving official Gradle dependencies. Retry ONLY a documented transient
 # HTTP response, never a compilation/test/Flyway failure. Keep the original
 # failing output visible and cap the wait; do not skip build or pin a mirror.
-RUN set -eu; \
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eu; \
     attempt=1; \
     while [ "$attempt" -le 3 ]; do \
       if ./gradlew --no-daemon --console plain bootJar > /tmp/bootjar-build.log 2>&1; then \
@@ -37,8 +37,12 @@ LABEL org.opencontainers.image.source="https://github.com/kunlong-luo/merchivra"
 WORKDIR /app
 # Container startup defaults to prod; synthetic Compose explicitly selects test.
 ENV SPRING_PROFILES_ACTIVE=prod
-RUN useradd --system --uid 10001 merchivra
+RUN command -v curl >/dev/null && useradd --system --uid 10001 merchivra
 COPY --from=build /build/build/libs/merchivra-server.jar /app/app.jar
 USER 10001
 EXPOSE 8080
+# Private direct Spring Actuator returns 200 only when ready (including DB).
+# Next independently validates identity and the exact Actuator JSON contract.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=6 \
+    CMD test "$(curl --fail --silent --show-error --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${SERVER_PORT:-8080}/actuator/health)" = 200
 ENTRYPOINT ["java","-jar","/app/app.jar"]
