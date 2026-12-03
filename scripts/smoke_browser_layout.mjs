@@ -11,6 +11,8 @@ import { portFromChromeStderr } from './chrome_devtools_port.mjs'
 
 // Only the real Next App Router is a supported authenticated browser target.
 const nextTarget=process.env.MERCHIVRA_BROWSER_NEXT_URL??'http://127.0.0.1:3355'
+const directDev=process.env.MERCHIVRA_NAVIGATION_ONLY==='1'
+const fixturePort=directDev?3357:0
 const output = resolve(process.argv[2] ?? 'browser-smoke-artifacts')
 const tenant = '11111111-1111-4111-8111-111111111111'
 const account = '22222222-2222-4222-8222-222222222222'
@@ -839,6 +841,7 @@ const server = createServer(async (req, res) => {
       { status:'NOT_STARTED', nextPage:0, totalPages:2, leaseEpoch:0, pages:[] })
     return respond(res, [])
   }
+  if(directDev){res.writeHead(404).end('Only fixture APIs are served here');return}
   if(nextTarget){
     // Preserve the exact synthetic mock API above while forwarding only
     // document and Next static-resource requests to the local Next server.
@@ -977,8 +980,8 @@ async function verifyMenuContent(send,base){
   mode='core'
   for(const width of [1440,390]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768})
-    await send('Page.navigate',{url:base+'/?amazon_oauth=pending_verification'})
-    await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'canonical OAuth callback')
+    await send('Page.navigate',{url:base+'/connections?ui-menu=1'})
+    await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'normal menu entry')
     await evaluate(send,"window.__uiMenuDocument=crypto.randomUUID()")
     const doc=await evaluate(send,"window.__uiMenuDocument")
     const cases=[
@@ -1022,6 +1025,10 @@ async function verifyMenuContent(send,base){
     await waitFor(send,ready(cases.at(-1)),'menu history forward content')
     await screenshot(send,'ui-menu-content-'+(process.env.MERCHIVRA_NAVIGATION_ONLY==='1'?'dev-':'prod-')+width+'.png')
   }
+  await send('Page.navigate',{url:base+'/?amazon_oauth=pending_verification'})
+  await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'canonical OAuth callback')
+  await evaluate(send,"document.querySelector('.next-ui-sidebar a[href=\"/core\"]').click()")
+  await waitFor(send,"location.pathname==='/core'&&document.querySelector('#core-panel-listings')?.textContent.includes('TEST-SKU-100')",'menu leaves callback')
   mode='staff'
   await send('Page.navigate',{url:base+'/core?ui-menu-staff=1'})
   await waitFor(send,"!!document.querySelector('#core-panel-listings')",'staff core listing')
@@ -1032,8 +1039,11 @@ async function verifyMenuContent(send,base){
 }
 async function main() {
   await mkdir(output,{recursive:true})
-  await new Promise(ok => server.listen(0,'127.0.0.1',ok))
-  const url = 'http://127.0.0.1:' + server.address().port + '/core'
+  await new Promise(ok => server.listen(fixturePort,'127.0.0.1',ok))
+  // Dev browser must talk directly to Next (including its own RSC/HMR),
+  // while Next rewrites /api to the isolated loopback fixture.
+  if(directDev)assert.equal(nextTarget,'http://127.0.0.1:3356','direct dev target')
+  const url = (directDev?nextTarget:'http://127.0.0.1:' + server.address().port) + '/core'
   profile = await mkdtemp(join(tmpdir(),'merchivra-chrome-'))
   chrome = spawn(process.env.CHROME_BIN || 'google-chrome', [
     '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
@@ -1070,8 +1080,12 @@ async function main() {
   const send=conn.send
   await send('Page.enable')
   await send('Runtime.enable')
-  await verifyMenuContent(send,new URL(url).origin)
-  if(process.env.MERCHIVRA_NAVIGATION_ONLY==='1')return
+  try{await verifyMenuContent(send,new URL(url).origin)}catch(error){
+    console.error('UI menu failure state:',JSON.stringify(await evaluate(send,`({path:location.pathname,view:document.querySelector('.workspace')?.dataset.workbenchView,title:document.querySelector('h1')?.textContent,selected:document.querySelector('.next-ui-sidebar [aria-current=page]')?.getAttribute('href'),panel:document.querySelector('[id^=core-panel-]')?.id})`).catch(()=>null)))
+    await screenshot(send,'ui-menu-failure-'+(directDev?'dev':'prod')+'.png').catch(()=>{})
+    throw error
+  }
+  if(directDev)return
   for(const width of [360,390,768,1280]){
     await send('Emulation.setDeviceMetricsOverride',{
       width,height:900,deviceScaleFactor:1,mobile:width<768

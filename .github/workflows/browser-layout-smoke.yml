@@ -97,10 +97,10 @@ jobs:
           set -euo pipefail
           (
             cd apps/web
-            ./node_modules/.bin/next dev --hostname 127.0.0.1 --port 3356
+            MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:3357 ./node_modules/.bin/next dev --hostname 127.0.0.1 --port 3356
           ) >/tmp/merchivra-next-dev-browser.log 2>&1 &
           dev_pid=$!
-          trap 'kill "$dev_pid" 2>/dev/null || true' EXIT
+          trap 'status=$?; kill "$dev_pid" 2>/dev/null || true; if [ "$status" != 0 ]; then tail -100 /tmp/merchivra-next-dev-browser.log; fi' EXIT
           ready=0
           for i in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:3356/core >/dev/null 2>&1; then
