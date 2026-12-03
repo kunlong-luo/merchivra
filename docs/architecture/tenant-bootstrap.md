@@ -63,3 +63,45 @@ erDiagram
 实例租户目录（无业务财务）、租户选择、成员/邀请、角色权限、资源范围树、授权预览/变更审计、店铺/站点目录、个人安全/会话。覆盖正常、无租户、禁用、无权、最后Owner、冲突、过期、撤销。
 
 至少两个租户各两个店铺、多站点、多个用户、相同SKU/订单号/仓库测试：跨租户、同租户无权店铺、共享成本字段、grant拼接、委派、最后Owner、登录后撤权、标签页切换、异步导出/同步、缓存与权限竞态。详见 [SEC-002](../security/tenant-enforcement.md) 和 [QA](../requirements/acceptance.md)。此为设计规格，未执行或签署。
+
+
+## 6. 权限字典及角色矩阵增量候选（2026-12-04）
+
+以下动作后缀逐项展开成独立权限码，禁止通配符自动授权。read不隐含export、write不隐含approve、scope不隐含敏感字段。未注册动作拒绝。
+
+| 前缀 | 动作后缀 | 资源范围 |
+|---|---|---|
+| dashboard | read | 店铺/站点及指标字段 |
+| shop | read/create/update/connect/revoke | 店铺/站点；create需租户级 |
+| catalog | read/create/update/map/import | 共享SKU或Listing |
+| order | read/sync | 店铺/站点，不含远程写 |
+| purchase | read/create/update/submit/approve/receive/return | 供应商/采购单/仓库 |
+| inventory | read/receive/issue/transfer/count/adjust/approve | 仓库/批次，调拨两端授权 |
+| logistics | read/create/update/reconcile | 店铺/站点/货件/仓库 |
+| ads | read/import/sync/connect/revoke | 店铺/Profile |
+| cost | read/write/allocate/submit/review/correct | 成本对象/费用池 |
+| finance | read/import/reconcile/submit/review/close/reopen | 店铺/费用池/期间 |
+| profit | read | 店铺/站点/报表版本 |
+| operations | read/configure/resolve | 关联业务资源及动作 |
+| data | read/import/sync/retry/cancel | 任务来源资源，不授底层动作 |
+| report | export/download | 查询权及字段资格 |
+| member | read/invite/update/revoke | 本租户可委派范围 |
+| role | read/create/update/grant/revoke | 本租户可委派范围 |
+| audit | read | 授权事件范围 |
+| instance | tenant_create/tenant_suspend/tenant_restore/health/backup/restore | 独立实例运维 |
+| field | cost_read/profit_read/funds_read/pii_read | 同一binding的资源、字段及用途 |
+
+| 角色 | 默认动作候选（限定资源） | 默认排除 |
+|---|---|---|
+| 实例管理员 | instance域逐项授予 | 租户业务、密钥 |
+| Owner | 租户业务与管理域按需显式授予 | 自审、PII、远程写、隐式导出 |
+| 租户管理员 | shop.read/create/update；member.read/invite/update/revoke；role.read/create/update/grant/revoke；audit.read | 财务、独立审批、超范围委派 |
+| 运营 | dashboard.read；catalog.read/map；order.read/sync；inventory.read；operations.read/resolve | 成本资金、采购写 |
+| 采购 | purchase.read/create/update/submit/return；catalog.read；inventory.read | 自审、过账；采购价另授field |
+| 仓库 | inventory.read/receive/issue/transfer/count；purchase.read/receive；logistics.read | 自审、成本资金、直接盘点调整 |
+| 广告 | ads.read/import/sync；catalog.read | 真实授权、竞价、利润 |
+| 财务 | cost.read/write/allocate/submit/correct；finance.read/import/reconcile/submit；profit.read；显式field.cost_read/profit_read/funds_read | 自审、独立关账 |
+| 独立审核 | purchase.approve；inventory.approve；cost.review；finance.review按资质和任务授予，显式配套read/field | 审本人、任意业务写 |
+| 只读 | 资源范围内明确选择read | 写、审核、同步、导出和敏感字段 |
+
+模板非自动生效授权。Owner和审核角色不得替代独立主体；同一绑定校验动作、资源及字段；导出和下载须同时具备底层read及字段资格。角色编辑预览差异与受影响成员，版本CAS、审计同事务；禁止自提权、过期版本、最后Owner撤销及直接删除被引用角色。停用提升授权版本，旧会话、任务及下载使用时重验。新增店铺不自动进入指定scope；动态全租户范围待批准。聚合、计数、搜索提示、通知、缓存均不得旁路字段或行过滤；遮罩与UNKNOWN分别呈现。逐动作允许/拒绝/跨店/撤权/并发/导出测试待执行，沿用AC-PD-01～05。RLS及审批资质待G2确认。

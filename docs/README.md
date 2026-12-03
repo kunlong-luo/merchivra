@@ -50,3 +50,5 @@
 目录的保留与删除由 [GOV-001 文档控制](governance/document-control.md) 统一管理；实际版本、CI 成败与外部未核证边界只在 [当前事实](current-status.md) 和对应领域证据维护，下一阶段只在 [现行 P0](roadmap/current-plan.md) 维护。V231 的删除记录与本地文件摘要限制见 [专项证据](finance/v231-local-byte-claim-check-and-repository-pruning.md)。不再在文档中心复制完整版本流水账。
 
 财务 G1/DEC 未签署、第三方真实原件未核证时，不得把本地摘要匹配、授权版本或合成 CI 当成真实费用或净利润；`realizedNetProfit=null`，#104 NO-GO。
+
+产品设计详细候选：[逐FR矩阵](requirements/traceability.md) · [页面合同](design/navigation-and-page-states.md) · [物理约束](architecture/physical-data-design.md)。

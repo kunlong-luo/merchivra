@@ -119,3 +119,25 @@ CREATE UNIQUE INDEX sales_order_source_uq
 DEC-04（租户与账号范围）、DEC-05（Listing 生效映射）、DEC-06/07（成本与退款）、DEC-09（Auth）、DEC-13（Finances ID/权限）及物理唯一性实测。**本设计是审查提案，不代表正式 DDL 或数据库已建立。**
 
 关联：[DATA-001](data-model.md) / [SYNC-002](sync-stream-contract.md) / [DATA-002](source-reconciliation.md) / [G2 评审报告](../governance/g2-review-2026-10-30.md)。
+
+
+## PRODUCT-DESIGN-01 · IAM物理约束增量候选（2026-12-04）
+
+基线 bc8fa754909d96cea03ff40488a62931f4bbb138 核读V2/V3/V15/V16/V126：tenant、app_user、membership已有状态及复合PK；seller_account已有tenant+seller+region唯一键和复合归属，seller_marketplace同租户FK；role_binding关联membership及店铺，V3有NULL全局角色唯一索引，V16限制只读范围；V15邀请login全局pending唯一；V126已有credential_version及密码审计。下列名称是候选，不是已建表；先核完整迁移及PG18 catalog，复用既有事实表。
+
+| 对象 | 候选字段/约束 | 事务与迁移 |
+|---|---|---|
+| membership | tenant_id,user_id PK；authorization_version bigint >=1 | 锁定租户及有效Owner；最后Owner保护 |
+| local_credential | 保留user_id/login_name/password_hash/credential_version | 全局身份与租户授权版本独立 |
+| tenant_role / permission_catalog | role(tenant_id,id,code,status,version)，UNIQUE(tenant_id,code)；permission(code) PK | 实例角色分离；禁用有引用角色 |
+| role_permission | tenant_id,role_id,permission_code复合PK与FK | 变更与授权失效同事务 |
+| role_binding扩展 | tenant_id,id,user_id,role_id,status,version，复合membership/role FK | 旧OWNER/OPERATOR_READ/SECURITY_REVIEWER保守映射 |
+| grant_account / grant_marketplace / grant_warehouse | tenant_id,binding_id,resource_id复合FK及唯一键 | 具体验证资源归属，避免无FK多态ID |
+| grant_field / grant_policy | tenant_id,binding_id,field_code,purpose唯一；显式全租户范围 | 禁止跨binding拼接 |
+| invitation | tenant_id,normalized_login,token_hash,expires_at,version,status及范围快照 | token全局唯一；旧pending索引变更需审；已有账号先认证 |
+| task/export | tenant_id,actor/service_identity,scope,authorization_version,connection_version,object_version | scope不可变，执行/提交/下载前重验 |
+| audit_event | tenant_id或实例事件、actor,action,resource,request_id,occurred_at,version,outcome | 不存秘密及明文隐私 |
+
+域约束：订单/Listing/库存/费用引用均验证tenant与实际站点；共享主数据独立权限。跨租户同Seller权属冲突不自动共享；Ads Profile独立授权。索引候选tenant+站点/仓库+排序时间+id，任务/审计tenant+status+time+id，实际列名及EXPLAIN待核。原币NUMERIC、未知NULL、批次数量/分摊守恒、追加冲正，DEC-06/07/08不预选。
+
+迁移先只读审计重复/孤儿/NULL/旧授权，隔离备份恢复；追加前向迁移、确定性回填、旧新权限对照不得扩权、校验FK并分阶段切换；不确定暂停授权。禁止改历史Flyway或删除真实数据。RLS待G2，若选用须验证事务上下文、连接池复用及非BYPASSRLS角色。disposable PG18空库和代表性旧库、跨租户FK、重复grant、最后Owner并发、撤权任务竞态、查询计划及备份恢复均待验收。完整逐表字段差异/DDL仍待审。

@@ -1,3 +1,88 @@
+# 现行逐FR入口与缺口矩阵 · PRODUCT-DESIGN-01
+
+**PROPOSED · 2026-12-04**。基线 [bc8fa754909d](https://github.com/kunlong-luo/merchivra/tree/bc8fa754909d96cea03ff40488a62931f4bbb138)：完整Git Tree与FR核对，74唯一ID，65条关联Controller文件名、9条待定位专属入口或属于跨域规范。所有行仅静态入口映射，不证明方法、API、Service、前端或测试覆盖；未定位不等于无实现。全部完整功能验收 NOT_VERIFIED。页面标识为候选，不是已上线URL。原历史RTM保留下方，不作为现行优先级依据。
+
+| FR | 优先级 | 候选页面 | 关联Controller类名 | 待核对及补齐 | 静态状态 |
+|---|---|---|---|---|---|
+| FR-DASH-01 | P0 | dashboard | BusinessOverviewController | 跨店聚合、字段权限、全成本覆盖 | 入口已定位 |
+| FR-DASH-02 | P0 | dashboard/tasks | OperationsController | 跨店趋势与统一待办 | 入口已定位 |
+| FR-SHOP-01 | P0 | shops | SellerAccountController, LocalSellerSetupController | 多店启停归档、主体冲突 | 入口已定位 |
+| FR-SHOP-02 | P0 | shops/marketplaces | MarketplaceReadController, SellerVerificationController | 多店站点组合授权 | 入口已定位 |
+| FR-SHOP-03 | P0 | shops/connections | SellerOauthController, PrivateSellerController, SellerKeyRotationController | 真实授权及撤销 | 入口已定位 |
+| FR-SHOP-04 | P0 | shops/ads | AdsReportController | 独立Ads授权/Profile及收费 | 入口已定位 |
+| FR-SHOP-05 | P0 | shops | SellerAccountController, AuthController | 多店筛选、偏好及数据范围 | 入口已定位 |
+| FR-CAT-01 | P0 | catalog/products | ProductCatalogController | 共享主数据权限 | 入口已定位 |
+| FR-CAT-02 | P0 | catalog/listings | CatalogSyncController, MarketplaceReadController | 多店检索与真实同步 | 入口已定位 |
+| FR-CAT-03 | P0 | catalog/mappings | ProductCatalogController | 跨店映射版本及冲突 | 入口已定位 |
+| FR-CAT-04 | P1 | catalog/categories | — | 分类及单位换算 | 待定位 |
+| FR-CAT-05 | P1 | catalog/import | — | 批量预览、错误行、幂等 | 待定位 |
+| FR-ORD-01 | P0 | orders | OrdersSyncController | 真实增量、多店权限 | 入口已定位 |
+| FR-ORD-02 | P0 | orders | MarketplaceReadController | FBA/FBM、分页与权限 | 入口已定位 |
+| FR-ORD-03 | P0 | orders/returns | RefundItemReviewController, CustomerReturnIntakeController | 取消退货及外证 | 入口已定位 |
+| FR-ORD-04 | P0 | orders/:id | MarketplaceReadController, RefundItemReviewController | 三维状态、乱序及历史 | 入口已定位 |
+| FR-ORD-05 | P0 | data/backfill | OrdersSyncController | 历史独立水位、覆盖、断点 | 入口已定位 |
+| FR-ORD-06 | P0 | orders/:id/profit | OrderContributionController, OrderCostReadinessController | 完整成本、证据回钻 | 入口已定位 |
+| FR-PO-01 | P0 | purchasing/orders | PurchasingController | 单据审批及跨仓授权 | 入口已定位 |
+| FR-PO-02 | P0 | purchasing/plans | SupplierPurchasePlanController, ReplenishmentPurchaseDraftController | 计划采购闭环 | 入口已定位 |
+| FR-PROC-02 | P0 | purchasing/payments | PurchasingController | 发票付款及部分核销 | 入口已定位 |
+| FR-PO-03 | P0 | purchasing/receipts | PurchaseDeliveryController, PurchaseQualityController, ReceiptBatchController | 分批质检、外证 | 入口已定位 |
+| FR-PO-04 | P0 | purchasing/returns | LotSupplierReturnTraceController, SupplierDisputeController | 退款及批次冲正 | 入口已定位 |
+| FR-PO-05 | P1 | purchasing/suppliers | SupplierPerformanceController | 交期质量金额指标 | 入口已定位 |
+| FR-INV-01 | P0 | inventory/fba | MarketplaceReadController | 真实快照、多店范围 | 入口已定位 |
+| FR-INV-02 | P0 | inventory/alerts | WarehouseStockAlertController, ReplenishmentController | 统一预警及通知 | 入口已定位 |
+| FR-INV-03 | P0 | inventory/fba | MarketplaceReadController | 缺失过期冲突负例 | 入口已定位 |
+| FR-INV-04 | P0 | inventory/warehouses | ReceiptLotLocationController, ReleasedLotStockController | 多仓及共享权限 | 入口已定位 |
+| FR-INV-05 | P0 | inventory/movements | WarehouseStockOperationController, ReleasedLotLifecycleController | 调拨盘点审核冲正 | 入口已定位 |
+| FR-INV-06 | P0 | inventory/balances | ReleasedLotStockController, FbaInboundController | 本地平台在途独立守恒 | 入口已定位 |
+| FR-INV-07 | P0 | inventory/allocations | OrderCostReadinessController, RefundCostReadinessController | 实发分配及退货证据 | 入口已定位 |
+| FR-FBM-02 | P0 | inventory/3pl | WmsReturnReconciliationController, ReleasedLotStockController | 真实3PL库存出库账单 | 入口已定位 |
+| FR-FBA-01 | P0 | logistics/fba | FbaInboundController, FbaPurchaseReconciliationController | 真实货件与差异 | 入口已定位 |
+| FR-FBA-02 | P0 | logistics/freight | FbaPurchaseLinkController, CostAllocationController | 船次提单及头程原件 | 入口已定位 |
+| FR-LOG-01 | P1 | logistics/carriers | — | 承运商与跟踪 | 待定位 |
+| FR-LOG-02 | P0 | logistics/fbm | WmsReturnReconciliationController, CostAllocationController | 拣包配送尾程费 | 入口已定位 |
+| FR-ADS-01 | P0 | ads/reports | AdsReportController, AdSpendAttributionController | 官方Profile收费去重 | 入口已定位 |
+| FR-ADS-02 | P1 | ads/analysis | AdsReportController, AdSpendAttributionController | ACOS/TACOS归因窗口 | 入口已定位 |
+| FR-COST-01 | P0 | cost/history | SkuCostController | 版本、批次历史证据 | 入口已定位 |
+| FR-COST-02 | P0 | cost/expenses | CostSourceReviewController, CostProfitReadinessController | 全成本来源独立核验 | 入口已定位 |
+| FR-COST-03 | P0 | cost/allocation | CostAllocationController, ItemAllocationController | 批准分摊及守恒 | 入口已定位 |
+| FR-COST-04 | P0 | cost/cogs | OrderCostReadinessController, RefundCostReadinessController | 计价、批次及回转 | 入口已定位 |
+| FR-COST-05 | P0 | cost/corrections | CostIdentityReconciliationController, CostProfitReadinessController | 更正影响及重算 | 入口已定位 |
+| FR-FIN-01 | P0 | finance/transactions | FinanceController, FinancesSyncController | 真实交易与来源 | 入口已定位 |
+| FR-FIN-03 | P0 | finance/reconciliation | SettlementReportController, SettlementStatementController | 原账单及独立匹配 | 入口已定位 |
+| FR-FIN-04 | P0 | finance/fx | — | 获批汇率与双币 | 待定位 |
+| FR-FIN-05 | P0 | finance/payments | BankPayoutController, PurchasingController | 应收应付及核销冲正 | 入口已定位 |
+| FR-PAY-01 | P0 | finance/payouts | BankPayoutController, BankPayoutManualReviewController | 真实PingPong拆并及银行 | 入口已定位 |
+| FR-FIN-06 | P0 | finance/periods | ProfitReportJobController | 关账重开及版本 | 入口已定位 |
+| FR-FIN-07 | P2 | finance/ledger | — | P2总账非首发 | 待定位 |
+| FR-FIN-02 | P0 | profit | OrderContributionController, CostProfitReadinessController | 全成本口径与未知 | 入口已定位 |
+| FR-RPT-01 | P0 | profit/details | SkuProfitPreviewController, OrderContributionController | 多店ASIN期间回钻 | 入口已定位 |
+| FR-RPT-02 | P0 | profit/periods | ProfitReportJobController, BankPayoutController | 经营损益及资金流 | 入口已定位 |
+| FR-RPT-03 | P1 | profit/inventory | ReleasedLotStockController, SupplierPerformanceController | 库存金额采购原币 | 入口已定位 |
+| FR-RPT-04 | P0 | profit/exports | ProfitReportJobController | 下载重验及独立复算 | 入口已定位 |
+| FR-AUTO-01 | P0 | operations/replenishment | ReplenishmentController, ReplenishmentPurchaseDraftController | 规则、人工确认 | 入口已定位 |
+| FR-AUTO-02 | P0 | operations/exceptions | OperationsExceptionInsightsController, FinanceExceptionQueueController | 跨域待办授权 | 入口已定位 |
+| FR-AUTO-03 | P1 | operations/notifications | OperationsController | 统一通知及订阅 | 入口已定位 |
+| FR-SYNC-01 | P0 | data/schedules | OrdersSyncController, CatalogSyncController, FinancesSyncController | 30分钟启动独立于续页 | 入口已定位 |
+| FR-SYNC-02 | P0 | data/tasks | SyncTaskMonitorController | 覆盖水位及新鲜度 | 入口已定位 |
+| FR-SYNC-03 | P0 | data/tasks/:id | OrdersSyncController, FinancesSyncController | 租约、重启、权限竞态 | 入口已定位 |
+| FR-SYNC-04 | P0 | data/imports | BankPayoutController, SettlementReportController | 通用预览与逐行错误 | 入口已定位 |
+| FR-SYNC-05 | P1 | data/logs | SyncTaskMonitorController, ProfitReportJobController | 脱敏日志及导出 | 入口已定位 |
+| FR-MOCK-01 | P0 | demo | DemoController, DemoCoreController, DemoSyncController | 独立虚构及各状态 | 入口已定位 |
+| FR-SYS-01 | P0 | settings/members | AuthController, LocalTeamController | 租户生命周期及已有账号加入 | 入口已定位 |
+| FR-SYS-02 | P0 | settings/security | AuthController, PersonalSecurityController | 会话撤销及本机恢复 | 入口已定位 |
+| FR-SYS-03 | P0 | instance/tenants | — | 实例运维生命周期UI/API | 待定位 |
+| FR-SYS-04 | P0 | settings/roles | LocalTeamController | 自定义RBAC及委派 | 入口已定位 |
+| FR-SYS-05 | P0 | settings/scopes | AuthController, LocalTeamController | 资源字段导出任务授权 | 入口已定位 |
+| FR-SYS-06 | P0 | operations/approvals | OrdersRoleReviewController, FinancesRoleReviewController, CostSourceReviewController | 统一职责分离 | 入口已定位 |
+| FR-SYS-07 | P0 | settings/audit | LocalTeamController, PersonalSecurityController | 跨域审计及脱敏 | 入口已定位 |
+| FR-SYS-08 | P1 | settings/config | — | 字典参数附件授权 | 待定位 |
+| FR-UI-01 | P0 | all | — | 中英、状态、键盘与响应式 | 待定位 |
+| FR-API-01 | P0 | all | — | 逐接口OpenAPI/Orval及权限 | 待定位 |
+
+下一轮逐FR核查方法映射、Service/Repository、实际迁移、UI、专属测试及精确执行证据；映射FR末列验收条件与AC-PD-01～12。候选设计与外部真实性分开。参见 [页面合同](../design/navigation-and-page-states.md)、[IAM](../architecture/tenant-bootstrap.md)、[物理模型](../architecture/physical-data-design.md)。
+
+---
+
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。
 
 # RTM-001 · MVP P0 全链路追踪矩阵（第二轮静态验收）
