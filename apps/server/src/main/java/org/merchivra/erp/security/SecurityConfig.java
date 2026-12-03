@@ -73,8 +73,14 @@ public class SecurityConfig {
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((request, response, exception) ->
                     deny(response, HttpServletResponse.SC_UNAUTHORIZED))
-                .accessDeniedHandler((request, response, exception) ->
-                    deny(response, HttpServletResponse.SC_FORBIDDEN)))
+                .accessDeniedHandler((request, response, exception) -> {
+                    // Preserve established non-personal API status/error contracts.
+                    if (request.getRequestURI().equals(request.getContextPath() + "/api/v1/auth/password")) {
+                        deny(response, HttpServletResponse.SC_FORBIDDEN);
+                    } else {
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    }
+                }))
             .requestCache(cache -> cache.disable())
             .addFilterAfter(new CredentialVersionFilter(tenants), AuthorizationFilter.class)
             .addFilterAfter(new ReadOnlyStaffGuardFilter(tenants), CredentialVersionFilter.class)

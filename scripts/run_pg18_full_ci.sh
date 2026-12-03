@@ -200,37 +200,37 @@ MERCHIVRA_V216_DISPOSABLE_ONLY=true python3 scripts/smoke_receipt_cost_integrity
 v212_order_base=http://127.0.0.1:8080/api/v1/finance/marketplaces/00000000-0000-4000-8000-000000000204/orders/00000000-0000-4000-8000-000000000202
 v212_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/refund-batch-lineage-readiness)
-test "$v212_anon" = "401"
+test "$v212_anon" = "401" || { printf 'FAIL anonymous contract v212_anon: HTTP %s, expected 401\n' "$v212_anon" >&2; exit 1; }
 v213_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/refund-original-receipt-capacity)
-test "$v213_anon" = "401"
+test "$v213_anon" = "401" || { printf 'FAIL anonymous contract v213_anon: HTTP %s, expected 401\n' "$v213_anon" >&2; exit 1; }
 v211_profit_guard_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   http://127.0.0.1:8080/api/v1/finance/marketplaces/00000000-0000-4000-8000-000000000204/period-refund-profit-guard/00000000-0000-4000-8000-000000000202)
-test "$v211_profit_guard_anon" = "401"
+test "$v211_profit_guard_anon" = "401" || { printf 'FAIL anonymous contract v211_profit_guard_anon: HTTP %s, expected 401\n' "$v211_profit_guard_anon" >&2; exit 1; }
 issuer_operator_trust_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/custody-external-trust-readiness)
-test "$issuer_operator_trust_anon" = "401"
+test "$issuer_operator_trust_anon" = "401" || { printf 'FAIL anonymous contract issuer_operator_trust_anon: HTTP %s, expected 401\n' "$issuer_operator_trust_anon" >&2; exit 1; }
 issuer_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   http://127.0.0.1:8080/api/v1/finance/custody-issuer-keys)
-test "$issuer_anon" = "401"
+test "$issuer_anon" = "401" || { printf 'FAIL anonymous contract issuer_anon: HTTP %s, expected 401\n' "$issuer_anon" >&2; exit 1; }
 issuer_post_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST \
   http://127.0.0.1:8080/api/v1/finance/custody-issuer-keys)
-test "$issuer_post_anon" = "401"
+test "$issuer_post_anon" = "401" || { printf 'FAIL anonymous contract issuer_post_anon: HTTP %s, expected 401\n' "$issuer_post_anon" >&2; exit 1; }
 issuer_preview_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/custody-issuer-integrity)
-test "$issuer_preview_anon" = "401"
+test "$issuer_preview_anon" = "401" || { printf 'FAIL anonymous contract issuer_preview_anon: HTTP %s, expected 401\n' "$issuer_preview_anon" >&2; exit 1; }
 custody_governance_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   http://127.0.0.1:8080/api/v1/finance/custody-originals/capacity)
-test "$custody_governance_anon" = "401"
+test "$custody_governance_anon" = "401" || { printf 'FAIL anonymous contract custody_governance_anon: HTTP %s, expected 401\n' "$custody_governance_anon" >&2; exit 1; }
 custody_governance_post_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST \
   ${v212_order_base}/custody-dossiers/00000000-0000-4000-8000-000000000205/originals/OPERATOR_REGISTRY/retention-proposals)
-test "$custody_governance_post_anon" = "401"
+test "$custody_governance_post_anon" = "401" || { printf 'FAIL anonymous contract custody_governance_post_anon: HTTP %s, expected 401\n' "$custody_governance_post_anon" >&2; exit 1; }
 custody_original_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/custody-original-integrity)
-test "$custody_original_anon" = "401"
+test "$custody_original_anon" = "401" || { printf 'FAIL anonymous contract custody_original_anon: HTTP %s, expected 401\n' "$custody_original_anon" >&2; exit 1; }
 custody_original_upload_anon=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST \
   ${v212_order_base}/custody-dossiers/00000000-0000-4000-8000-000000000205/originals/OPERATOR_REGISTRY)
-test "$custody_original_upload_anon" = "401"
+test "$custody_original_upload_anon" = "401" || { printf 'FAIL anonymous contract custody_original_upload_anon: HTTP %s, expected 401\n' "$custody_original_upload_anon" >&2; exit 1; }
 custody_anon_code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   ${v212_order_base}/custody-readiness)
 test "$custody_anon_code" = "401"

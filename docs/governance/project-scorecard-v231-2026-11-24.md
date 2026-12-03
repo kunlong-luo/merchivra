@@ -162,3 +162,9 @@ SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION：`70e23b40f16464b2d39058b4f877
 
 SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION：精确基线 `e5710a3e155027e5d3b8b44b0647437985691e85` [快 CI #47085551182](https://github.com/kunlong-luo/merchivra/actions/runs/47085551182) SUCCESS（Java/Next/Compose PASS、完整 PG18 SKIPPED），[独立 Chromium #47085551086](https://github.com/kunlong-luo/merchivra/actions/runs/47085551086) SUCCESS；[专项 #47085550963](https://github.com/kunlong-luo/merchivra/actions/runs/47085550963) FAILURE（local job 144180512092 PASS HTTP/回滚/并发/Docker及宿主 JAR TTY，真实 Chromium mobile keyboard and focus 失败；Redis job 144180512609 缺 CSRF 403且未写库已通过，错误当前密码期望400实际401）。[A3 #47085551052](https://github.com/kunlong-luo/merchivra/actions/runs/47085551052) FAILURE；前序 `dcb442b401c984c6f6d7a81e4ac5acb622eeb4db` [A3 #47084938483](https://github.com/kunlong-luo/merchivra/actions/runs/47084938483) SUCCESS 7/7，仅属前序。历史见[精确快照](https://github.com/kunlong-luo/merchivra/blob/e5710a3e155027e5d3b8b44b0647437985691e85/docs/current-status.md)。本轮代码：`60995dec0f1981578dc810fd1f4cce8b273dc16c` Base UI 初始/返回焦点，`bfe0fd347e54b745b650d770a3a3284c8982a50b` 改密 Controller 预期业务/数据库错误直接无正文响应，`5db1169e9d2725d568b42064d129d027ca0b3cc6` 实际键盘循环及会话负例诊断；新 SHA 尚未通过专项，不将推测当根因。唯一下一动作：复核最新精确 SHA 快 CI、local/Redis 专项及完整 A3，修复实际失败、完成维护者本机安全回执后 VERIFIED 才领取 CFG-06。78/100、R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
 维持 **78/100**（18/20、19/20、10/25、14/15、9/10、8/10）；realizedNetProfit=null、OAuth OFF、#104 NO-GO；未验收不加分。
+
+
+### SEC-PASSWORD-01 A3 负例兼容补充
+
+ 补充：e5710a3e 的 A3 6/7 FAILURE，PG18 job 144182670457 实际完成 V243 等后退出1，后续匿名接口断言无状态输出；尚不能确认具体断言。候选将直接403限制到个人改密端点，其余恢复既有拒绝分派，原有401断言不变并增加脱敏诊断。专项触发补齐安全单测/契约路径，同一提交触发快 CI/专项/A3；不修改财务或数据库迁移。
+维持 **78/100**、#104 NO-GO；新候选必须完整验证，不继承前序 A3。
