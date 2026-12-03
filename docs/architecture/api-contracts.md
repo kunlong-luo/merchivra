@@ -102,3 +102,31 @@
 ## PRODUCT-DESIGN-01 · 多租户/多店铺目标契约（候选）
 
 沿用现有REST版本及OpenAPI/Orval；具体新增端点待原型后对照现有合同，不在此虚构实际路径。所有操作取得服务端可信身份、活动租户、有效授权绑定及资源范围。客户端tenant/shop/marketplace/warehouse仅作请求目标或过滤条件，不能授权。用户任务、导出、下载带授权版本及不可变作用域，授权变更重验；跨租户或旧标签页上下文冲突安全拒绝。列表/计数/汇总/搜索/关联详情使用同范围，字段裁剪；无权资源不泄漏存在性。授权委派与角色变更审计、并发版本/最后Owner校验。独立审核、CSRF、幂等、金额原币与错误脱敏不降级。详见[IAM](tenant-bootstrap.md)及[SEC-002](../security/tenant-enforcement.md)。
+
+
+## PRODUCT-DESIGN-01 · IAM/SHOP接口详细候选（第三轮）
+
+实际接口/源码及差距见 [RTM](../requirements/traceability.md) 第三轮。继续复用现行 Spring Session/CSRF、/auth/me、/auth/active-tenant 与 Springdoc/Orval；下表新增或扩展内容均为待批准合同，非已开放API。旧表中的 /me、JWT等为早期候选，不覆盖现行实现。
+
+| FR | 候选 method/path（/api/v1） | 输入/输出及权限 | 状态与关键负例 |
+|---|---|---|---|
+| SYS-01/05 | GET /auth/me（扩展）；POST /auth/active-tenant（扩展） | userId、activeTenantId、availableTenantIds保留兼容；候选tenantContextVersion、authorizationVersion、能力投影；切换输入目标tenant及预期上下文版本 | 当前选择无效、旧标签页、跨租户拒绝；不得静默改归其他租户 |
+| SYS-03 | GET/POST /instance/tenants；POST /instance/tenants/{id}/suspend 或 /restore | 实例独立权限；名称、首Owner邀请、期望版本；只返实例元数据 | 201/200；重复、最后有效管理边界、未授权403；暂停不删除财务事实 |
+| SYS-01/04 | GET /team/members；GET/POST /team/invitations；POST /team/invitations/{id}/revoke（扩展） | member.read/invite/revoke；明确roleId及grant scope；返回状态、期限，令牌仅签发时展示 | 不允许缺省Owner；超委派403；重复/过期409或统一不可见；幂等且不回显token历史 |
+| SYS-01 | POST /auth/invitations/accept（扩展） | 新用户受保护建立凭据；已有用户须认证且身份匹配后接受，不能提交新密码覆盖旧凭据 | 原token一次性、撤销/过期/已消费拒绝；接受时重验租户及委派 |
+| SYS-01/04 | POST /team/members/{id}/suspend 或 /restore；POST /team/members/{id}/revoke（扩展） | member.update/revoke，expectedVersion，审计原因；仅本租户membership | 其他租户资格不受影响；最后Owner/并发409；撤权旧任务及下载重验 |
+| SYS-04/05 | GET /permissions；GET/POST /roles；PATCH /roles/{id}；GET/POST /team/members/{id}/grants；POST /team/grants/{id}/revoke | role.read/create/update/grant/revoke；明确权限码、资源、字段、可委派集合、版本；预览候选与保存分开 | 角色与资源均同tenant；禁止拼接scope、自提权、未知权限码、旧版本409 |
+| SYS-02 | POST /auth/password（保留）；GET /auth/sessions；POST /auth/sessions/{id}/revoke（候选） | 当前认证主体的会话元数据与撤销；不返回会话ID秘密/凭据；现行CLI恢复保留 | CSRF/旧凭据/旧版本/跨用户拒绝；持久会话注册策略待评审 |
+| SYS-06/07 | 保留域审批API；GET /audit-events（候选） | 对应域approve/review与资格；audit.read、游标/范围/动作筛选 | 自审、越权、历史篡改拒绝；审计不能通过计数/字段泄漏 |
+| SHOP-01 | GET/POST /seller-accounts（扩展）；PATCH /seller-accounts/{id}；POST /seller-accounts/{id}/suspend 或 /archive | shop.read/create/update；displayName/region/expectedVersion；创建保留现有Idempotency-Key | 列表scope过滤；Seller身份不可任意改归；停用阻断新任务，归档不删事实 |
+| SHOP-02 | GET /seller-marketplaces；POST /seller-accounts/{id}/marketplaces（扩展）；PATCH /seller-marketplaces/{id} | shop.read/update；绑定实际region、currency/timezone及版本；状态变更影响任务 | 错region/外租户拒绝，重放不重复，站点不可改归 |
+| SHOP-03 | 保留既有oauth/start/status/audit/verify/revoke/rotate-key及private-authorization系列 | shop.connect/revoke及各独立安全资格；按原协议，不输出秘密；连接版本 | 店铺暂停、授权撤销、旧回调/任务拒绝；真实OFF及外部核验不变 |
+| SHOP-04 | 保留Ads profile/report；独立Ads连接start/status/revoke候选，具体OAuth回调及供应商契约另审 | ads.connect/revoke、独立Profile及scope/连接版本；先授权核证 | 不复用Seller凭据，不虚构已获批API；真实OFF |
+| SHOP-05 | 多店筛选在各领域GET/page请求增加显式资源集合；偏好接口待定 | 服务端取授权交集或拒绝越权显式筛选（错误策略待统一）；列表/计数/导出同口径 | 不允许空集合解释为全租户；混币不无标识合计，旧cursor/上下文409 |
+
+### 请求与授权一致性合同（候选）
+
+- Session仍是身份权威；业务请求携带期望活动租户/上下文版本仅作一致性校验，不能作为授权凭据。首次无选择允许明确引导；已选择失效不得回退。旧客户端兼容路径须逐项审查，敏感写入缺上下文时失败封闭。租户切换更新版本并清理客户端缓存/表单，服务端拒绝旧版本请求；不能只依赖前端取消请求。
+- 变更使用expectedVersion/CAS、明确幂等范围、事务内重验grant及资源归属，资源不存在或无权按统一不可枚举规则处理。任务持久化原tenant/scope/version，提交与下载重验。不得用新授权改归旧任务。已提交事务不承诺撤销。
+- 读取DTO按同一授权裁剪字段；禁止将未授权金额返回0、隐藏字段后仍通过总计/导出泄漏；UNKNOWN是业务数据质量，不是权限。响应携带requestId及机器可读错误；401认证失败、403动作拒绝、404不可枚举、409上下文/版本/幂等冲突，具体错误码需与现行API差异审查。
+- 审核申请与决定使用原证据ID/版本、独立资格和不同actor，原财务/平台门禁继续强制。OpenAPI操作ID、错误schema、前端Orval生成及迁移兼容在实现前评审，不提前创建同名API。

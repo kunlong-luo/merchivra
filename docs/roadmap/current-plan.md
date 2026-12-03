@@ -6,7 +6,7 @@
 
 当前优先项 **IMPLEMENTED_PENDING_VERIFICATION（文档候选待评审与CI）**。先完善需求/架构，再由维护者设计原型；正式多租户、多用户、多店铺和权限。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
 
-交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；逐FR核方法、Service/Repository、迁移、UI、测试证据及未决权限财务政策，维护者签收产品设计后再设计原型，原型签收后才重构。 本轮新增逐FR文件入口矩阵、权限字典、物理约束与页面合同（均候选，不是完整实现审计）。
+交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；在同一PRODUCT-DESIGN-01继续CAT/ORD/INV及相关SYNC逐FR接口/服务/迁移/测试差距，随后采购物流广告、成本财务报表及运营/跨域，维护者评审未决政策及全量合同后才设计原型。本轮SHOP-01～05、SYS-01～07共12项方法级静态审计与API/IAM/SEC/QA候选；其余62项仍入口级，未执行完整测试。
 
 ## 配置维护子队列（维护者批准，2026-12-02）
 

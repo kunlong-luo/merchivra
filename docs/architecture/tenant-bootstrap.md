@@ -105,3 +105,10 @@ erDiagram
 | 只读 | 资源范围内明确选择read | 写、审核、同步、导出和敏感字段 |
 
 模板非自动生效授权。Owner和审核角色不得替代独立主体；同一绑定校验动作、资源及字段；导出和下载须同时具备底层read及字段资格。角色编辑预览差异与受影响成员，版本CAS、审计同事务；禁止自提权、过期版本、最后Owner撤销及直接删除被引用角色。停用提升授权版本，旧会话、任务及下载使用时重验。新增店铺不自动进入指定scope；动态全租户范围待批准。聚合、计数、搜索提示、通知、缓存均不得旁路字段或行过滤；遮罩与UNKNOWN分别呈现。逐动作允许/拒绝/跨店/撤权/并发/导出测试待执行，沿用AC-PD-01～05。RLS及审批资质待G2确认。
+
+
+## 7. 第三轮源码差距与上下文/邀请契约
+
+基线见[RTM第三轮](../requirements/traceability.md)。TenantAccessService.currentTenant/currentReadTenant 在session选择不在allowed集合时取allowed.getFirst并写回；这证明回退行为，尚未证明可利用的越权写入。候选：首次选择与已选失效分开，已选失效或旧上下文返回明确拒绝/重新选择，不迁移原请求；页面显式传预期tenant/contextVersion，服务端以session及DB权限为准。切换、撤权与提交竞态必须验证，不以缓存清理代替安全检查。
+
+LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，accept新建用户/凭据/成员；LocalTeamController缺省invite role为OWNER，前端TeamWorkspace及team.ts只支持OWNER/OPERATOR_READ单店邀请。候选：角色显式选择、默认不授Owner；已有账号需本人认证且身份匹配、token与tenant/角色/scope绑定，原密码不被覆盖；接受时重验发起人委派资格及有效期，成员撤权不影响其他租户。迁移不得将历史单店授权扩大。接口见[API-001](api-contracts.md)，正反例见[QA](../requirements/acceptance.md)。仍PROPOSED，未修改认证代码。

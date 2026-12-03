@@ -72,3 +72,10 @@ Svc --> Audit["审计操作与拒绝（脱敏）"]
 ## 5. 待评审
 
 身份提供方、JWT vs Cookie session、MFA、RLS 是否列为生产硬性标准、日志/缓存数据留存与删除期限。它们依赖 DEC-04/09/11，必须在真正实现认证前经过安全审查。
+
+
+## PRODUCT-DESIGN-01 · 上下文回退与邀请防护增量
+
+源码核查见[RTM第三轮](../requirements/traceability.md)。现有TenantAccessService对失效选择可回退首个allowed租户；目标规则为已有选择失效或期望上下文不一致拒绝，不自动改归。旧标签页、切换并发、撤权后请求及直接API需要同时验证，不将前端缓存清理视为服务端门禁；没有实测攻击证据不称已发生越权。
+
+已有账号接受邀请须认证并匹配token绑定身份，不修改全局密码；缺省角色不应成为Owner；委派、授权版本及范围在接受时重验。具体候选API见[API-001](../architecture/api-contracts.md)。所有新增规则尚未执行。

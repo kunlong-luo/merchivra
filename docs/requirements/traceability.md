@@ -81,6 +81,28 @@
 
 下一轮逐FR核查方法映射、Service/Repository、实际迁移、UI、专属测试及精确执行证据；映射FR末列验收条件与AC-PD-01～12。候选设计与外部真实性分开。参见 [页面合同](../design/navigation-and-page-states.md)、[IAM](../architecture/tenant-bootstrap.md)、[物理模型](../architecture/physical-data-design.md)。
 
+## 第三轮 · SHOP-01～05、SYS-01～07 方法级静态审计（2026-12-04）
+
+基线 [9c921e8fda79](https://github.com/kunlong-luo/merchivra/tree/9c921e8fda796d7661520e4a55a19d9d59cb0af9)。本轮深入12项P0，读取Controller注解/方法、关联Service/SQL、前端及部分测试方法；其余62项保留上轮入口级映射。路径均相对 /api/v1，现有端点和候选端点分列于 [API-001](../architecture/api-contracts.md)。以下是证据与缺口，不是完整覆盖或执行通过；未核代码、实际PG18和外部验收仍NOT_VERIFIED。
+
+| FR | 实际接口及业务证据 | 前端 / 已核或待核测试入口 | 明确差距 |
+|---|---|---|---|
+| FR-SHOP-01 | GET/POST /seller-accounts；SellerAccountController.list 使用currentTenant；LocalSellerSetupService.createAccount 按Idempotency-Key创建、变更重放409 | SellerSetup.tsx；LocalSellerSetupServiceTest.accountReplayReturnsExistingWithoutDuplicateAudit、changedAccountPayloadCannotReuseIdempotencyKey | 生命周期更新/停用/归档、分页与指定店铺管理、跨租户主体冲突 |
+| FR-SHOP-02 | POST /seller-accounts/{accountId}/marketplaces；GET /seller-marketplaces；addMarketplace检查region与tenant，复合冲突去重；MarketplaceReadController.marketplaces以OWNER/OPERATOR_READ SQL过滤 | SellerSetup.tsx；LocalSellerSetupServiceTest.wrongRegionMarketplaceIsRejectedWithoutWrite、repeatedMarketplaceInsertionDoesNotAppendAnotherAuditEvent | 多站点显式grant、站点状态及停用影响；MarketplaceReadControllerTest待深入 |
+| FR-SHOP-03 | POST /seller-accounts/{accountId}/oauth/start、/oauth/verify、/oauth/revoke、/oauth/rotate-key；GET /oauth/status、/oauth/audit；GET /spapi/oauth/login及callback；PrivateSellerController独立status/audit/revoke | SellerConnections.tsx；SellerOauthStateGateTest.forgedCallbackCannotClaimStateOrExchangeCode；其他vault/verification/rotation测试待深入 | 对应权限码、连接与店铺生命周期区别、旧任务撤权fence、真实授权OFF |
+| FR-SHOP-04 | /ads/marketplaces/{marketplaceId}/authorization、/profiles、/reports、/reports/{reportId}/review、/reviewed-costs；AdsReportService.capability返回DISABLED_PENDING_LOCAL_OWNER_AUTHORIZATION，仅MOCK/MANUAL_UNVERIFIED | AdsReportsPanel.tsx（前轮入口）；Ads专属测试待核 | 真实独立Ads授权、Profile权属、收费证据及授权版本 |
+| FR-SHOP-05 | GET /seller-accounts Owner；GET /seller-marketplaces按店铺读取；AuthController.me/active-tenant仅身份/租户选择 | SellerConnections.tsx选单店；TeamWorkspace.tsx选单店；auth.ts | 多店筛选及跨站点汇总、明确动态scope、用户偏好；不把筛选当授权 |
+| FR-SYS-01 | GET /auth/me；POST /auth/active-tenant；GET/POST /team/invitations、GET /team/members、POST /auth/invitations/accept；LocalTeamService.invite/accept拒绝已有local_credential登录名并新建app_user/credential/membership | TeamWorkspace.tsx、lib/team.ts；TenantAccessServiceTest.onlyAllowsSwitchToAuthorizedTenant、revocationDoesNotTrustCachedSessionSelection | 已有用户认证后加入、新租户生命周期、旧上下文拒绝 |
+| FR-SYS-02 | GET /auth/csrf、/auth/me；POST /auth/password；LocalPasswordService复用credential版本；CredentialVersionFilter重验；前端login/logout调用已有路径 | PersonalSecuritySettings.tsx、lib/auth.ts；CredentialVersionFilterTest.outdatedVersionInvalidatesSessionAndNeverInvokesApplication、currentVersionPassesButDatabaseFailureDoesNot | 密码专项已另有合成证据，本机回执仍缺；会话列表/单独撤销、租户授权版本 |
+| FR-SYS-03 | LocalAdminBootstrap.run初始化Owner；未定位实例租户生命周期Controller | 现有配置/CLI路径保留；实例UI/API与备份控制测试待查 | 实例管理员身份及受控租户目录、暂停/恢复；备份恢复不隐含业务读 |
+| FR-SYS-04 | POST /team/invitations（role缺失默认OWNER）、/team/members/{id}/reviewer、/revoke；LocalTeamService仅OWNER/OPERATOR_READ邀请、SECURITY_REVIEWER独立管理 | TeamWorkspace.tsx及team.ts仅两类邀请；LocalTeamServiceTest.neverEnableReviewerInOwnAccountViaClientInput | 自定义角色、授权字典、显式最小权限、可委派范围与授权版本 |
+| FR-SYS-05 | TenantAccessService.currentTenant/currentReadTenant；ReadOnlyStaffGuardFilter白名单；MarketplaceReadController租户/店铺条件 | ReadOnlyStaffGuardFilterTest.staffCanOnlyReachReadOnlyScopedApi、crossTenantOwnerCannotAuthorizePrivilegedStaffTenant | currentTenant/currentReadTenant对失效选择均可回退首个允许租户，须明确上下文/版本；不等同已发现可利用越权。字段/导出/任务统一授权待补 |
+| FR-SYS-06 | OrdersRoleReviewController及FinancesRoleReviewController：申请/approve/reject/revoke；现有独立角色证据链 | SellerConnections.tsx；OrdersRoleReviewServiceTest.reviewerCannotApproveOwnRequest、independentReviewerIsRequiredAndNeverAutoGrantsRole | 跨域审批资格与版本统一；财务专项仍独立，不能以角色合并绕过 |
+| FR-SYS-07 | LocalTeamService写local_team_audit；LocalSellerSetupService写local_setup_audit；V126密码审计；GET /seller-accounts/audit及各连接audit | SellerSetup.tsx、SellerConnections.tsx；LocalSellerSetupServiceTest.accountReplayReturnsExistingWithoutDuplicateAudit | 跨域审计查询、可见范围、拒绝/敏感字段脱敏，其他审计测试待核 |
+
+原有直接JdbcTemplate路径与复合FK复用，不因设计引入新ORM。基线前轮V2/V3/V15/V16/V126物理核查见DATA-003；本轮未审完整迁移。API候选、授权不变量及专项负例见IAM/SEC/QA。后续仍需逐FR对应实际前端、查询/事务、全量测试与运行结果。12项是深入静态审计范围，不能计作实现或验收完成率。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。
