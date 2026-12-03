@@ -164,17 +164,17 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
     <a href="#purchase-stock"><span aria-hidden="true">06</span><strong>本地库存</strong><small>独立流水</small></a>
    </div>
   </nav>
-  <section className="panel full-panel" id="purchase-warehouse" aria-label="本地仓库">
+  <section className="panel" id="purchase-warehouse" aria-label="本地仓库">
    <div className="panel-heading"><div><h2>本地仓库</h2>
     <p>收货时必须选定实际本地仓库；原有未分配仓库的历史收货不会计入仓库流水。</p></div></div>
-   <form className="team-invite-form" onSubmit={addWarehouse}>
-    <label htmlFor="warehouse-code">仓库编号</label>
+   <form className="team-invite-form business-form" onSubmit={addWarehouse}>
+    <div className="business-field"><label htmlFor="warehouse-code">仓库编号</label>
     <input id="warehouse-code" required minLength={2} maxLength={60}
      pattern="[A-Z0-9][A-Z0-9_-]{1,59}" value={warehouseCode}
-     onChange={e=>setWarehouseCode(e.target.value.toUpperCase())}/>
-    <label htmlFor="warehouse-name">仓库名称</label>
+     onChange={e=>setWarehouseCode(e.target.value.toUpperCase())}/></div>
+    <div className="business-field"><label htmlFor="warehouse-name">仓库名称</label>
     <input id="warehouse-name" required minLength={2} maxLength={200}
-     value={warehouseName} onChange={e=>setWarehouseName(e.target.value)}/>
+     value={warehouseName} onChange={e=>setWarehouseName(e.target.value)}/></div>
     <button type="submit" className="primary-button"
      disabled={warehouseCreated.isPending}>建立本地仓库</button>
    </form>
@@ -183,15 +183,15 @@ export default function PurchasingWorkspace({tenantId,currentUserId}:{
     <p className="setup-hint">兼容接口本次读取 {warehouses.data?.length??0} 个仓库（最多 200），
      不代表本租户仓库总数。收货、库存和调拨使用可搜索全库选择器。</p>}
   </section>
-  <section className="panel full-panel" id="purchase-suppliers"><div className="panel-heading"><h2>供应商</h2></div>
-   <form className="team-invite-form" onSubmit={addSupplier}>
-    <label htmlFor="purchase-supplier-code">供应商编号</label>
+  <section className="panel" id="purchase-suppliers"><div className="panel-heading"><h2>供应商</h2></div>
+   <form className="team-invite-form business-form" onSubmit={addSupplier}>
+    <div className="business-field"><label htmlFor="purchase-supplier-code">供应商编号</label>
     <input id="purchase-supplier-code" value={supplierCode}
       onChange={e=>setSupplierCode(e.target.value.toUpperCase())}
-      required pattern="[A-Z0-9][A-Z0-9_-]{1,59}" maxLength={60}/>
-    <label htmlFor="purchase-supplier-name">供应商名称</label>
+      required pattern="[A-Z0-9][A-Z0-9_-]{1,59}" maxLength={60}/></div>
+    <div className="business-field"><label htmlFor="purchase-supplier-name">供应商名称</label>
     <input id="purchase-supplier-name" value={supplierName}
-      onChange={e=>setSupplierName(e.target.value)} minLength={2} maxLength={200} required/>
+      onChange={e=>setSupplierName(e.target.value)} minLength={2} maxLength={200} required/></div>
     <button className="primary-button" type="submit" disabled={supplier.isPending}>
       新建供应商</button>
    </form>

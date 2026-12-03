@@ -8,8 +8,8 @@ import {formatSourceTime} from './lib/core-view'
 function SourceBreakdown({sources}:{sources:BusinessSources}){
  return <span>模拟 {sources.mock} · 未核验 {sources.unverified} · LIVE 来源 {sources.live}</span>
 }
-export default function BusinessOverviewWorkspace({tenantId,onOpenFinance}:{
- tenantId:string;onOpenFinance:()=>void
+export default function BusinessOverviewWorkspace({tenantId,onOpenFinance,onOpenSetup}:{
+ tenantId:string;onOpenFinance:()=>void;onOpenSetup:()=>void
 }){
  const [selectedId,setSelectedId]=useState('')
  const data=useQuery({queryKey:['business-overview-v89',tenantId],
@@ -47,9 +47,10 @@ export default function BusinessOverviewWorkspace({tenantId,onOpenFinance}:{
      {data.data.mixedCurrencies?'检测到不同原始币种：不得直接合并金额。':
       '所有金额仅允许按各自 Marketplace 的 V64 已冻结报告分别查看。'}
     </p>
-    {!list.length?<section className="panel full-panel">
+    {!list.length?<section className="panel workspace-empty" aria-label="站点配置引导">
      <h2>当前租户尚未建立 Marketplace</h2>
-     <p>配置站点后再读取来源质量；不会自动开启 Amazon 授权。</p>
+     <p>先创建本地店铺及站点，再查看经营数据。此操作不会自动开启 Amazon 授权。</p>
+     <button type="button" className="primary-button" onClick={onOpenSetup}>配置店铺与站点</button>
     </section>:<>
      <div className="core-controls">
       <label className="shop-filter" htmlFor="business-marketplace-select">

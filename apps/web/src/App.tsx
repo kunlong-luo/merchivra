@@ -46,6 +46,8 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  const [localView,setLocalView]=useState<View>(()=>pendingOAuth?'connections':initialView)
  const [accountId,setAccountId]=useState(''),[syncMessage,setSyncMessage]=useState('')
  const activeView=resolveWorkbenchView(initialView,localView,routeNavigation,viewer.isOwner,pendingOAuth)
+ // Reset scroll only when the committed module changes, not when queries refresh.
+ useEffect(()=>{if(routeNavigation)window.scrollTo({top:0,left:0,behavior:'instant'})},[activeView,routeNavigation])
  const [fbaFocus,setFbaFocus]=useState<{marketplaceId:string;lineId:string}|null>(null)
  const navigate=(view:View,mode:'push'|'replace'='push')=>{
   // Next only renders the committed path. Vite alone uses local view state.
@@ -138,10 +140,10 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  activeView==='team'&&viewer.isOwner?<TeamWorkspace tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
  activeView==='connections'&&viewer.isOwner?<SellerConnections tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
  activeView==='purchasing'&&viewer.isOwner?<PurchasingWorkspace tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
- activeView==='finance'&&viewer.isOwner?<FinanceWorkspace tenantId={viewer.activeTenantId}/>:
+ activeView==='finance'&&viewer.isOwner?<FinanceWorkspace tenantId={viewer.activeTenantId} onOpenSetup={()=>navigate('core')}/>:
  activeView==='overview'&&viewer.isOwner?
   <BusinessOverviewWorkspace tenantId={viewer.activeTenantId}
-   onOpenFinance={()=>navigate('finance')}/>:
+   onOpenFinance={()=>navigate('finance')} onOpenSetup={()=>navigate('core')}/>:
  overview.isPending?<div className="state-panel"><div className="loading-ring"/><strong>正在读取模拟数据…</strong><p>连接后端 Mock Marketplace Gateway</p></div>:
  overview.isError?<div className="state-panel error-panel" role="alert"><h2>暂时无法加载业务演示</h2><p>{overview.error instanceof Error?overview.error.message:'请检查服务状态及 Mock 配置。'}</p><button className="primary-button" onClick={()=>void overview.refetch()}>重新尝试</button></div>:
  overview.data&&account&&summary?<><div className="section-meta"><span><span className="data-dot"/> {account.name} · {account.marketplaceId} · {account.region}</span><span>模拟数据截止 {timestamp(overview.data.fixtureAsOf)}</span></div>
@@ -178,5 +180,5 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  <Table heads={['任务 ID','结果','快照记录数','完成时间','说明']}>{syncRuns.data.map(r=><tr key={r.id}><td className="strong-cell">{r.id.slice(0,8)}…</td><td>{r.status==='SUCCEEDED'?'已完成':'失败，可重试'}</td><td>{r.fixtureCount}</td><td>{timestamp(r.finishedAt)}</td><td>{r.failureCode??'本地快照写入'}</td></tr>)}</Table>}
  <div className="panel-caption">仅本地演示；不代表真实 Amazon 同步。</div></section>}
  </>:null}
- <footer className="footer"><span>© Merchivra · Pre-alpha</span><span>开发演示 · 不包含真实 Seller 数据</span></footer></div></main></div>
+ <footer className="footer"><span>© Merchivra · Pre-alpha</span><span>{demo?'开发演示 · 不包含真实 Seller 数据':'核心业务工作台 · 数据来源以记录为准'}</span></footer></div></main></div>
 }

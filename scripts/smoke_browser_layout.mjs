@@ -245,6 +245,11 @@ const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2' }
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
+  if(mode==='empty-tenant'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,[])
+  if(mode==='empty-tenant'&&url.pathname==='/api/v1/business-overview')return respond(res,{
+    capturedAt:'2026-12-03T00:00:00Z',sourceSnapshotFrozen:false,financialSourceComplete:false,
+    bankVerified:false,ledgerPosted:false,crossCurrencyTotalsAvailable:false,mixedCurrencies:false,marketplaces:[]
+  })
   // The React core screens have used V86/V87/V88 server-side pages since
   // those versions. Keep the synthetic browser fixture contract in sync; the
   // original uncapped array endpoints below remain for legacy consumers.
@@ -2037,6 +2042,50 @@ async function main() {
         "document.querySelector('.orders-sync-panel')?.scrollIntoView({block:'center'})")
       await screenshot(send,'connected-live-orders-360.png')
     }
+  }
+  if(nextTarget){
+    mode='empty-tenant'
+    const base=new URL(url).origin
+    for(const width of [390,1440]){
+      await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768})
+      await send('Page.navigate',{url:base+'/finance?empty='+width})
+      await waitFor(send,"document.querySelector('.workspace-empty')?.textContent.includes('尚未配置财务站点')",'empty finance onboarding')
+      assert.equal(await evaluate(send,"!!document.querySelector('#fin-key')"),false,'finance form must not mount without a marketplace')
+      await layout(send,width,'empty-finance-'+width)
+      await screenshot(send,'empty-finance-'+width+'.png')
+      await send('Page.navigate',{url:base+'/?empty='+width})
+      await waitFor(send,"document.querySelector('.workspace-empty')?.textContent.includes('当前租户尚未建立 Marketplace')",'empty overview onboarding')
+      assert.ok(await evaluate(send,"document.querySelector('.workspace-empty').getBoundingClientRect().height<270"),'compact overview empty state')
+      await screenshot(send,'empty-overview-'+width+'.png')
+      await evaluate(send,"document.querySelector('.workspace-empty button').click()")
+      await waitFor(send,"location.pathname==='/core'&&document.querySelector('.workspace')?.dataset.workbenchView==='core'",'onboarding opens core setup')
+      await send('Page.navigate',{url:base+'/purchasing?empty='+width})
+      await waitFor(send,"!!document.querySelector('#purchase-warehouse .business-form')",'purchase form mounted')
+      const geometry=await evaluate(send,`(()=>{
+        const a=document.querySelector('#warehouse-code').getBoundingClientRect()
+        const b=document.querySelector('#warehouse-name').getBoundingClientRect()
+        const button=document.querySelector('#purchase-warehouse .primary-button').getBoundingClientRect()
+        return {sameRow:Math.abs(a.top-b.top)<2,buttonWidth:button.width,fieldWidth:a.width}
+      })()`)
+      assert.equal(geometry.sameRow,width>760,'purchase form responsive field grid')
+      if(width>760)assert.ok(geometry.buttonWidth<geometry.fieldWidth,'desktop button must not stretch to field width')
+      await layout(send,width,'purchase-form-'+width)
+      await screenshot(send,'purchase-form-'+width+'.png')
+      await evaluate(send,"window.scrollTo({top:1200,behavior:'instant'})")
+      await waitFor(send,"window.scrollY>200",'long purchase page scroll')
+      assert.ok(await evaluate(send,"Math.abs(document.querySelector('.topbar').getBoundingClientRect().top)<2"),'topbar stays visible on scroll')
+      if(width>760){
+        assert.ok(await evaluate(send,"Math.abs(document.querySelector('.next-ui-sidebar').getBoundingClientRect().top)<2"),'desktop navigation stays visible on scroll')
+        await evaluate(send,"document.querySelector('.next-ui-sidebar a[href=\"/finance\"]').click()")
+      }else{
+        await evaluate(send,"document.querySelector('.next-ui-mobile-trigger').click()")
+        await waitFor(send,"!!document.querySelector('.next-ui-nav-sheet a[href=\"/finance\"]')",'mobile navigation mounted')
+        await evaluate(send,"document.querySelector('.next-ui-nav-sheet a[href=\"/finance\"]').click()")
+      }
+      await waitFor(send,"location.pathname==='/finance'&&document.querySelector('.workspace')?.dataset.workbenchView==='finance'&&window.scrollY<2",'committed route resets scroll')
+      await screenshot(send,'empty-finance-after-navigation-'+width+'.png')
+    }
+    console.log('PASS UI-QUALITY empty tenant, responsive business form, sticky navigation and committed route scroll')
   }
   console.log('Chromium responsive UI smoke PASS (synthetic backend only).')
 }

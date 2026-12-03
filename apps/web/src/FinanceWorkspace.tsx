@@ -33,7 +33,7 @@ function displayOrigin(value:string){return value==='LIVE'?'SP-API 来源（待�
  '人工录入，未经过 Amazon 核验'}
 type FinanceCursor={beforeAt:string;beforeId:string}
 
-export default function FinanceWorkspace({tenantId}:{tenantId:string}){
+export default function FinanceWorkspace({tenantId,onOpenSetup}:{tenantId:string;onOpenSetup:()=>void}){
  const client=useQueryClient()
  const [marketplaceId,setMarketplaceId]=useState('')
  const [cursorStack,setCursorStack]=useState<Array<FinanceCursor|undefined>>([undefined])
@@ -98,8 +98,9 @@ export default function FinanceWorkspace({tenantId}:{tenantId:string}){
    <p>订单预计销售、平台财务交易及最终结算是不同事实。
     仅在各 Marketplace 的原始币种内核算；人工录入、未经核对的费用与结算不会被当作真实到账或净利润。</p>
   </div>
-  {markets.isError?<p className="setup-error" role="alert">{String(markets.error)}</p>:
-   !markets.data?.length?<p className="empty-state">暂无可访问 Marketplace，请先创建本地店铺及站点。</p>:
+  {markets.isPending?<p className="empty-state" role="status">正在读取可访问站点…</p>:
+   markets.isError?<section className="panel workspace-empty" role="alert"><h2>站点读取失败</h2><p>{String(markets.error)}</p><button className="refresh-button" onClick={()=>void markets.refetch()}>重新读取</button></section>:
+   !currentId?<section className="panel workspace-empty" aria-label="站点配置引导"><h2>尚未配置财务站点</h2><p>先创建本地店铺及站点，再查看财务记录或录入待核对事件。不会自动授权 Amazon。</p><button type="button" className="primary-button" onClick={onOpenSetup}>配置店铺与站点</button></section>:
    <div className="core-controls">
     <FinanceMarketplaceFilter options={markets.data} value={currentId}
      onChange={id=>{
@@ -107,6 +108,7 @@ export default function FinanceWorkspace({tenantId}:{tenantId:string}){
       setSelectedEvent('');setSelectedOrder('')
      }}/>
    </div>}
+  {currentId&&<>
   {currentId&&<section className="finance-signal-strip" aria-label="当前站点财务核对状态">
    <div className="finance-signal">
     <span>当前站点原币</span>
@@ -164,33 +166,33 @@ export default function FinanceWorkspace({tenantId}:{tenantId:string}){
    <div className="panel-heading"><div><h2>录入人工待核对事件</h2>
     <p>录入的只是 ERP 未核验参考事实；不会伪装为 SP-API 回执、会计凭证或结算款。</p>
    </div></div>
-   <form className="team-invite-form" onSubmit={submit}>
-    <label htmlFor="fin-key">来源参考编号（需稳定唯一）</label>
+   <form className="team-invite-form business-form" onSubmit={submit}>
+    <div className="business-field"><label htmlFor="fin-key">来源参考编号（需稳定唯一）</label>
     <input id="fin-key" required minLength={8} maxLength={200}
       pattern="[A-Za-z0-9][A-Za-z0-9._:/-]{7,199}" value={eventKey}
-      onChange={e=>setEventKey(e.target.value)} placeholder="MANUAL-2026-001"/>
-    <label htmlFor="fin-category">分类</label>
+      onChange={e=>setEventKey(e.target.value)} placeholder="MANUAL-2026-001"/></div>
+    <div className="business-field"><label htmlFor="fin-category">分类</label>
     <select id="fin-category" value={category} onChange={e=>setCategory(e.target.value)}>
      {Object.entries(categories).map(([code,label])=><option key={code} value={code}>{label}</option>)}
-    </select>
-    <label htmlFor="fin-amount">原币金额（正负号来自原始记录；勿推测费用正负）</label>
+    </select></div>
+    <div className="business-field"><label htmlFor="fin-amount">原币金额（正负号来自原始记录；勿推测费用正负）</label>
     <input id="fin-amount" required inputMode="decimal" value={amount}
       onChange={e=>setAmount(e.target.value)}
-      pattern="-?[0-9]{1,14}(\.[0-9]{1,6})?" placeholder="-2.500000"/>
-    <label htmlFor="fin-currency">币种</label>
+      pattern="-?[0-9]{1,14}(\.[0-9]{1,6})?" placeholder="-2.500000"/></div>
+    <div className="business-field"><label htmlFor="fin-currency">币种</label>
     <select id="fin-currency" value={currency} onChange={e=>setCurrency(e.target.value)}>
      {['USD','EUR','GBP','JPY','CAD','AUD','CNY','MXN','SGD'].map(x=><option key={x}>{x}</option>)}
-    </select>
-    <label htmlFor="fin-date">发生/入账时间（按参考来源）</label>
+    </select></div>
+    <div className="business-field"><label htmlFor="fin-date">发生/入账时间（按参考来源）</label>
     <input id="fin-date" type="datetime-local" value={postedAt}
-      onChange={e=>setPostedAt(e.target.value)} required/>
-    <label htmlFor="fin-type">来源类型</label>
+      onChange={e=>setPostedAt(e.target.value)} required/></div>
+    <div className="business-field"><label htmlFor="fin-type">来源类型</label>
     <input id="fin-type" value={sourceType} maxLength={120}
       pattern="[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}"
-      onChange={e=>setSourceType(e.target.value)} required/>
-    <label htmlFor="fin-order-ref">关联 Amazon 外部订单号（可选，尚未确认匹配）</label>
+      onChange={e=>setSourceType(e.target.value)} required/></div>
+    <div className="business-field"><label htmlFor="fin-order-ref">关联 Amazon 外部订单号（可选，尚未确认匹配）</label>
     <input id="fin-order-ref" value={orderRef} maxLength={160}
-      onChange={e=>setOrderRef(e.target.value)}/>
+      onChange={e=>setOrderRef(e.target.value)}/></div>
     <button className="primary-button" type="submit" disabled={!currentId||!isValid||
      !postedAt||manual.isPending}>保存待核对事件</button>
    </form>
@@ -278,5 +280,6 @@ export default function FinanceWorkspace({tenantId}:{tenantId:string}){
   </section>
   {message&&<p className="panel-caption" role="status">{message}</p>}
   {failure&&<p className="setup-error" role="alert">{failure}</p>}
+  </>}
  </div>
 }
