@@ -176,18 +176,21 @@ class TargetImageEvidenceV160Tests(unittest.TestCase):
 
     def test_runtime_image_labels_and_compose_args_are_wired_for_all_services(self):
         root=Path(__file__).resolve().parents[1]
-        self.assertFalse((root/"apps/web/Dockerfile").exists(),
-                         "Retired authenticated frontend must not return")
-        for path in ("apps/server/Dockerfile","apps/web/Dockerfile.next"):
+        self.assertFalse((root/"apps/web/Dockerfile.next").exists(),
+                         "Retired Next-specific Dockerfile alias must not return")
+        self.assertTrue((root/"apps/web/Dockerfile").is_file())
+        self.assertFalse((root/"apps/web/nginx.conf").exists(),
+                         "Retired authenticated Vite/Nginx frontend must not return")
+        for path in ("apps/server/Dockerfile","apps/web/Dockerfile"):
             with self.subTest(path=path):
                 source=(root/path).read_text()
                 self.assertIn("ARG MERCHIVRA_BUILD_REVISION",source)
                 self.assertIn("org.opencontainers.image.revision",source)
                 self.assertIn("org.opencontainers.image.source",source)
-        for path in ("deploy/compose.yaml","deploy/compose.next.yaml"):
+        for path in ("deploy/compose.yaml","deploy/compose.spark-db.yaml","deploy/compose.next.yaml"):
             with self.subTest(path=path):
                 source=(root/path).read_text()
-                expected=2 if path.endswith("compose.yaml") else 1
+                expected=1 if path.endswith("compose.next.yaml") else 2
                 # The variable also appears inside ${MERCHIVRA_BUILD_REVISION:-}.
                 # Count only YAML keys, not interpolation occurrences.
                 keys = [line for line in source.splitlines()

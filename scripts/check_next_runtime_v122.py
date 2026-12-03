@@ -23,6 +23,12 @@ assert not (ROOT / "apps/web/Dockerfile.next").exists()
 server_image = (ROOT / "apps/server/Dockerfile").read_text()
 assert "HEALTHCHECK " in server_image and "/actuator/health" in server_image
 assert "USER 10001" in server_image
+assert "FROM eclipse-temurin:25-jre-noble" in server_image
+assert "apt-get install -y --no-install-recommends curl" in server_image
+assert "rm -rf /var/lib/apt/lists/*" in server_image
+assert "curl --noproxy '*' --fail --silent --show-error --max-time 3" in server_image
+assert server_image.index("apt-get install") < server_image.index("USER 10001")
+assert "--write-out '%{http_code}'" in server_image and '= 200' in server_image
 assert "sharing=locked" in server_image and "sharing=locked" in node
 assert "HEALTHCHECK " in node and "/workspace/apps/web/healthcheck.cjs" in node
 assert "COPY --from=build --chown=nextjs:nextjs /workspace/apps/web/healthcheck.cjs" in node

@@ -29,7 +29,8 @@ RUN --mount=type=cache,target=/root/.gradle,sharing=locked set -eu; \
     done; \
     exit 1
 
-FROM eclipse-temurin:25-jre
+# Explicit Ubuntu release: the health probe requires an OS package.
+FROM eclipse-temurin:25-jre-noble
 # V160: operator-supplied source claim, never a signature or registry digest.
 ARG MERCHIVRA_BUILD_REVISION=""
 LABEL org.opencontainers.image.source="https://github.com/kunlong-luo/merchivra" \
@@ -37,12 +38,18 @@ LABEL org.opencontainers.image.source="https://github.com/kunlong-luo/merchivra"
 WORKDIR /app
 # Container startup defaults to prod; synthetic Compose explicitly selects test.
 ENV SPRING_PROFILES_ACTIVE=prod
-RUN command -v curl >/dev/null && useradd --system --uid 10001 merchivra
+# Temurin's minimal JRE does not guarantee curl. Install only the probe
+# dependency before switching to the non-root application user.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && command -v curl >/dev/null \
+    && useradd --system --uid 10001 merchivra
 COPY --from=build /build/build/libs/merchivra-server.jar /app/app.jar
 USER 10001
 EXPOSE 8080
 # Private direct Spring Actuator returns 200 only when ready (including DB).
 # Next independently validates identity and the exact Actuator JSON contract.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=6 \
-    CMD test "$(curl --fail --silent --show-error --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${SERVER_PORT:-8080}/actuator/health)" = 200
+    CMD test "$(curl --noproxy '*' --fail --silent --show-error --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${SERVER_PORT:-8080}/actuator/health)" = 200
 ENTRYPOINT ["java","-jar","/app/app.jar"]

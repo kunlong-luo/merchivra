@@ -97,3 +97,5 @@ V258：V256 PG18 job #139053562401 原日志 source_amount ambiguous；追加 V1
 ### CFG-05 · 标准镜像与统一健康契约
 
 快速 CI 验两套 Compose JSON（含 revision、service_healthy、同一镜像脚本、prod bundled Redis 密码挑战）和 V153–155 原30用例：读取实际 Compose 选中的 healthcheck.cjs 源码执行，不减少旧正反例；镜像实际拷贝与启动、真实 Next/PG18 和 HTTPS canary 由完整 A3、Redis 工作流实际验证。原有依赖 429 有界重试及冻结版本不变；不因缓存存在或源标签宣称镜像认证、生产验证。
+
+CFG-05 r1 精确 SHA `d2a6da35584b50d4826cbeccb16e6ae86c2731a7` 的快 CI/Redis/A3 失败原因见现行计划：Temurin JRE 缺 curl（Docker 构建 exit 127），旧 `check_frontend_stack.mjs` 读取已退役路径，V160 镜像测试仍断言标准 Dockerfile 不存在。修复采用明确 Ubuntu noble 基础镜像及最小 curl 安装（[Docker 官方 apt 实践](https://docs.docker.com/build/building/best-practices/)），迁移两个实际失败的守卫，新增 shared OCI revision 断言；未取消任何验收，原 A3 r1 已通过的 PG18/Java 不算新 SHA 的证明。r2 新 SHA 验收必须实际构建两个镜像、检查非 root 与健康状态、原安全回归。
