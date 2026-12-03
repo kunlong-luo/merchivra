@@ -46,21 +46,19 @@ spring:
   application:
     name: merchivra-server
   datasource:
-    # Full JDBC URL is optional; keep split DB_* inputs for existing Compose/CI.
-    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:merchivra}}
+    # No implicit business database for an unrecognized profile. dev/test/prod own their endpoints.
+    url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:1}/${DB_NAME:merchivra_test}}"
     username: ${DB_USER:merchivra}
-    # Public test default; Docker supplies the required deployment password.
-    password: ${DB_PASSWORD:merchivra}
+    password: ${DB_PASSWORD:}
   flyway:
     enabled: true
     validate-on-migrate: true
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:1}
       database: ${REDIS_DATABASE:0}
-      # Public test default; deployment settings override explicitly.
-      password: ${REDIS_PASSWORD:redis123456}
+      password: ${REDIS_PASSWORD:}
       timeout: 2s
       connect-timeout: 2s
     repositories:
@@ -112,9 +110,9 @@ merchivra:
   demo:
     enabled: ${DEMO_ENABLED:false}
   bootstrap:
-    # Public disposable test login only; Compose explicitly overrides these values.
-    username: ${BOOTSTRAP_USERNAME:admin}
-    password: ${BOOTSTRAP_PASSWORD:MerchivraTest2026}
+    # No default account outside the isolated test profile.
+    username: ${BOOTSTRAP_USERNAME:}
+    password: ${BOOTSTRAP_PASSWORD:}
     tenant-name: ${BOOTSTRAP_TENANT_NAME:Merchivra}
 
   spapi:

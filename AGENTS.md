@@ -22,6 +22,8 @@
 
 - 2026-12-03 维护者批准 dev/test/prod：dev 为本机默认（8081/3001，现有 merchivra PostgreSQL 5432、Redis6379）；test 隔离合成测试必须显式 TEST_DB_URL（否则127.0.0.1:1/merchivra_test），TEST_REDIS_HOST/PORT 默认不可用端口1；prod 为正式运行候选（8080/3000，私有凭据、Secure Cookie、非 Demo、AV 必需、写入关闭）。内置合成 Compose test、共享 spark-db Compose dev（8080）、生产覆盖 prod。V222 用 test+显式开关及原精确 CI 身份核验。Profile 不新增服务、不代表生产许可；真实授权默认 OFF，R0/R1 为业务验收阶段。 不提交真实密码。2026-12-03 维护者确认：dev 的 DB_PASSWORD、REDIS_PASSWORD、BOOTSTRAP_USERNAME/PASSWORD 默认空，REDIS_DATABASE 默认0；取消 LOCAL_ 兼容变量，不修改服务认证或提交真实密码。已有密码仍须显式注入。test 保留隔离地址及合成默认值，prod 保留无默认密码及安全门禁。
 
+- 2026-12-03 维护者要求按官方配置建议整理，先后端 CFG-04、再前端 CFG-03；先完成当前 Profile 验收。公共 YAML 不放公开测试密码或默认管理员，不默认连接业务数据库；保留短名输入、现有 dev 端口与业务安全门禁。官方选项按实际适用性采纳，禁止盲目升级或重构，详见现行计划。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。

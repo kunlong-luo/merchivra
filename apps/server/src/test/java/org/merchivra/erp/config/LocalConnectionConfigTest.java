@@ -40,11 +40,11 @@ class LocalConnectionConfigTest {
         for (var source : loader.load("base", new ClassPathResource("application.yml"))) {
             sources.addLast(source);
         }
-        sources.addFirst(new MapPropertySource("localSecrets", Map.of("LOCAL_DB_PASSWORD", "synthetic-local", "LOCAL_REDIS_PASSWORD", "synthetic-dev-redis")));
+        sources.addFirst(new MapPropertySource("devSecrets", Map.of("DB_PASSWORD", "synthetic-dev-db", "REDIS_PASSWORD", "synthetic-dev-redis")));
         var config = new PropertySourcesPropertyResolver(sources);
         assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", config.getProperty("spring.datasource.url"));
         assertEquals("merchivra", config.getProperty("spring.datasource.username"));
-        assertEquals("synthetic-local", config.getProperty("spring.datasource.password"));
+        assertEquals("synthetic-dev-db", config.getProperty("spring.datasource.password"));
         assertEquals("127.0.0.1", config.getProperty("spring.data.redis.host"));
         assertEquals("6379", config.getProperty("spring.data.redis.port"));
         assertEquals("synthetic-dev-redis", config.getProperty("spring.data.redis.password"));
@@ -56,14 +56,15 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void baseConfigurationProvidesRequestedPublicTestDefaults() throws IOException {
+    void baseConfigurationHasNoImplicitBusinessConnectionOrTestCredentials() throws IOException {
         var config = resolver(Map.of());
-        assertEquals("merchivra", config.getProperty("spring.datasource.password"));
-        assertEquals("redis123456", config.getProperty("spring.data.redis.password"));
+        assertEquals("jdbc:postgresql://127.0.0.1:1/merchivra_test", config.getProperty("spring.datasource.url"));
+        assertEquals("1", config.getProperty("spring.data.redis.port"));
+        assertEquals("", config.getProperty("spring.datasource.password"));
+        assertEquals("", config.getProperty("spring.data.redis.password"));
         assertEquals("127.0.0.1", config.getProperty("server.address"));
-        assertEquals("admin", config.getProperty("merchivra.bootstrap.username"));
-        assertEquals("MerchivraTest2026", config.getProperty("merchivra.bootstrap.password"));
-        org.junit.jupiter.api.Assertions.assertTrue(config.getProperty("merchivra.bootstrap.password").length() >= 16);
+        assertEquals("", config.getProperty("merchivra.bootstrap.username"));
+        assertEquals("", config.getProperty("merchivra.bootstrap.password"));
         assertEquals("Merchivra", config.getProperty("merchivra.bootstrap.tenant-name"));
     }
 
@@ -102,6 +103,8 @@ class LocalConnectionConfigTest {
             try (var in = new ClassPathResource(resource).getInputStream()) {
                 String yaml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                 org.junit.jupiter.api.Assertions.assertFalse(yaml.contains("MERCHIVRA_"));
+                org.junit.jupiter.api.Assertions.assertFalse(yaml.contains("${LOCAL_"));
+                org.junit.jupiter.api.Assertions.assertFalse(yaml.contains("${R1_"));
             }
         }
     }
@@ -210,6 +213,9 @@ class LocalConnectionConfigTest {
             var env = ctx.getEnvironment();
             assertEquals("jdbc:postgresql://127.0.0.1:1/merchivra_test", env.getProperty("spring.datasource.url"));
             assertEquals("merchivra_test", env.getProperty("spring.datasource.username"));
+            assertEquals("synthetic-test-only", env.getProperty("spring.datasource.password"));
+            assertEquals("admin", env.getProperty("merchivra.bootstrap.username"));
+            assertTrue(env.getProperty("merchivra.bootstrap.password").length() >= 16);
             assertEquals("1", env.getProperty("spring.data.redis.port"));
             assertEquals("false", env.getProperty("merchivra.spapi.enabled"));
         }

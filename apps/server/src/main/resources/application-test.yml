@@ -10,6 +10,11 @@ spring:
       host: ${TEST_REDIS_HOST:127.0.0.1}
       port: ${TEST_REDIS_PORT:1}
       password: ${REDIS_PASSWORD:}
+merchivra:
+  bootstrap:
+    # Existing synthetic login fixture, never inherited by dev/prod.
+    username: ${BOOTSTRAP_USERNAME:admin}
+    password: ${BOOTSTRAP_PASSWORD:MerchivraTest2026}
 server:
   port: ${SERVER_PORT:8080}
 # Common opt-in flags retain existing synthetic harness behavior.

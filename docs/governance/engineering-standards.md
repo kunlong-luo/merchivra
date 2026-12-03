@@ -36,7 +36,7 @@
 
 ### 后端配置命名
 
-Spring Boot 原生属性遵循框架命名，内部业务属性保留 `merchivra.*` 命名空间；宿主机外部变量优先用领域前缀（`DB_*`、`REDIS_*`、`SPAPI_*`、`EVIDENCE_AV_*`），单位后缀明确，布尔名表达实际开关。后端 YAML 只保留短名；Docker Compose 保持既有宿主机输入契约并显式映射至短名，CI 的运行时输入同样按短名注入，生产检查拒绝残留的旧容器变量。不得混用宿主机旧名与短名。不要为简化命名而重命名内部 Spring 属性、修改安全默认值或提交真实凭据。本机使用原生 active profile，local/R1 凭据经独立本机环境变量注入；既有 `config/private/` YAML 可显式通过 SPRING_CONFIG_ADDITIONAL_LOCATION 加载（Git/Docker 排除），不再强制导入或依赖工作目录，秘密不进 resources/JAR。具体入口见[开发指南](../development.md)。
+Spring Boot 原生属性遵循框架命名，内部业务属性保留 `merchivra.*` 命名空间；宿主机外部变量优先用领域前缀（`DB_*`、`REDIS_*`、`SPAPI_*`、`EVIDENCE_AV_*`），单位后缀明确，布尔名表达实际开关。后端 YAML 只保留短名；Docker Compose 保持既有宿主机输入契约并显式映射至短名，CI 的运行时输入同样按短名注入，生产检查拒绝残留的旧容器变量。不得混用宿主机旧名与短名。不要为简化命名而重命名内部 Spring 属性、修改安全默认值或提交真实凭据。公共 YAML 不得含公开测试密码或默认管理员，未知 Profile 不默认连接业务库；合成登录只在 test。后端配置及 Gradle 优先于前端 Next/TS 整理，采用官方配置建议与精确 CI 回归；具体顺序见现行计划。本机使用原生 active dev profile，凭据由短名环境变量注入；既有 `config/private/` YAML 可显式通过 SPRING_CONFIG_ADDITIONAL_LOCATION 加载（Git/Docker 排除），不再强制导入或依赖工作目录，秘密不进 resources/JAR。具体入口见[开发指南](../development.md)。
 
 ## 3. 日常工作流程（仅 main）
 
