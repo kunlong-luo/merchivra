@@ -327,6 +327,8 @@ jobs:
           python3 scripts/check_lot_query_plans_v135.py --self-test
       - name: Next-only runtime image and private health contract
         run: python3 scripts/check_next_runtime_v122.py
+      - name: Verify CFG-04C environment template and actual Compose mappings
+        run: python3 scripts/check_env_contract_cfg04c.py
       - name: Validate both documented deployment modes without using real databases
         shell: bash
         run: |

@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   redis:
-    # Not used by current Spring Boot code. Opt-in only, to keep the default
+    # Used only with explicit session/quota/health opt-ins. Keep the default
     # local stack to three services: postgres + server + web.
     profiles: ['optional-cache']
     image: redis:8.10.1-alpine
@@ -48,6 +48,11 @@ services:
       DB_NAME: merchivra
       DB_USER: merchivra
       DB_PASSWORD: ${MERCHIVRA_DB_PASSWORD:?Set MERCHIVRA_DB_PASSWORD in .env}
+      # Timing inputs do not enable their schedulers; feature defaults remain OFF.
+      OPS_SCAN_INTERVAL_MS: ${MERCHIVRA_OPS_SCAN_INTERVAL_MS:-900000}
+      OPS_LOW_STOCK_THRESHOLD: ${MERCHIVRA_OPS_LOW_STOCK_THRESHOLD:-3}
+      CATALOG_SYNC_SCHEDULER_MS: ${MERCHIVRA_CATALOG_SYNC_SCHEDULER_MS:-10000}
+      FINANCES_SYNC_SCHEDULER_MS: ${MERCHIVRA_FINANCES_SYNC_SCHEDULER_MS:-60000}
       TEAM_ENABLED: ${MERCHIVRA_TEAM_ENABLED:-false}
       REDIS_HOST: redis
       REDIS_PORT: '6379'

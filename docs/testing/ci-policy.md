@@ -66,7 +66,11 @@ python3 scripts/check_next_runtime_v122.py
 
 ### CFG-04B · Maven Central 暂态下载失败
 
-精确代码 `51a3911f6934cb7cf76bd88f7a179678860779a6`，完整 A3 #47025854736 attempt=1 PG18 job #143978495871 在 compileJava 的官方依赖仓库 HTTP 429 失败，未进入应用启动；快 CI 成功不能代替完整 A3。仅通过 Actions 重跑失败 jobs，原 SHA attempt=2 尚运行，保留每次 attempt 的记录，不新增自动镜像回退、不改依赖版本、不关闭任何测试。下一次先确认该 run 的最终结论及精确 SHA，再推进后续任务。若重复出现暂态故障，按实际日志评估独立、有界、仅下载阶段的重试措施；应用/迁移/断言失败不得当作仓库故障重试。
+精确代码 `51a3911f6934cb7cf76bd88f7a179678860779a6`，完整 A3 #47025854736 attempt=1 PG18 job #143978495871 在 compileJava 的官方依赖仓库 HTTP 429 失败，未进入应用启动；快 CI 成功不能代替完整 A3。仅通过 Actions 重跑失败 jobs，原 SHA attempt=2 已 SUCCESS（7/7，PG18 #143985247770），保留每次 attempt 的记录，不新增自动镜像回退、不改依赖版本、不关闭任何测试。已确认该 SHA 最终通过，CFG-04B 关闭。若重复出现暂态故障，按实际日志评估独立、有界、仅下载阶段的重试措施；应用/迁移/断言失败不得当作仓库故障重试。
+
+### CFG-04C · 环境变量契约双层验收
+
+快 CI 运行 scripts/check_env_contract_cfg04c.py：静态比较 `.env.example` 与五份 Compose 插值变量，使用临时合成 .env（剔除继承项目变量）解析实际 Compose JSON，验证三种 Profile、两套 prod overlay、安全固定值、时序参数及无 AUTH Redis 边界；不启动服务、不打印配置。Java ConfigData 单测补充短名实际解析与 dev 固定项挑战。配置变动适用完整 A3，不等同真实验收。
 
 ### V251 · 完整 PG18 脚本维护
 

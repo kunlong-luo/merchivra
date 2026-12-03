@@ -121,7 +121,7 @@ cp .env.example .env
 # MERCHIVRA_DB_PASSWORD=<B2 中为 merchivra 角色设置的专用密码>
 # MERCHIVRA_BOOTSTRAP_USERNAME=<你的本地管理员账号>
 # MERCHIVRA_BOOTSTRAP_PASSWORD=<至少 16 位的管理员密码>
-# MERCHIVRA_DEMO_ENABLED=false   # 可选；只在本地虚构演示时改为 true
+# shared dev 固定 Demo OFF，不提供普通 .env 开启开关
 
 docker compose --env-file .env -f deploy/compose.spark-db.yaml config -q
 docker compose --env-file .env -f deploy/compose.spark-db.yaml up -d --build
@@ -146,7 +146,7 @@ docker exec spark-postgres psql -U root -d merchivra -Atc \
 
 ### B4. 使用独立前后端进程进行开发（共享同一数据库）
 
-需要 Java **25**、Gradle Wrapper **9.2.1**、Node.js **24.11+**、**pnpm 12.20.0**（以及正在运行的 spark-db PostgreSQL 18）：
+需要 Java **25**、Gradle Wrapper **9.2.1**、Node.js **24.11+**、**pnpm 12.23.0**（以及正在运行的 spark-db PostgreSQL 18）：
 
 在终端 A 配置后端环境（变量仅供示例，密码请在本地安全注入）：
 
@@ -260,4 +260,4 @@ React 19 前端**已经实现并构建成功**，有实际登录/会话、核心
 
 ## 可选 Redis 8 接入（V54）
 
-现在不必新增 Docker 容器即可复用 `spark-redis`：将 `.env` 中 `MERCHIVRA_REDIS_PASSWORD` 设置为已有 `spark-db` 中的 Redis 密码，启用 `MERCHIVRA_REDIS_SESSIONS_ENABLED=true` 和（需要正式 Amazon 限流时）`MERCHIVRA_SPAPI_RATE_LIMIT_ENABLED=true`。不会自动修改 `spark-db` 的 `allkeys-lru` 全局策略，不得把共享 Redis 当成已经通过生产会话/配额认证。注意打开 Redis Session 后首次需重新登录；Redis 连接故障必须失败而非自动退回本机会话。完整说明和 Redis 8 实际容器验收见 [V54 Redis 指南](redis-session-spapi-v53.md)。
+现在不必新增 Docker 容器即可复用 `spark-redis`：将私有 `.env` 中 `MERCHIVRA_REDIS_PASSWORD` 设置为现有密码，`MERCHIVRA_REDIS_HEALTH_ENABLED=true` 可用于 R0 连通性检查；默认 shared dev 固定 Redis Session/限流 OFF，普通 `.env` 的 `MERCHIVRA_REDIS_SESSIONS_ENABLED` / `MERCHIVRA_SPAPI_RATE_LIMIT_ENABLED` 不传入该模式，不再提供启用教程。隔离合成测试可用 bundled test 的 opt-in，真实使用须另获批准并满足独立认证、隔离、noeviction，禁止改变共享 Redis 全局策略。Redis 连接故障不得自动退回可信本机会话。完整说明和 Redis 8 实际容器验收见 [V54 Redis 指南](redis-session-spapi-v53.md)。

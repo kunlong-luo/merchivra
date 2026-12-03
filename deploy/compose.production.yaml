@@ -6,6 +6,12 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: 'prod'
       DEMO_ENABLED: 'false'
+      # Preserve explicitly reviewed prod settings on either base; all default OFF.
+      TEAM_ENABLED: ${MERCHIVRA_TEAM_ENABLED:-false}
+      BOOTSTRAP_TENANT_NAME: ${MERCHIVRA_BOOTSTRAP_TENANT_NAME:-Merchivra Workspace}
+      REDIS_SESSIONS_ENABLED: ${MERCHIVRA_REDIS_SESSIONS_ENABLED:-false}
+      SPAPI_RATE_LIMIT_ENABLED: ${MERCHIVRA_SPAPI_RATE_LIMIT_ENABLED:-false}
+      # Bundled unauthenticated Redis is synthetic-only. No production auth is provisioned here.
       # V137: required private original scan before any DB BYTEA insert.
       # Ops must supply an internal-only clamd hostname/network, not public TCP.
       # Blank host intentionally makes Spring startup fail closed.
@@ -13,6 +19,7 @@ services:
       EVIDENCE_AV_HOST: ${EVIDENCE_AV_HOST:-}
       EVIDENCE_AV_PORT: ${MERCHIVRA_EVIDENCE_AV_PORT:-3310}
       SESSION_COOKIE_SECURE: 'true'
+      SPAPI_OAUTH_ENABLED: ${MERCHIVRA_SPAPI_OAUTH_ENABLED:-false}
       SPAPI_ENABLED: ${MERCHIVRA_SPAPI_ENABLED:-false}
       SPAPI_SANDBOX: ${MERCHIVRA_SPAPI_SANDBOX:-true}
       SPAPI_ALLOW_WRITES: 'false'
@@ -26,3 +33,9 @@ services:
       ORDERS_SYNC_ENABLED: ${MERCHIVRA_ORDERS_SYNC_ENABLED:-false}
       ORDERS_SYNC_MODE: ${MERCHIVRA_ORDERS_SYNC_MODE:-MOCK}
       ORDERS_SYNC_LIVE_APPROVED: ${MERCHIVRA_ORDERS_SYNC_LIVE_APPROVED:-false}
+      ORDERS_SYNC_SCHEDULER_ENABLED: ${MERCHIVRA_ORDERS_SYNC_SCHEDULER_ENABLED:-false}
+      OPS_SCHEDULER_ENABLED: ${MERCHIVRA_OPS_SCHEDULER_ENABLED:-false}
+      CATALOG_SYNC_ENABLED: ${MERCHIVRA_CATALOG_SYNC_ENABLED:-false}
+      CATALOG_SYNC_SCHEDULER_ENABLED: ${MERCHIVRA_CATALOG_SYNC_SCHEDULER_ENABLED:-false}
+      FINANCES_SYNC_ENABLED: ${MERCHIVRA_FINANCES_SYNC_ENABLED:-false}
+      FINANCES_SYNC_SCHEDULER_ENABLED: ${MERCHIVRA_FINANCES_SYNC_SCHEDULER_ENABLED:-false}

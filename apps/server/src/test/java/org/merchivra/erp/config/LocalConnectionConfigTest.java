@@ -323,4 +323,54 @@ class LocalConnectionConfigTest {
             }
         }
     }
+    @Test
+    void composeShortTimingInputsBindWithoutEnablingSchedulers() {
+        for (String profile : new String[]{"dev", "test", "prod"}) {
+            try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                    "--spring.profiles.active=" + profile,
+                    "--DB_PASSWORD=synthetic-db", "--REDIS_PASSWORD=synthetic-redis",
+                    "--OPS_SCAN_INTERVAL_MS=123456", "--OPS_LOW_STOCK_THRESHOLD=7",
+                    "--CATALOG_SYNC_SCHEDULER_MS=22000", "--FINANCES_SYNC_SCHEDULER_MS=45000")) {
+                var env = ctx.getEnvironment();
+                assertEquals("123456", env.getProperty("merchivra.operations.scan-interval-ms"));
+                assertEquals("7", env.getProperty("merchivra.operations.low-stock-threshold"));
+                assertEquals("22000", env.getProperty("merchivra.catalog-sync.scheduler-ms"));
+                assertEquals("45000", env.getProperty("merchivra.finances-sync.scheduler-ms"));
+                for (String gate : new String[]{"merchivra.operations.scheduler-enabled",
+                        "merchivra.catalog-sync.enabled", "merchivra.catalog-sync.scheduler-enabled",
+                        "merchivra.finances-sync.enabled", "merchivra.finances-sync.scheduler-enabled",
+                        "merchivra.spapi.enabled", "merchivra.spapi.oauth.enabled"}) {
+                    assertEquals("false", env.getProperty(gate), gate);
+                }
+            }
+        }
+    }
+
+    @Test
+    void ordinaryShortVariablesCannotOverrideSharedDevFixedProfileValues() {
+        try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                "--spring.profiles.active=dev", "--DEMO_ENABLED=true", "--TEAM_ENABLED=true",
+                "--REDIS_SESSIONS_ENABLED=true", "--SPAPI_RATE_LIMIT_ENABLED=true",
+                "--SPAPI_ENABLED=true", "--SPAPI_OAUTH_ENABLED=true", "--SPAPI_SANDBOX=false",
+                "--SPAPI_ALLOW_WRITES=true", "--ORDERS_SYNC_ENABLED=true", "--ORDERS_SYNC_MODE=LIVE",
+                "--ORDERS_SYNC_LIVE_APPROVED=true", "--ORDERS_SYNC_SCHEDULER_ENABLED=true",
+                "--OPS_SCHEDULER_ENABLED=true", "--CATALOG_SYNC_ENABLED=true",
+                "--CATALOG_SYNC_SCHEDULER_ENABLED=true", "--FINANCES_SYNC_ENABLED=true",
+                "--FINANCES_SYNC_SCHEDULER_ENABLED=true", "--BOOTSTRAP_TENANT_NAME=ignored")) {
+            var env = ctx.getEnvironment();
+            for (String gate : new String[]{"merchivra.demo.enabled", "merchivra.team.enabled",
+                    "merchivra.redis.sessions-enabled", "merchivra.spapi.rate-limit.enabled",
+                    "merchivra.spapi.enabled", "merchivra.spapi.oauth.enabled", "merchivra.spapi.allow-writes",
+                    "merchivra.orders-sync.enabled", "merchivra.orders-sync.live-approved",
+                    "merchivra.orders-sync.scheduler-enabled", "merchivra.operations.scheduler-enabled",
+                    "merchivra.catalog-sync.enabled", "merchivra.catalog-sync.scheduler-enabled",
+                    "merchivra.finances-sync.enabled", "merchivra.finances-sync.scheduler-enabled"}) {
+                assertEquals("false", env.getProperty(gate), gate);
+            }
+            assertEquals("true", env.getProperty("merchivra.spapi.sandbox"));
+            assertEquals("MOCK", env.getProperty("merchivra.orders-sync.mode"));
+            assertEquals("Merchivra", env.getProperty("merchivra.bootstrap.tenant-name"));
+        }
+    }
+
 }

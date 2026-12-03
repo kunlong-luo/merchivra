@@ -4,6 +4,8 @@
 
 ## 服务数量与复用你现有的 spark-db
 
+> 2026-12-03 CFG-04C 说明：以下 V53/V54 历史开关教程不能直接用于当前 shared dev。该模式固定 Session/限流 OFF，普通 `.env` 中的 MERCHIVRA_REDIS_SESSIONS_ENABLED/SPAPI_RATE_LIMIT_ENABLED 不会传入；只允许无真实材料/出站 R0 的连接检查。现行配置见 [开发指南](../development.md) 与 [INT-005](../integrations/private-seller-import.md)。隔离合成 Redis 验收使用 bundled test；prod 必须独立证明认证、隔离及实际安全前置。下文保留历史实现与验收，不是启用真实功能授权。
+
 仍然是 **Merchivra 前端 Nginx + Java 后端两个新容器**；后端连接你已经有的 `spark-postgres` 和 `spark-redis`，两者都在 `spark-iot-net`。它们不由 Merchivra Compose 启停或卸载。
 
 - 当前 `spark-db`：Redis 8，容器名 `spark-redis`，容器内端口 `6379`，`--requirepass` 密码由你原 `spark-db` 的 `REDIS_PASSWORD` 定义。
