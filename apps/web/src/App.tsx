@@ -138,7 +138,7 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
   <CoreWorkspace key={routeNavigation?activeView:'legacy-core'} tenantId={viewer.activeTenantId} isOwner={viewer.isOwner}
    initialSection={activeView==='orders'?'orders':
     activeView==='inventory'?'inventory':'listings'}
-   onSectionNavigate={routeNavigation?(section)=>navigate(({
+   onSectionNavigate={routeNavigation&&viewer.isOwner?(section)=>navigate(({
     listings:'catalog',orders:'orders',inventory:'inventory'
    } as const)[section]):undefined}
    focusException={!routeNavigation||activeView==='inventory'?fbaFocus:null}/>:
