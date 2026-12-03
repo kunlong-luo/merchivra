@@ -85,7 +85,9 @@ missing_csrf = change(a, original, password(), None)
 # Record only status/version/count; never response body or cookie/token.
 assert state() == "1:0", ("Missing CSRF must not mutate credential/audit",missing_csrf)
 expect_code("missing CSRF",missing_csrf,403)
+expect_code("session A after missing CSRF",call(a,"me")[0],200)
 expect_code("wrong current password",change(a, password(), password(), ta),400)
+expect_code("session A after wrong password",call(a,"me")[0],200)
 expect_code("72 byte boundary",change(a, original, "密"*25, ta),400)
 expect_code("same password",change(a, original, original, ta),400)
 assert state() == "1:0"
@@ -206,7 +208,7 @@ result=subprocess.run(["node","scripts/smoke_personal_password_browser.mjs"],
     text=True,capture_output=True,timeout=210)
 if result.returncode!=0:
     # Allow only enumerated, secret-free stage labels from the browser smoke.
-    match=re.search(r"Personal security browser smoke failed at stage: (chrome startup|real login|mobile keyboard and focus|desktop form and mismatch|actual password mutation and cache boundary)",result.stderr)
+    match=re.search(r"Personal security browser smoke failed at stage: (chrome startup|real login|mobile keyboard open|mobile dialog bounds|mobile initial focus|mobile forward tab cycle|mobile reverse tab cycle|mobile escape and focus return|desktop form and mismatch|actual password mutation and cache boundary)",result.stderr)
     raise AssertionError("Real browser personal security journey failed at "+(match.group(1) if match else "startup/unknown"))
 assert "PASS personal security real Chromium" in result.stdout
 assert state()=="5:4"

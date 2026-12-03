@@ -68,12 +68,16 @@ try{
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});
    input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return true})()`)
  }
- const key=async key=>{
-  const code=key==='Tab'?'Tab':'Escape'
-  const windowsVirtualKeyCode=key==='Tab'?9:27
-  await command('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode})
-  await command('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode})
+ const key=async(key,shift=false)=>{
+  const windowsVirtualKeyCode={Tab:9,Escape:27,Enter:13}[key]
+  assert.ok(windowsVirtualKeyCode)
+  const fields={key,code:key,windowsVirtualKeyCode,nativeVirtualKeyCode:windowsVirtualKeyCode,
+   modifiers:shift?8:0}
+  await command('Input.dispatchKeyEvent',{type:'rawKeyDown',...fields})
+  await command('Input.dispatchKeyEvent',{type:'keyUp',...fields})
  }
+ const focused=selector=>evaluate('document.activeElement === document.querySelector('+JSON.stringify(selector)+')')
+ const focusWithin=()=>evaluate("Boolean(document.querySelector('.personal-security-dialog')?.contains(document.activeElement))")
  stage='real login'
  await command('Page.enable')
  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
@@ -83,16 +87,32 @@ try{
  await fill('#auth-password',credentials.current)
  await click('.auth-card button[type=submit]')
  await wait('.personal-security-trigger')
- stage='mobile keyboard and focus'
- await click('.personal-security-trigger')
+ stage='mobile keyboard open'
+ await command('Page.bringToFront')
+ await evaluate("document.querySelector('.personal-security-trigger').focus();true")
+ await until(()=>focused('.personal-security-trigger'))
+ await key('Enter')
  await wait('.personal-security-dialog')
- assert.ok(await evaluate(`(()=>{const r=document.querySelector('.personal-security-dialog').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})()`))
- for(let i=0;i<8;i++){
+ stage='mobile dialog bounds'
+ assert.ok(await evaluate(`(()=>{const r=document.querySelector('.personal-security-dialog').getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1})()`))
+ stage='mobile initial focus'
+ await until(()=>focused('#personal-current-password'),5000)
+ const order=['#personal-current-password','#personal-new-password','#personal-confirm-password',
+  '.personal-security-actions button:first-child','.personal-security-actions button[type=submit]']
+ stage='mobile forward tab cycle'
+ for(let i=1;i<=order.length;i++){
   await key('Tab')
-  assert.ok(await evaluate("document.querySelector('.personal-security-dialog').contains(document.activeElement)"))
+  await until(()=>focused(order[i%order.length]),3000)
+  assert.ok(await focusWithin())
  }
+ stage='mobile reverse tab cycle'
+ await key('Tab',true)
+ await until(()=>focused(order[order.length-1]),3000)
+ assert.ok(await focusWithin())
+ stage='mobile escape and focus return'
  await key('Escape')
  await until(async()=>!(await query('.personal-security-dialog')))
+ await until(()=>focused('.personal-security-trigger'),5000)
  stage='desktop form and mismatch'
  await command('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false})
  await click('.personal-security-trigger')
