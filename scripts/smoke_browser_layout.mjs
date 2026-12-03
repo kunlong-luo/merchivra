@@ -1034,6 +1034,34 @@ async function verifyMenuContent(send,base){
     await evaluate(send,"history.forward()")
     await waitFor(send,ready(cases.at(-1)),'menu history forward content')
     await screenshot(send,'ui-menu-content-'+(process.env.MERCHIVRA_NAVIGATION_ONLY==='1'?'dev-':'prod-')+width+'.png')
+    // Match the maintainer's empty database: navigate within one authenticated
+    // document and assert that no duplicate configuration form is mounted.
+    mode='empty-tenant'
+    await send('Page.navigate',{url:base+'/core?ui-empty-modules='+width})
+    await waitFor(send,"!!document.querySelector('[data-business-module=setup] .setup-panel')&&document.querySelector('[aria-label=\\\"本地站点目录\\\"]')?.textContent.includes('尚未配置 Marketplace')",'empty setup directory')
+    await evaluate(send,"window.__uiMenuDocument=crypto.randomUUID()")
+    const emptyDocument=await evaluate(send,"window.__uiMenuDocument")
+    for(const [path,section,heading] of [['/catalog','listings','尚无可访问的商品站点'],['/orders','orders','尚无可访问的订单站点'],['/inventory','inventory','尚无可访问的库存站点']]){
+      if(width<768){
+        await evaluate(send,"document.querySelector('.next-ui-mobile-trigger').click()")
+        await waitFor(send,"!!document.querySelector('.next-ui-nav-sheet')",'empty module mobile menu')
+      }
+      const selector=(width<768?'.next-ui-nav-sheet':'.next-ui-sidebar')+' a[href='+JSON.stringify(path)+']'
+      const point=await evaluate(send,`(()=>{const link=document.querySelector(${JSON.stringify(selector)});link.scrollIntoView({block:'nearest'});const r=link.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point})
+      await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point})
+      await waitFor(send,`location.pathname===${JSON.stringify(path)}&&document.querySelector('[data-business-module]')?.dataset.businessModule===${JSON.stringify(section)}&&document.querySelector('.workspace-empty h2')?.textContent===${JSON.stringify(heading)}`,'empty dedicated '+section)
+      assert.equal(await evaluate(send,"window.__uiMenuDocument"),emptyDocument,'empty module menu preserves document')
+      assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-tools,.core-subtabs,[id^=core-panel-]')"),false,'empty module cannot duplicate setup or other module content')
+      await screenshot(send,'ui-module-empty-'+(directDev?'dev-':'prod-')+section+'-'+width+'.png')
+    }
+    await evaluate(send,"document.querySelector('.workspace-empty button').click()")
+    await waitFor(send,"location.pathname==='/core'&&!!document.querySelector('[data-business-module=setup] .setup-panel')",'empty module CTA opens dedicated setup')
+    assert.equal(await evaluate(send,"window.__uiMenuDocument"),emptyDocument,'setup CTA preserves document')
+    assert.equal(await evaluate(send,"!!document.querySelector('[id^=core-panel-],.core-subtabs')"),false,'setup never duplicates listings')
+    await screenshot(send,'ui-module-empty-'+(directDev?'dev-':'prod-')+'setup-'+width+'.png')
+    console.log('PASS UI-QUALITY-MODULES '+width+' populated and empty module separation')
+    mode='core'
   }
   await send('Page.navigate',{url:base+'/?amazon_oauth=pending_verification'})
   await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'canonical OAuth callback')
