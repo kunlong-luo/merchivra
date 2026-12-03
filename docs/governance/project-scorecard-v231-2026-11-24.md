@@ -1,6 +1,6 @@
 # Merchivra · V231 独立成熟度重新评分（2026-11-24）
 
-**当前统一评分：78/100（V291 本机9/9功能回执与真实证据阻塞复核，见本页末尾）。**
+**当前统一评分：76/100（UI-QUALITY-01 真实截图复评，见本页末尾）。**
 
 **V231 历史评分：76/100（V230 [75/100](project-scorecard-v230-2026-11-24.md) → +1）。** 原六维满分不改，也不追溯修改旧 [V229 74](project-scorecard-v229-2026-11-24.md)、[V228 73](project-scorecard-v228-2026-11-24.md) 和 [V200 70](project-scorecard-v200-2026-11-22.md)；评分是内部产品/工程**定性成熟度**，**不是**生产可用率、真实利润可信度或实际 Amazon ERP 上线完成率。
 
@@ -192,3 +192,9 @@ SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION（自动化验收全部通过�
 
 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) SUCCESS（attempt=1，job 144211223862 实际 390/1440px `PASS UI-QUALITY`，截图 artifact 15712304518）；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：人工核对已生成截图及本机更新后的效果；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
 此前 **78/100（UI 9/10）** 是历史评分；真实截图已证明 UI 尚未达到可验收状态，UI 分数须在本专项逐页复评，不以本次提交恢复或提高评分。财务真实证据仍缺，#104 NO-GO。
+
+
+### 2026-12-03 · UI 真实截图复评：76/100
+
+第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071)、[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) 待核终态。已实际下载人工检查[首批截图](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts)（artifact 15712304518：经营总览/财务1440/390、采购1440/390、Core1280、团队360、运营360；桌面壳与引导正确，团队窄列折字/按钮拥挤、采购与运营首屏密度过低）。第二批修复团队局部滚动/邀请可用性、卖家配置入口、Core Owner/员工无站点分流、模拟同步404明确未启用、移动采购流程与运营卡片密度。新增360/768/1440/1920×11路由矩阵、Core 503/403与团队404负例，保留首批测试；采购/团队保留合成业务记录，非全空库。未改后端、权限、API、财务，未添加依赖。唯一下一动作：核对第二批精确快CI/Chromium实际 marker，下载并逐页人工检查新截图，按实证修复；补加载/有数据/权限与短桌面、200%缩放、键盘回归及本机签收。
+按原六维重新评估 18/20、19/20、10/25、14/15、**7/10**、8/10 = **76/100**。此前UI9/10高估：真实本机截图暴露全局导航/表单问题，首批合成截图又发现移动端表格压缩与密度缺陷；部分已修复，但新版本未完成逐页人工签收。此为定性成熟度复评，不是测试覆盖率；其他维度未因本次UI变动加减分。#104 NO-GO、真实OAuth OFF、realizedNetProfit=null 不变。

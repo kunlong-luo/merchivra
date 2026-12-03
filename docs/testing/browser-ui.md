@@ -88,3 +88,9 @@ CHROME_BIN=google-chrome node scripts/smoke_browser_layout.mjs apps/web/dist bro
 
 
 UI-QUALITY-01 已核实精确代码 ce0e2295f5396988d1f9db9e01c587769e2d2b23 的 Chromium 日志包含 390/1440px 空财务、采购表单及 `PASS UI-QUALITY empty tenant, responsive business form, sticky navigation and committed route scroll`，截图 [运行产物](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts) 已上传，未人工审图；98 个 Vitest 文件通过、Next 编译/类型通过。公开 Pages #47094348553 SUCCESS 仅为演示，不等于 ERP 视觉验收。
+
+
+### UI-QUALITY-01 第二批矩阵及截图审查
+
+第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071)、[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) 待核终态。已实际下载人工检查[首批截图](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts)（artifact 15712304518：经营总览/财务1440/390、采购1440/390、Core1280、团队360、运营360；桌面壳与引导正确，团队窄列折字/按钮拥挤、采购与运营首屏密度过低）。第二批修复团队局部滚动/邀请可用性、卖家配置入口、Core Owner/员工无站点分流、模拟同步404明确未启用、移动采购流程与运营卡片密度。新增360/768/1440/1920×11路由矩阵、Core 503/403与团队404负例，保留首批测试；采购/团队保留合成业务记录，非全空库。未改后端、权限、API、财务，未添加依赖。唯一下一动作：核对第二批精确快CI/Chromium实际 marker，下载并逐页人工检查新截图，按实证修复；补加载/有数据/权限与短桌面、200%缩放、键盘回归及本机签收。
+矩阵需确认每个路由 committed view、唯一工作台、桌面 active nav、页面无横向溢出及对应模块就绪；团队360实际列宽和局部滚动。单独负例检查 Core 503/403 不展示创建站点表单、团队404不展示邀请表单；仍不代表所有模块全部业务状态、人工可访问性或真实环境验收。

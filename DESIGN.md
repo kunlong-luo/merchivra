@@ -1,6 +1,6 @@
 # Merchivra · UI Design System
 
-> **当前设计系统（V191 / 2026-11-21）**：A+B 已应用于 React 19 / **Next.js 16.4.5 默认本地工作台**，组件采用 Base UI、TanStack Table、Orval。前端唯一包管理器为 pnpm 12.20.0，Vite 只用于 Pages 虚构展示和测试工具链，旧 ERP 已退役。Next 左侧导航隐藏滚动条轨道/滑块但保留原生滚动与焦点可达性。下文 V99/V100/V109 迭代内容保留历史时态；可对照 [当前事实基线](docs/current-status.md)、[现行 P0](docs/roadmap/current-plan.md) 与 [V191 合成 A3](https://github.com/kunlong-luo/merchivra/actions/runs/44882890834)。真实财务核销与生产 #104 仍 NO-GO。
+> **当前设计系统（V191 / 2026-11-21）**：A+B 已应用于 React 19 / **Next.js 16.4.5 默认本地工作台**，组件采用 Base UI、TanStack Table、Orval。前端唯一包管理器为 pnpm 12.23.0，Vite 只用于 Pages 虚构展示和测试工具链，旧 ERP 已退役。Next 左侧导航隐藏滚动条轨道/滑块但保留原生滚动与焦点可达性。下文 V99/V100/V109 迭代内容保留历史时态；可对照 [当前事实基线](docs/current-status.md)、[现行 P0](docs/roadmap/current-plan.md) 与 [V191 合成 A3](https://github.com/kunlong-luo/merchivra/actions/runs/44882890834)。真实财务核销与生产 #104 仍 NO-GO。
 
 Status: 2026-10-31 manual implementation of public design-review methods (Impeccable-inspired). **Impeccable is not installed or executed.** Reference: https://impeccable.style/docs/audit/ and https://impeccable.style/docs/polish/.
 
@@ -8,7 +8,7 @@ Status: 2026-10-31 manual implementation of public design-review methods (Impecc
 
 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) SUCCESS（attempt=1，job 144211223862 实际 390/1440px `PASS UI-QUALITY`，截图 artifact 15712304518）；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：人工核对已生成截图及本机更新后的效果；按 [DESIGN](DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
 
-不再把仅编译/无横向溢出/操作流程通过视为视觉通过。每个已认证模块必须验证导航固定、当前项可见、路由切换滚动归零、空状态有行动且无不可用表单、标签与控件统一、表单列宽合理、按钮不无谓全宽、表格局部滚动、可读字号和间距、加载/错误/权限状态区分。逐页截图签收（桌面1440/1920、平板768、移动360/390、短视口与200%缩放），明确自动化/人工范围；保留业务来源、未核验、币种、权限和财务边界。版本号、内部工程术语移入帮助或可展开证据，不删必要业务状态。首批自动化已通过，剩余页面未逐一视觉验收；新生成截图尚未人工签收。
+不再把仅编译/无横向溢出/操作流程通过视为视觉通过。每个已认证模块必须验证导航固定、当前项可见、路由切换滚动归零、空状态有行动且无不可用表单、标签与控件统一、表单列宽合理、按钮不无谓全宽、表格局部滚动、可读字号和间距、加载/错误/权限状态区分。逐页截图签收（桌面1440/1920、平板768、移动360/390、短视口与200%缩放），明确自动化/人工范围；保留业务来源、未核验、币种、权限和财务边界。版本号、内部工程术语移入帮助或可展开证据，不删必要业务状态。首批自动化及上述8张重点截图已人工查看；不是本机验收。第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071)、[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) 待核终态。已实际下载人工检查[首批截图](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts)（artifact 15712304518：经营总览/财务1440/390、采购1440/390、Core1280、团队360、运营360；桌面壳与引导正确，团队窄列折字/按钮拥挤、采购与运营首屏密度过低）。第二批修复团队局部滚动/邀请可用性、卖家配置入口、Core Owner/员工无站点分流、模拟同步404明确未启用、移动采购流程与运营卡片密度。新增360/768/1440/1920×11路由矩阵、Core 503/403与团队404负例，保留首批测试；采购/团队保留合成业务记录，非全空库。未改后端、权限、API、财务，未添加依赖。唯一下一动作：核对第二批精确快CI/Chromium实际 marker，下载并逐页人工检查新截图，按实证修复；补加载/有数据/权限与短桌面、200%缩放、键盘回归及本机签收。
 
 ## Product and users
 
