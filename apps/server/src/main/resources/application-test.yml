@@ -1,6 +1,9 @@
 # Synthetic tests only. No default route to the existing local business database.
 # CI / isolated Compose supply an explicit disposable PostgreSQL endpoint.
 spring:
+  output:
+    ansi:
+      enabled: NEVER # Plain text in CI and production log collectors.
   datasource:
     url: "${TEST_DB_URL:jdbc:postgresql://127.0.0.1:1/merchivra_test}"
     username: ${DB_USER:merchivra_test}

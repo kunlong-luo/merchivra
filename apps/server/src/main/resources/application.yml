@@ -43,6 +43,10 @@ spring:
     # Native IDEA / bootRun uses dev; an explicit environment/CLI selection wins.
     # Containers, tests and isolated CI select their own profile.
     active: dev
+  output:
+    ansi:
+      # IDEA consoles may not be detected as terminals; restore colored dev output.
+      enabled: ALWAYS
   application:
     name: merchivra-server
   datasource:
@@ -87,7 +91,7 @@ logging:
     org.apache.hc.client5.http.wire: "OFF"
     okhttp3.logging: "OFF"
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai} %-5level [%15.15thread] %-40.40logger{39} : %msg%n%ex"
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai}){faint} %clr(%5p) %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%ex"
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai} %-5level [%thread] %logger{39} : %msg%n%ex"
   logback:
     rollingpolicy:

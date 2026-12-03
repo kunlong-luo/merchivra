@@ -84,6 +84,9 @@ class LocalConnectionConfigTest {
         org.junit.jupiter.api.Assertions.assertNull(config.getProperty("logging.file.path"));
         assertTrue(config.getProperty("logging.pattern.console").contains("Asia/Shanghai"));
         assertTrue(config.getProperty("logging.pattern.console").contains("%ex"));
+        assertTrue(config.getProperty("logging.pattern.console").contains("%clr(%5p)"));
+        assertEquals("ALWAYS", config.getProperty("spring.output.ansi.enabled"));
+        org.junit.jupiter.api.Assertions.assertFalse(config.getProperty("logging.pattern.file").contains("%clr"));
     }
 
     @Test
@@ -160,6 +163,36 @@ class LocalConnectionConfigTest {
         app.setLogStartupInfo(false);
         app.setRegisterShutdownHook(false);
         return app;
+    }
+
+    @Test
+    void realConsoleEncoderColorsDevButNotTestOrProd() {
+        // Run the actual Boot logging initialization, without auto-configured DB/network.
+        for (String profile : new String[]{"dev", "test", "prod"}) {
+            try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
+                    "--spring.profiles.active=" + profile,
+                    "--DB_PASSWORD=synthetic-db", "--REDIS_PASSWORD=synthetic-redis")) {
+                boolean colored = profile.equals("dev");
+                assertEquals(colored ? "ALWAYS" : "NEVER",
+                        ctx.getEnvironment().getProperty("spring.output.ansi.enabled"));
+                var logContext = (ch.qos.logback.classic.LoggerContext)
+                        org.slf4j.LoggerFactory.getILoggerFactory();
+                var logger = logContext.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+                var appender = (ch.qos.logback.core.OutputStreamAppender<ch.qos.logback.classic.spi.ILoggingEvent>)
+                        logger.getAppender("CONSOLE");
+                org.junit.jupiter.api.Assertions.assertNotNull(appender);
+                for (var level : java.util.List.of(ch.qos.logback.classic.Level.INFO,
+                        ch.qos.logback.classic.Level.WARN, ch.qos.logback.classic.Level.ERROR)) {
+                    var event = new ch.qos.logback.classic.spi.LoggingEvent(
+                            getClass().getName(), logger, level, "synthetic-color-probe", null, null);
+                    String encoded = new String(appender.getEncoder().encode(event),
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    assertTrue(encoded.contains("synthetic-color-probe"));
+                    assertTrue(encoded.contains(level.toString()));
+                    assertEquals(colored, encoded.contains("\u001b["), profile + " " + level);
+                }
+            }
+        }
     }
 
     @Test

@@ -4,6 +4,9 @@
 # ProductionCredentialConfiguration checks these before ordinary bean startup.
 # Use standalone host/port/password, not a Redis connection URL when enabled.
 spring:
+  output:
+    ansi:
+      enabled: NEVER # Plain text in CI and production log collectors.
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
     username: ${DB_USER:merchivra}
