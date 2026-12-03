@@ -10,6 +10,7 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,11 +32,14 @@ public class LotProofAvScanner {
     private final String host;
     private final int port;
 
-    public LotProofAvScanner(
-        @Value("${merchivra.evidence.av-required:false}") boolean required,
-        @Value("${merchivra.demo.enabled:false}") boolean demo,
-        @Value("${merchivra.evidence.av-host:}") String host,
-        @Value("${merchivra.evidence.av-port:3310}") int port) {
+    @Autowired
+    public LotProofAvScanner(EvidenceScannerProperties properties,
+        @Value("${merchivra.demo.enabled:false}") boolean demo) {
+        this(properties.avRequired(), demo, properties.avHost(), properties.avPort());
+    }
+
+    // Retain the existing explicit constructor and its checks for direct callers/tests.
+    public LotProofAvScanner(boolean required, boolean demo, String host, int port) {
         this.required=required;
         this.demo=demo;
         this.host=host==null?"":host.strip();

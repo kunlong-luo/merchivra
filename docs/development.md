@@ -91,6 +91,8 @@ PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 
 仅保留共享 Gradle 运行配置 `Merchivra Dev (spark-db)`；也可直接运行 Spring Boot 启动类，Active profiles 留空或填 dev。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`。旧 local/r1 启动配置已退役。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
 
+生产 Profile 的有效配置在普通 Spring Bean 初始化前检查：`DB_PASSWORD` 或外部 YAML 中的 `spring.datasource.password` 必须非空白，显式 Hikari 密码覆盖同样检查；Redis Session、SP-API 限流或 Redis health 启用时，`REDIS_PASSWORD` 或其原生 Spring 属性必须非空白，采用 standalone host/port/password（不使用 Redis URL 覆盖）。不混用 prod/dev/test。Redis 不启用时仍按原 prod 显式输入约定配置，可明确提供空值；启用时不能使用合成 Compose 自带的无认证 Redis 作为真实生产环境。错误只报属性名。此校验不证明密码正确、TLS、数据库角色或 Redis 隔离；R0/R1 和 #104 门禁不变。ClamAV 现有 `merchivra.evidence.av-*` 由类型安全属性绑定，required=true 时必须配置非空 host 与合法端口，实际内部地址限制和扫描失败拒绝不变。
+
 dev/prod 可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（test 公开测试值仅限 disposable 库；dev 默认空，仅在服务允许空密码时可连接；已有认证必须注入正确私有密码）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
 
 如已有其他应用占用 8080/3000，可在项目内的 `apps/server/config/private/dev.yml` 设置以下本地覆盖（真实密码自行填入；仅文件所有者可读写）：

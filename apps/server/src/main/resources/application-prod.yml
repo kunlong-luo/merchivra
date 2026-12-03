@@ -1,5 +1,8 @@
 # Deployment configuration only; does not approve production or real Amazon access.
-# Explicit private database credentials; Redis password is required when enabled.
+# Explicit private DB_PASSWORD must be nonblank. REDIS_PASSWORD must be nonblank
+# when Redis sessions, SP-API throttling or Redis health is enabled.
+# ProductionCredentialConfiguration checks these before ordinary bean startup.
+# Use standalone host/port/password, not a Redis connection URL when enabled.
 spring:
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
