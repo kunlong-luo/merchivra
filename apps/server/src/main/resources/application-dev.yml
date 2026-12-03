@@ -5,13 +5,13 @@ spring:
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
     username: ${DB_USER:merchivra}
-    password: ${DB_PASSWORD:}
+    password: ${DB_PASSWORD:merchivra}
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
       database: ${REDIS_DATABASE:0}
-      password: ${REDIS_PASSWORD:}
+      password: ${REDIS_PASSWORD:redis123456}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
@@ -25,8 +25,8 @@ merchivra:
     # Local administrator reference: config/private/dev.yml (ignored by Git).
     # First initialization only; existing accounts use database credentials.
     # See docs/security/local-auth.md for saving and recovering a local password.
-    username: ${BOOTSTRAP_USERNAME:}
-    password: ${BOOTSTRAP_PASSWORD:}
+    username: ${BOOTSTRAP_USERNAME:admin}
+    password: ${BOOTSTRAP_PASSWORD:merchivradev2026}
     tenant-name: Merchivra
   demo:
     enabled: false

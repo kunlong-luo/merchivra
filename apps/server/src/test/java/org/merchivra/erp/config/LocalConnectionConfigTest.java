@@ -208,8 +208,8 @@ class LocalConnectionConfigTest {
             assertEquals("6379", env.getProperty("spring.data.redis.port"));
             assertEquals("0", env.getProperty("spring.data.redis.database"));
             assertEquals("synthetic-redis", env.getProperty("spring.data.redis.password"));
-            assertEquals("", env.getProperty("merchivra.bootstrap.password"));
-            assertEquals("", env.getProperty("merchivra.bootstrap.username"));
+            assertTrue(env.getProperty("merchivra.bootstrap.password").length() >= 16);
+            assertEquals("admin", env.getProperty("merchivra.bootstrap.username"));
             assertEquals("8081", env.getProperty("server.port"));
             assertEquals("true", env.getProperty("management.health.redis.enabled"));
             assertEquals("true", env.getProperty("merchivra.spapi.sandbox"));
@@ -321,11 +321,11 @@ class LocalConnectionConfigTest {
                 var env = ctx.getEnvironment();
                 assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
                 assertEquals("merchivra", env.getProperty("spring.datasource.username"));
-                assertEquals("", env.getProperty("spring.datasource.password"));
-                assertEquals("", env.getProperty("spring.data.redis.password"));
+                assertEquals("merchivra", env.getProperty("spring.datasource.password"));
+                assertTrue(!env.getProperty("spring.data.redis.password").isBlank());
                 assertEquals("0", env.getProperty("spring.data.redis.database"));
-                assertEquals("", env.getProperty("merchivra.bootstrap.username"));
-                assertEquals("", env.getProperty("merchivra.bootstrap.password"));
+                assertEquals("admin", env.getProperty("merchivra.bootstrap.username"));
+                assertTrue(env.getProperty("merchivra.bootstrap.password").length() >= 16);
                 assertEquals("false", env.getProperty("merchivra.demo.enabled"));
                 assertEquals("false", env.getProperty("merchivra.spapi.enabled"));
                 assertEquals("false", env.getProperty("merchivra.spapi.oauth.enabled"));
@@ -354,7 +354,7 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void devUsesEmptyDefaultsAndProdRequiresExplicitSecrets() throws IOException {
+    void devUsesConfiguredDefaultsAndProdRequiresExplicitSecrets() throws IOException {
         var loader = new YamlPropertySourceLoader();
         for (String profile : new String[]{"dev", "prod"}) {
             var sources = new MutablePropertySources();
@@ -366,8 +366,8 @@ class LocalConnectionConfigTest {
             }
             var config = new PropertySourcesPropertyResolver(sources);
             if (profile.equals("dev")) {
-                assertEquals("", config.getProperty("spring.datasource.password"));
-                assertEquals("", config.getProperty("spring.data.redis.password"));
+                assertEquals("merchivra", config.getProperty("spring.datasource.password"));
+                assertTrue(!config.getProperty("spring.data.redis.password").isBlank());
             } else {
                 assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.datasource.password"));
                 assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.data.redis.password"));

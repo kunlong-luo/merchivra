@@ -24,6 +24,8 @@
 
 - 2026-12-03 维护者要求按官方配置建议整理，先后端 CFG-04、再前端 CFG-03；先完成当前 Profile 验收。公共 YAML 不放公开测试密码或默认管理员，不默认连接业务数据库；保留短名输入、现有 dev 端口与业务安全门禁。官方选项按实际适用性采纳，禁止盲目升级或重构，详见现行计划。Gradle 依赖仓库集中在 settings.gradle，默认 Maven Central；地区镜像仅 -PuseAliyunMirror=true 显式启用，CI/Docker 不自动切换。prod 在普通 Bean 初始化前核验实际 DB 非空密码及启用 Redis 时的非空密码（不使用 URL 覆盖），不得混用 dev/test；现有扫描器组使用 Spring Boot 类型安全绑定/校验，不批量重构授权逻辑。前后端使用标准 Dockerfile，BuildKit 下载缓存不进入 runtime；非 root，Java 私有 Actuator 200、Next 共用同源身份及私有 Actuator UP 健康脚本，Compose 初始依赖 service_healthy。Compose 保持 MERCHIVRA_* 输入契约，Spring 使用短名；模板全覆盖、显式标注模式差异，shared dev 不映射固定关闭的开关，one-shot import 不进入普通 Compose；实际 Compose JSON 与 ConfigData 双层测试，不输出秘密。
 
+- 2026-12-03 维护者最新明确要求：公开 application-dev.yml 的四项本机开发默认值采用维护者指定配置（覆盖先前 dev 空默认值决定）。仅限 dev，仍支持短名环境覆盖；这些公开值不属于安全凭据，真实接入前必须改用独立私有凭据并完成安全审查。bootstrap 仅空库生效，不覆盖已有账号；test/prod、真实授权及上线门禁不变。本决定不授权公开其他秘密。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。
