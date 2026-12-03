@@ -150,6 +150,7 @@ function v218Response(marketplaceId) {
   }
 }
 let mode = 'guest'
+const uiEntryWrites=[],uiEntryWarehouses=[],uiEntrySuppliers=[]
 // V104: mutable synthetic local PO for cancel/confirm without live operations.
 const v104Order={
   id:'84222222-2222-4222-8222-222222222222',
@@ -245,6 +246,20 @@ const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2' }
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
+  // Disposable browser-only writes; never forward to Next or a real database.
+  if(mode==='ui-entry'&&req.method==='POST'&&['/api/v1/purchasing/warehouses','/api/v1/purchasing/suppliers'].includes(url.pathname)){
+    if(req.headers['x-csrf-token']!=='V104_DISPOSABLE_BROWSER_CSRF_ONLY_12345')return respond(res,{error:'CSRF fixture denied'},403)
+    let raw='';for await(const chunk of req)raw+=chunk
+    const body=JSON.parse(raw),warehouse=url.pathname.endsWith('/warehouses')
+    const code=warehouse?body.warehouseCode:body.supplierCode
+    uiEntryWrites.push({warehouse,code,name:body.displayName})
+    if(code==='UI-DENIED')return respond(res,{error:'fixture permission denied'},403)
+    if(!['UI-WH','UI-SUP'].includes(code)||body.displayName!=='UI synthetic entry')return respond(res,{error:'unexpected fixture input'},400)
+    const row={id:warehouse?'91919191-9191-4191-8191-919191919191':'92929292-9292-4292-8292-929292929292',code,name:body.displayName,status:'ACTIVE'}
+    await sleep(1200)
+    ;(warehouse?uiEntryWarehouses:uiEntrySuppliers).push(row)
+    return respond(res,row,201)
+  }
   if(['empty-tenant','team-disabled'].includes(mode)&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,[])
   if(mode==='market-error'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,{error:'fixture unavailable'},503)
   if(mode==='market-denied'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,{error:'fixture forbidden'},403)
@@ -479,18 +494,18 @@ const server = createServer(async (req, res) => {
     return respond(res,[v106OtherEvent])
   }
   if(url.pathname==='/api/v1/purchasing/suppliers' && req.method==='GET')
-    return respond(res,v107Suppliers)
+    return respond(res,mode==='ui-entry'?[...v107Suppliers,...uiEntrySuppliers]:v107Suppliers)
   // V111/V114: the real React supplier and warehouse pickers now require
   // server-scoped pages; old array mock alone silently emptied the workspace.
   if(url.pathname==='/api/v1/purchasing/suppliers/page' && req.method==='GET'){
     const status=url.searchParams.get('status')??'ALL'
     const prefix=(url.searchParams.get('prefix')??'').toUpperCase()
-    return respond(res,emptyCursorPage(v107Suppliers.filter(x=>
+    return respond(res,emptyCursorPage((mode==='ui-entry'?[...v107Suppliers,...uiEntrySuppliers]:v107Suppliers).filter(x=>
       (status==='ALL'||x.status===status)&&x.code.startsWith(prefix))))
   }
   if(url.pathname==='/api/v1/purchasing/warehouses' && req.method==='GET')
     return respond(res,[{id:v107WarehouseId,code:'WH-V107',
-      name:'V107 Local Warehouse',status:'ACTIVE'}])
+      name:'V107 Local Warehouse',status:'ACTIVE'},...(mode==='ui-entry'?uiEntryWarehouses:[])])
   if(url.pathname==='/api/v1/purchasing/warehouses/page' && req.method==='GET'){
     const status=url.searchParams.get('status')??'ALL'
     const prefix=(url.searchParams.get('prefix')??'').toUpperCase()
@@ -2156,6 +2171,54 @@ async function main() {
     assert.equal(await evaluate(send,"!!document.querySelector('#invite-login')"),false,'no invite form if feature unavailable')
     await screenshot(send,'ui-team-disabled-390.png')
     console.log('PASS UI-QUALITY-02 eleven-route viewport matrix, team table, setup guidance, unavailable/denied states')
+    mode='ui-entry'
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+    await send('Page.navigate',{url:base+'/purchasing?ui-entry=1'})
+    await waitFor(send,"document.querySelector('#purchase-warehouse .business-directory tbody tr')?.textContent.includes('WH-V107')",'warehouse directory fixture')
+    assert.equal(await evaluate(send,"!!document.querySelector('#warehouse-code,#purchase-supplier-code')"),false,'entry inputs hidden by default')
+    const openEntry=async(section,input)=>{
+      await evaluate(send,`document.querySelector('${section} .business-entry-trigger').click()`)
+      await waitFor(send,`!!document.querySelector('.business-entry-dialog ${input}')`,'entry opened '+input)
+    }
+    const fillEntry=async(id,value)=>evaluate(send,`(()=>{
+      const field=document.querySelector(${JSON.stringify(id)});
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,${JSON.stringify(value)});
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    })()`)
+    const submitEntry=()=>evaluate(send,"document.querySelector('.business-entry-dialog button[type=submit]').click()")
+    const escape=async()=>{
+      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27})
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27})
+    }
+    await openEntry('#purchase-warehouse','#warehouse-code')
+    await fillEntry('#warehouse-code','UI-CANCEL')
+    await evaluate(send,"document.querySelector('#warehouse-code').focus()")
+    await escape()
+    await waitFor(send,"!document.querySelector('.business-entry-dialog')&&document.activeElement===document.querySelector('#purchase-warehouse .business-entry-trigger')",'cancel restores focus')
+    assert.equal(uiEntryWrites.length,0,'cancel must not write')
+    await openEntry('#purchase-warehouse','#warehouse-code')
+    assert.equal(await evaluate(send,"document.querySelector('#warehouse-code').value"),'','cancel clears draft')
+    await fillEntry('#warehouse-code','UI-WH')
+    await fillEntry('#warehouse-name','UI synthetic entry')
+    await submitEntry()
+    await waitFor(send,"document.querySelector('.business-entry-dialog form')?.getAttribute('aria-busy')==='true'",'pending warehouse save')
+    assert.equal(await evaluate(send,"[...document.querySelectorAll('.business-entry-dialog input,.business-entry-dialog button')].every(x=>x.matches(':disabled'))"),true,'pending disables input and actions')
+    await escape()
+    assert.equal(await evaluate(send,"!!document.querySelector('.business-entry-dialog')"),true,'pending blocks Escape')
+    await waitFor(send,"!document.querySelector('.business-entry-dialog')&&document.querySelector('#purchase-warehouse .business-directory')?.textContent.includes('UI-WH')",'warehouse success refreshes directory')
+    await openEntry('#purchase-suppliers','#purchase-supplier-code')
+    await fillEntry('#purchase-supplier-code','UI-DENIED')
+    await fillEntry('#purchase-supplier-name','UI synthetic entry')
+    await submitEntry()
+    await waitFor(send,"!!document.querySelector('.business-entry-dialog [role=alert]')",'supplier forbidden error stays in dialog')
+    assert.equal(await evaluate(send,"document.querySelector('#purchase-supplier-code').value"),'UI-DENIED','failure retains input')
+    await screenshot(send,'ui-entry-error-390.png')
+    await fillEntry('#purchase-supplier-code','UI-SUP')
+    await submitEntry()
+    await waitFor(send,"!document.querySelector('.business-entry-dialog')&&document.querySelector('#purchase-suppliers .v107-supplier-directory')?.textContent.includes('UI-SUP')",'supplier success refreshes directory')
+    assert.deepEqual(uiEntryWrites.map(x=>[x.warehouse,x.code]),[[true,'UI-WH'],[false,'UI-DENIED'],[false,'UI-SUP']],'only explicitly submitted writes')
+    await screenshot(send,'ui-entry-success-390.png')
+    console.log('PASS UI-QUALITY-03 entry dialogs cancel/focus, pending dismissal, denied input retention and directory refresh')
   }
   console.log('Chromium responsive UI smoke PASS (synthetic backend only).')
 }
