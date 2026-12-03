@@ -17,13 +17,23 @@
 | NFR-OPS-02 | 可观测 | 日志含 requestId/jobId，指标含同步延迟、失败率、任务耗时、重试数 |
 | NFR-REL-01 | 兼容 | API 版本及数据库迁移有升级说明；版本破坏性变化须发布迁移指南 |
 | NFR-TEST-01 | 测试 | domain / adapter / API / migrations / tenant isolation 的自动化测试列为发布门槛 |
-| NFR-UX-01 | 国际化 | MVP 中文/英文文案可扩展；日期和金额与租户/站点时区、币种一致 |
+| NFR-UX-01 | 国际化 | 完整中英切换、语言偏好；日期、金额、站点时区与原币独立，错误/空状态及导出均覆盖 |
 | NFR-LIC-01 | 开源 | 可读文档、开源许可证、无生产凭证的 Mock 演示、离线启动说明 |
 
 ## 容量假设（待确认）
 
-参考小团队初版：1–10 个 Seller 账户、数十个 Marketplace、数十万订单行/年；不据此承诺 Amazon API 拉取速度。实际容量、并发任务数、长期归档周期在压测前决定。
+个人US单店、约100 SKU/日100单是首个试点，非产品上限。目标支持多个租户、用户、店铺及站点；建议分层压测：试点、至少两个租户各两个店铺多站点及并发授权、10万订单行列表/报表/同步并发。容量、SLO、保留期和RPO/RTO待实测及批准。
 
 ## 环境基线（仅设计）
 
-**已实施开发基线（2026-11-01）**：Java 25 / Spring Boot 4.1.2 / **Gradle 9.2.1**、React 19 / TypeScript 6 / Vite 8、PostgreSQL 18、Docker Compose；Redis 8 可选用于 Session/限流，不引入必需 OpenTelemetry javaagent。**Java 21、Vue 3 和 Maven 已淘汰**。生产仍需 TLS 反向代理、受保护密钥、限制数据库网络、可恢复备份、隔离 noeviction Redis、监控与压测；性能与恢复数值均为目标而非已验收承诺。
+**已实施开发基线（2026-11-01）**：Java 25 / Spring Boot 4.1.2 / **Gradle 9.2.1**、React 19 / Next.js 16.4.5 App Router / TypeScript 6 / Node 24 / pnpm 12.23.0（Vite仅虚构Pages/Vitest）、PostgreSQL 18、Docker Compose；Redis 8 可选用于 Session/限流，不引入必需 OpenTelemetry javaagent。**Java 21、Vue 3 和 Maven 已淘汰**。生产仍需 TLS 反向代理、受保护密钥、限制数据库网络、可恢复备份、隔离 noeviction Redis、监控与压测；性能与恢复数值均为目标而非已验收承诺。
+
+## PRODUCT-DESIGN-01 新增非功能验收
+
+| ID | 类别 | 设计目标（未实测） |
+|---|---|---|
+| NFR-SEC-04 | 多租户/资源隔离 | grant动作与范围同源；查询/缓存/导出/任务/字段均防越权，撤权重验；实例管理员无默认业务权限 |
+| NFR-UX-02 | 响应式与无障碍 | 360/390/768/1280/1440/1920px、短桌面、200%缩放；键盘/焦点/对比度；WCAG 2.2 AA为待评审目标 |
+| NFR-UX-03 | 路由与页面职责 | 每个模块职责独立；正常/空/加载/错误/权限/详情/操作；实际内容切换不能仅测URL |
+| NFR-DATA-03 | 可复算 | 原始ID/原币/版本/审计/守恒/冲正；缺证不显示实际利润 |
+| NFR-OPS-03 | 自托管升级 | 单应用库、低权限、私有凭据、可恢复备份；不依赖额外云平台或重建迁移链 |

@@ -47,7 +47,7 @@
 
 ## 1. 产品目标
 
-构建开源、可自部署的 Amazon Seller ERP：当前维护者优先自有 US 单店（保留既有租户/站点隔离能力），统一展示的商品、Listing、订单、FBA 库存和**可解释的**利润估算，并提供可靠同步与审计线索。
+构建开源、可自部署的 Amazon Seller ERP：当前首个试点为自有US单店；正式产品支持多租户、多用户、多店铺及站点，统一展示的商品、Listing、订单、FBA 库存和**可解释的**利润估算，并提供可靠同步与审计线索。
 
 产品价值：让卖家掌握自己的经营数据、减少报表拼接、清楚知道数据新鲜度与计算局限。
 
@@ -71,7 +71,7 @@
 
 阅读：[G1 评审包](../product/g1-review-package.md) · [FBA/FBM 边界](../product/fulfillment-scope.md) · [SKU 策略](../product/sku-listing-policy.md) · [财务规则](../product/finance-rulebook.md) · [手工业务验收](g1-business-acceptance.md)。
 
-## 3. 首发范围
+## 3. 历史MVP首发范围（由上方FR-001新候选基线扩展）
 
 | Epic | P0 功能 | 可演示场景 |
 |---|---|---|
@@ -127,7 +127,7 @@
 
 SP-API 授权和角色审批、不同区域数据完整度、财务入账延迟、成本与汇率数据来源、卖家对经营指标的定义。详见 [外部接口](../integrations/amazon-sp-api.md) 与 [未决清单](decision-questions.md)。
 
-## 8. 版本后续
+## 8. 历史版本后续（现行优先级见FR-001）
 
 - P1：供应商/采购、国内仓、FBA 头程入仓、广告报表、补货建议。
 - P2：多平台适配、自动化规则、AI 预测、SaaS 能力。

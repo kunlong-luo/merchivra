@@ -69,3 +69,8 @@
 - **外部项目的 README/帮助文档只证明项目声称/描述某项功能**；API 文件能证明存在调用入口，但仍不等于外部服务生产质量或完整财务会计正确。遇到竞品源码缺陷只借鉴业务目标，不复制脆弱实现。
 - 复用第三方源码或组件之前登记原始仓库、具体文件、commit、许可证、notice、升级与安全维护路径。对 GPL 文件**只读学习，不直接复制**。MIT 文件复制也需保留对应版权/许可信息并经代码评审。
 - **不接受** Mock 变 LIVE、Amazon FBA 库存与本地库存混算、供应商收货被当作 Amazon 入仓、采购审批即付款、银行人工材料即入账、不同币种直接相加。
+
+
+## PRODUCT-DESIGN-01 · 芋道源码参考（2026-12-04）
+
+已核对 [README](https://github.com/YunaiV/ruoyi-vue-pro/blob/0fa4faeb276ef52dda94a756b6617b447a441c0e/README.md)、[MIT许可](https://github.com/YunaiV/ruoyi-vue-pro/blob/0fa4faeb276ef52dda94a756b6617b447a441c0e/LICENSE)、master精确SHA 0fa4faeb276ef52dda94a756b6617b447a441c0e 的Controller树：ERP有Product/Category/Unit、Supplier、PurchaseOrder/In/Return、Stock/Move/Check/Record、FinancePayment/Receipt；WMS有Item/SKU、Warehouse、Inventory/History、Receipt/Shipment/Movement/Check；FMS有Currency、Voucher、Ledger、ClosingPeriod、IncomeStatement、BalanceSheet、CashFlowStatement。借鉴单据、权限、盘点/调拨、收付、报表、日志和任务，不引入Vue/Maven、完整BPM/总账（总账仅P2候选）或商城。未复制第三方代码；今后实质复用须保留MIT版权及许可。统一需求见[FR](../requirements/functional.md)。

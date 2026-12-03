@@ -2,6 +2,21 @@
 
 **状态：Proposed，非正式物理 DDL。** 后续 G2 提出约束级数据设计 [DATA-003](physical-data-design.md)，以租户复合外键、物理索引、时间版本、来源 ID 去重处理和同步 Stream 结构为核心。本文保留概念 ERD 的业务语义，避免两个文档同时维护不一致的物理 DDL。 本轮明确租户成员、多账务来源、库存无映射、同步流与运行任务的关系；需在 G2 评审后才可转为 Flyway 迁移。
 
+## PRODUCT-DESIGN-01 · 扩展逻辑数据模型（非DDL）
+
+保留原ERD；扩展Tenant + AppUser + Membership + Role + Permission + Grant + ResourceScope，详见[IAM](tenant-bootstrap.md)。同一grant匹配动作与范围；角色、授权、业务事实、引用均校验tenant_id。Seller Account与Marketplace为1:N；共享商品、仓库、供应商、费用池独立授权。
+
+| 领域 | 逻辑实体关系 | 约束 |
+|---|---|---|
+| 采购 | Supplier→PurchaseOrder→Line→Delivery/Receipt→Quality/Lot；Return/Payment引用原单 | 原币、数量守恒、部分交付、独立审核及冲正 |
+| 库存 | Warehouse→Location→Lot→Movement；Reservation/Allocation→OrderLine；ExternalObservation独立 | 本地台账与FBA/3PL快照独立；批次不可重复分配 |
+| 物流 | Shipment→ShipmentLine→Lot；FreightDocument→ExpenseLine→Allocation | 货件关联实际批次、在途/已收区分、分摊守恒 |
+| 财务 | SourceDocument→SourceLine→FinanceEvent→Allocation/Review；Settlement→Payout→FX/Withdrawal→BankReceipt | 原币、唯一来源、追加更正、拆并/冲正；资金转移非营收 |
+| 成本利润 | CostRuleVersion→CostComposition→OrderCOGS；RefundDisposition→Recovery；ReportRun→VersionedInputs | 未签规则/缺证hold；冻结输入与历史重算可回溯 |
+| 运维 | ImportBatch→StagingRow→Validation/Commit；ExportJob、Audit、TaskScope | 权限重验、租户/资源绑定、错误脱敏、原件隔离 |
+
+设计后与现有表逐项匹配，再补必要复合FK/唯一键/索引/版本/事务及迁移回填；不重建现有表或修改已应用Flyway。跨租户重复外部Seller ID须权属审查，不自动共享；实际API唯一范围及G2决定物理约束。
+
 ## 1. 概念实体关系（不是最终外键设计）
 
 ```mermaid

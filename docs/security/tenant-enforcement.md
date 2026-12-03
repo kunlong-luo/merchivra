@@ -2,6 +2,21 @@
 
 **状态：Proposed；不是已生效安全功能。** 深化 [IAM-001](../architecture/tenant-bootstrap.md) 与 [ADR-0002](../architecture/adrs/0002-tenancy.md)。
 
+## PRODUCT-DESIGN-01 · 细粒度授权与撤权扩展
+
+目标角色/授权合同唯一见[IAM](../architecture/tenant-bootstrap.md)。有效权限为同一grant的action+scope+field匹配，多个grant分别匹配再取并集；独立审核/禁用/撤销优先。列表、计数、聚合、搜索提示、详情、下载、任务、缓存、文件、通知均使用相同服务端范围；共享商品、仓库、成本对象独立授权。跨租户不可查询；403/404按防枚举策略；拒绝日志不泄漏目标存在性。
+
+| 新负例 | 预期 |
+|---|---|
+| A角色有S1写，B角色仅S2读，向S2写 | 拒绝，不能拼接grant |
+| S1只读请求共享采购价、S2数量或利润字段 | 拒绝/字段裁剪，无聚合旁路 |
+| 管理员授超自身可委派能力或其他租户角色 | 拒绝并审计 |
+| 撤权后复用旧标签页、缓存、导出链接或排队任务 | 重验授权版本，拒绝/暂停未提交工作 |
+| 同一人以Owner和审核角色批准自己的证据 | 独立审核拒绝 |
+| 实例管理员直接查租户财务 | 默认拒绝 |
+
+以上新增设计合同未执行，Owner/OPERATOR_READ基础不得冒称完整权限实现。
+
 ## 1. 最低权限原则
 
 用户会话明确 `actorId` + `activeTenantId` + `grantedAccountScopes` + `roles`。会话只能使用已认证关联的成员关系，不能因为请求里出现 `tenantId`、`sellerAccountId` 就推断授权。

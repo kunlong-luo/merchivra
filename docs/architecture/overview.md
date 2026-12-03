@@ -2,6 +2,12 @@
 
 > **代码事实基线：2026-11-22 / V195。** 已实现的是以 Spring Boot 为中心的**模块化单体**、PostgreSQL 18 和 Next.js 16 本地 App Router；跨进程 Worker、对象存储或真实 Amazon 接入不应因概念图而被宣称已在生产运行。外部 G1/G2/G3 仍未签署，生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) NO-GO。参见 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md)。
 
+## PRODUCT-DESIGN-01 · 目标架构（2026-12-04）
+
+正式支持多租户、多用户、多店铺及权限；个人US单店仅首个试点。仍为单体Spring Boot + Next.js + 单应用PostgreSQL库、逻辑租户隔离；不为每个店铺建库，不引入微服务或SaaS计费。实例运维与租户业务分离。技术拓扑沿用现有运行方式，新增角色、多店范围、成本资金链是目标，不代表实现完成。
+
+外部输入通过授权适配器、隔离staging、原始来源身份和审计，再经领域服务入库；业务事实、库存流水、财务原币事件与报表投影分开。Seller/Ads/3PL/PingPong能力独立核验，未知不自动启用。历史回补、30分钟增量、分页续跑、导出分别有持久任务、权限版本和失败恢复。Redis不承载唯一业务事实。详见[模块职责](modules.md)、[IAM](tenant-bootstrap.md)、[数据模型](data-model.md)、[权限执行](../security/tenant-enforcement.md)、[功能清单](../requirements/functional.md)。
+
 ## 1. 系统边界
 
 ```mermaid

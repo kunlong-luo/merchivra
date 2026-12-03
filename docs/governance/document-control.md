@@ -15,6 +15,10 @@
 
 出现冲突：先核实实现/真实配置和用户已批准的现行决策；当前事实纠正客观内容，现行规范修订可执行要求，开放决策在 G1/G2/ADR 登记；不得让历史记录覆盖现行指令，也不得用成功的 CI 冒充正式签署。
 
+## 产品设计权威入口（2026-12-04）
+
+[PRD](../requirements/mvp.md)为产品范围及非目标；[FR](../requirements/functional.md)唯一功能编号与验收合同；[ARCH](../architecture/overview.md)、[IAM](../architecture/tenant-bootstrap.md)为目标架构/授权；[QA](../requirements/acceptance.md)验收设计；RTM与当前事实保留实际证据。候选设计、已确认范围、代码实现、合成验证和独立外证不得混用。PRODUCT-DESIGN-01优先，维护者审核功能后自行设计原型；未经原型确认不得启动正式重构。
+
 ## 仓库文件删留判定与目录治理
 
 **当前仓库目录与正式用途以 [根中文 README](../../README.zh-CN.md) / [英文 README](../../README.md) 为准**，完整删留审计见 [V231 清理报告](../finance/v231-local-byte-claim-check-and-repository-pruning.md)。删除前须核对 Git Tree、现行入口、代码/CI 脚本/业务域文档引用与财务/数据库证据的不可替代性；优先移除已证实的重复待验收旧草稿和不再承担功能的别名。删除时保留 Git SHA/历史可追溯，不靠重建同名占位符“掩盖”旧链接。**禁止**为了减少文件数删除 Flyway、Spring/Next 业务实现、受控 Vite 回退、Compose/监控、审计证据、历史失败 A3 或未签署 G1/DEC 资料。
