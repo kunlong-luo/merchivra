@@ -2,6 +2,12 @@
 
 **CURRENT · 2026-12-02 · 单任务会话队列。** 以 [AGENTS.md](../../AGENTS.md) 为规则，[当前事实](../current-status.md) 为验收事实；main / Gradle / pnpm，#104 NO-GO，realizedNetProfit=null。优先级不代表生产授权。
 
+## PRODUCT-DESIGN-01 · 产品与架构文档优先（维护者 2026-12-04）
+
+当前优先项 **IMPLEMENTED_PENDING_VERIFICATION（文档候选待评审与CI）**。先完善需求/架构，再由维护者设计原型；正式多租户、多用户、多店铺和权限。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
+
+交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74唯一FR、[IAM](../architecture/tenant-bootstrap.md)。完整架构、业务流程、NFR、QA与追踪须在同一专项补齐。静态源码入口抽样不是逐FR实现证明。唯一下一动作：核对文档提交及CI，完善模块/数据架构、流程/验收，再由维护者评审及设计原型；原型签收后才正式重构。
+
 ## 配置维护子队列（维护者批准，2026-12-02）
 
 V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本队列仅维护工程配置及维护者批准的基础账号安全，不领取 V292、不启用真实出站/授权、不改变财务门禁；每次只执行一个 CFG，核实该提交 CI 后才领取下一项。V291 的 Task/State 字段仍是业务主任务；CFG 的状态独立记录。

@@ -26,6 +26,11 @@
 
 - 2026-12-03 维护者最新明确要求：公开 application-dev.yml 的四项本机开发默认值采用维护者指定配置（覆盖先前 dev 空默认值决定）。仅限 dev，仍支持短名环境覆盖；这些公开值不属于安全凭据，真实接入前必须改用独立私有凭据并完成安全审查。bootstrap 仅空库生效，不覆盖已有账号；test/prod、真实授权及上线门禁不变。本决定不授权公开其他秘密。
 
+## 产品设计优先（2026-12-04 维护者决定）
+
+- 正式目标支持多租户、多用户、多店铺/站点及细粒度权限；前述个人US单店是首个试点，不是架构上限。保留模块化单体、单应用数据库和不新增SaaS计费；实例管理员无默认业务权限，同一授权匹配动作与资源范围；原有独立复核与真实门禁不降级。
+- 当前优先 PRODUCT-DESIGN-01：先审核[PRD](docs/requirements/mvp.md)、[完整FR](docs/requirements/functional.md)、[架构](docs/architecture/overview.md)、[IAM](docs/architecture/tenant-bootstrap.md)及验收，再由维护者设计原型；未经功能和原型确认不新增业务、不做零碎UI补丁或全面前端重构。未验收任务保留；候选设计不冒称已实现或批准。
+
 ## 不可突破的财务及安全规则
 
 1. 项目 pre-alpha；真实 Seller/Ads OAuth、实际出站/写入和银行核证关闭。生产 [#104](https://github.com/kunlong-luo/merchivra/issues/104) **NO-GO**；真实材料只能在合法本地/受控环境取得。不得提交原件、凭据、密钥、银行和客户隐私。
