@@ -85,6 +85,32 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable)"
           export MERCHIVRA_BROWSER_NEXT_URL=http://127.0.0.1:3355
           node scripts/smoke_browser_layout.mjs browser-smoke-next-artifacts
+      - name: Next dev real menu navigation regression
+        shell: bash
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          (
+            cd apps/web
+            ./node_modules/.bin/next dev --hostname 127.0.0.1 --port 3356
+          ) >/tmp/merchivra-next-dev-browser.log 2>&1 &
+          dev_pid=$!
+          trap 'kill "$dev_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:3356/core >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$dev_pid" 2>/dev/null; then
+              cat /tmp/merchivra-next-dev-browser.log
+              exit 1
+            fi
+            sleep 1
+          done
+          test "$ready" = 1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable)"
+          MERCHIVRA_NAVIGATION_ONLY=1 MERCHIVRA_BROWSER_NEXT_URL=http://127.0.0.1:3356 node scripts/smoke_browser_layout.mjs browser-smoke-next-artifacts
       - name: Upload Next App Router viewport screenshots for visual review
         if: always()
         uses: actions/upload-artifact@v4

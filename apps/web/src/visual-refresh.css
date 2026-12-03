@@ -966,3 +966,6 @@ html:has(.next-workbench .workspace){scroll-padding-top:88px}
 .next-workbench .business-entry-trigger{white-space:nowrap;flex-shrink:0;margin:0}
 .next-workbench .business-directory table{min-width:460px}
 @media(max-width:600px){.business-entry-dialog{padding:18px}.business-entry-fields{grid-template-columns:minmax(0,1fr)}.business-entry-actions button{flex:1}}
+
+/* Pending navigation remains explicit until Next commits a new route. */
+.route-navigation-status{position:fixed;z-index:40;top:8px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:8px;background:#eef4ff;color:#244987;border:1px solid #cad9f2;font-size:12px;box-shadow:0 2px 8px #14263d14;pointer-events:none}

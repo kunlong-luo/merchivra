@@ -32,11 +32,12 @@ export function coreSectionForView(view:WorkbenchView):
 
 /** V286: a Next route is authoritative; a pending local navigation cannot mount
  * a second business view before the router commits. Staff never see Owner modules.
- * The OAuth callback marker preserves its existing read-only connections view.
+ * The Next callback is canonicalized to /connections by Portal; query markers
+ * never override a committed module. Legacy Vite initializes its own view.
  */
 export function resolveWorkbenchView(route:WorkbenchView,local:WorkbenchView,
  routeNavigation:boolean,isOwner:boolean,pendingOAuth:boolean):WorkbenchView{
  if(!isOwner)return 'core'
- if(routeNavigation)return pendingOAuth?'connections':route
+ if(routeNavigation)return route
  return local
 }

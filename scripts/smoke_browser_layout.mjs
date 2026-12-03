@@ -908,7 +908,7 @@ async function evaluate(send, expr) {
   return value.result.value
 }
 async function waitFor(send, expression, label) {
-  for (let i=0; i<90; i++) {
+  for (let i=0; i<(process.env.MERCHIVRA_NAVIGATION_ONLY==='1'?300:90); i++) {
     try { if (await evaluate(send, expression)) return } catch { /* navigating */ }
     await sleep(140)
   }
@@ -971,6 +971,59 @@ async function select(send, name) {
   assert.ok(cols, name+' selected Core table stayed mounted long enough to inspect')
   assert.equal(cols[0], cols[1], name+' header/data columns')
 }
+// Exercise the actual visible menu in one authenticated document; direct URL
+// loads alone cannot prove that navigation updates the content.
+async function verifyMenuContent(send,base){
+  mode='core'
+  for(const width of [1440,390]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768})
+    await send('Page.navigate',{url:base+'/?amazon_oauth=pending_verification'})
+    await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'canonical OAuth callback')
+    await evaluate(send,"window.__uiMenuDocument=crypto.randomUUID()")
+    const doc=await evaluate(send,"window.__uiMenuDocument")
+    const cases=[
+      ['/core','core','核心业务数据','#core-panel-listings','TEST-SKU-100'],
+      ['/orders','orders','订单管理','#core-panel-orders','TEST-ORDER-100'],
+      ['/inventory','inventory','FBA 库存','#core-panel-inventory','TEST-SKU-100'],
+      ['/catalog','catalog','商品与 Listing','#core-panel-listings','TEST-SKU-100'],
+      ['/purchasing','purchasing','采购与供应商','#purchase-warehouse','本地仓库'],
+      ['/finance','finance','财务与对账','.finance-intro','先核对来源'],
+      ['/ops','ops','运营自动化','.ops-workspace','智能运营待办'],
+      ['/team','team','团队与权限','.team-workspace','管理员与安全审核员'],
+      ['/connections','connections','卖家授权','.core-intro','Amazon Seller 连接管理'],
+      ['/','overview','经营总览','.core-intro','数据质量总览'],
+      ['/sync','sync','模拟同步','#main-content','模拟'],
+      ['/orders','orders','订单管理','#core-panel-orders','TEST-ORDER-100'],
+      ['/catalog','catalog','商品与 Listing','#core-panel-listings','TEST-SKU-100']
+    ]
+    const ready=([path,view,title,selector,copy])=>`location.pathname===${JSON.stringify(path)}&&document.querySelector('.workspace')?.dataset.workbenchView===${JSON.stringify(view)}&&document.querySelector('#main-content h1')?.textContent===${JSON.stringify(title)}&&document.querySelector(${JSON.stringify(selector)})?.textContent.includes(${JSON.stringify(copy)})`
+    for(const entry of cases){
+      const [path,view]=entry
+      if(width<768){
+        await evaluate(send,"document.querySelector('.next-ui-mobile-trigger').click()")
+        await waitFor(send,"!!document.querySelector('.next-ui-nav-sheet')",'visible mobile menu')
+      }
+      const selector=(width<768?'.next-ui-nav-sheet':'.next-ui-sidebar')+' a[href='+JSON.stringify(path)+']'
+      // Use a real pointer event at the visible link, not a hidden DOM click.
+      const point=await evaluate(send,`(()=>{const link=document.querySelector(${JSON.stringify(selector)});link.scrollIntoView({block:'nearest'});const r=link.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point})
+      await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point})
+      await waitFor(send,ready(entry),'menu content '+view+' '+width)
+      assert.equal(await evaluate(send,"window.__uiMenuDocument"),doc,'menu must preserve the authenticated document')
+      assert.equal(await evaluate(send,"document.querySelectorAll('#main-content').length"),1,'single content region')
+      assert.equal(await evaluate(send,"document.querySelector('.next-ui-sidebar [aria-current=page]')?.getAttribute('href')"),path,'active menu agrees with URL')
+      if(!['core','orders','inventory','catalog'].includes(view))assert.equal(await evaluate(send,"!!document.querySelector('[id^=core-panel-]')"),false,'previous core table unmounted')
+      else assert.equal(await evaluate(send,"document.querySelectorAll('[id^=core-panel-]').length"),1,'exactly one selected core panel')
+      console.log('UI-MENU '+width+' '+view+' PASS')
+    }
+    await evaluate(send,"history.back()")
+    await waitFor(send,ready(cases.at(-2)),'menu history back content')
+    await evaluate(send,"history.forward()")
+    await waitFor(send,ready(cases.at(-1)),'menu history forward content')
+    await screenshot(send,'ui-menu-content-'+width+'.png')
+  }
+  console.log('PASS UI-QUALITY-MENU visible menu URL/title/data synchronization, OAuth callback and history')
+}
 async function main() {
   await mkdir(output,{recursive:true})
   await new Promise(ok => server.listen(0,'127.0.0.1',ok))
@@ -1011,6 +1064,8 @@ async function main() {
   const send=conn.send
   await send('Page.enable')
   await send('Runtime.enable')
+  await verifyMenuContent(send,new URL(url).origin)
+  if(process.env.MERCHIVRA_NAVIGATION_ONLY==='1')return
   for(const width of [360,390,768,1280]){
     await send('Emulation.setDeviceMetricsOverride',{
       width,height:900,deviceScaleFactor:1,mobile:width<768

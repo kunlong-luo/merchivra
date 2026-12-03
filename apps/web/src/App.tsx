@@ -50,6 +50,8 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  useEffect(()=>{if(routeNavigation)window.scrollTo({top:0,left:0,behavior:'instant'})},[activeView,routeNavigation])
  const [fbaFocus,setFbaFocus]=useState<{marketplaceId:string;lineId:string}|null>(null)
  const navigate=(view:View,mode:'push'|'replace'='push')=>{
+  // Ordinary menu navigation must not carry the previous FBA deep-link focus.
+  setFbaFocus(null)
   // Next only renders the committed path. Vite alone uses local view state.
   if(routeNavigation)onNavigate?.(view,mode)
   else setLocalView(view)
@@ -60,8 +62,12 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  },[initialView,routeNavigation,viewer.isOwner,onNavigate])
  const openFbaException=(marketplaceId:string,lineId:string)=>{
   setFbaFocus({marketplaceId,lineId})
-  navigate(routeNavigation?'inventory':'core')
+  if(routeNavigation)onNavigate?.('inventory')
+  else setLocalView('core')
  }
+ useEffect(()=>{
+  if(routeNavigation&&activeView!=='inventory')setFbaFocus(null)
+ },[activeView,routeNavigation])
  const securedCoreModule=routeNavigation&&
   (activeView==='orders'||activeView==='inventory'||activeView==='catalog')
  const client=useQueryClient()
@@ -129,13 +135,13 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  <button className="refresh-button" disabled={overview.isFetching} onClick={()=>void overview.refetch()}>↻ {overview.isFetching?'读取中':'刷新'}</button></div>}</div>
  {demo&&overview.isSuccess&&<div className="mock-banner" role="status"><span className="mock-banner-icon" aria-hidden="true">✦</span><div><strong>MOCK 演示模式</strong><span>全部商品、订单、账户与库存为虚构数据；无真实 Amazon 凭证或财务结算。</span></div><span className="mock-pill">DEMO ONLY</span></div>}
  {activeView==='core'||securedCoreModule?
-  <CoreWorkspace tenantId={viewer.activeTenantId} isOwner={viewer.isOwner}
+  <CoreWorkspace key={routeNavigation?activeView:'legacy-core'} tenantId={viewer.activeTenantId} isOwner={viewer.isOwner}
    initialSection={activeView==='orders'?'orders':
     activeView==='inventory'?'inventory':'listings'}
    onSectionNavigate={routeNavigation?(section)=>navigate(({
     listings:'catalog',orders:'orders',inventory:'inventory'
    } as const)[section]):undefined}
-   focusException={fbaFocus}/>:
+   focusException={!routeNavigation||activeView==='inventory'?fbaFocus:null}/>:
  activeView==='ops'&&viewer.isOwner?<OperationsWorkspace tenantId={viewer.activeTenantId} onOpenFbaException={openFbaException}/>:
  activeView==='team'&&viewer.isOwner?<TeamWorkspace tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
  activeView==='connections'&&viewer.isOwner?<SellerConnections tenantId={viewer.activeTenantId} currentUserId={viewer.userId} onOpenSetup={()=>navigate('core')}/>:

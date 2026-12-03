@@ -18,7 +18,8 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
  initialSection?:Section;
  onSectionNavigate?:(section:Section)=>void
 }){
- const [marketplaceId,setMarketplaceId]=useState(''),[section,setSection]=useState<Section>(initialSection),[search,setSearch]=useState('')
+ const [marketplaceId,setMarketplaceId]=useState(''),[localSection,setSection]=useState<Section>(initialSection),[search,setSearch]=useState('')
+ const section=onSectionNavigate?initialSection:localSection
  const [selectedOrderId,setSelectedOrderId]=useState('')
  const [inventorySearch,setInventorySearch]=useState('')
  const [inventoryQualityDraft,setInventoryQualityDraft]=useState<
@@ -43,7 +44,7 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
  const [orderCursors,setOrderCursors]=useState<Array<string|null>>([null])
  const orderCursor=orderCursors.at(-1)??null
  useEffect(()=>{
-  setSection(initialSection)
+  if(!onSectionNavigate)setSection(initialSection)
   setSearch('')
   setSelectedOrderId('')
  },[initialSection])
@@ -53,7 +54,7 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
   if(!isOwner||!focusException||!marketplaces.data)return
   if(!marketplaces.data.some(m=>m.id===focusException.marketplaceId))return
   setMarketplaceId(focusException.marketplaceId)
-  setSection('inventory');setSearch('');setSelectedOrderId('')
+  if(!onSectionNavigate)setSection('inventory');setSearch('');setSelectedOrderId('')
   setInventorySearch('');setInventoryQualityDraft('ALL');setInventoryQuality('ALL')
   setInventoryOriginDraft('ALL');setInventoryOrigin('ALL')
   setInventoryCursors([null])
@@ -85,7 +86,7 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
  const filteredOrders=orders.data?.items??[]
  const filteredInventory=inventory.data?.items??[]
  function changeSection(id:Section){
-  setSection(id)
+  if(!onSectionNavigate)setSection(id)
   setSearch('')
   setSelectedOrderId('')
   onSectionNavigate?.(id)

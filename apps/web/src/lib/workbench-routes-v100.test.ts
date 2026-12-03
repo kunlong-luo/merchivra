@@ -30,7 +30,9 @@ describe('V100: route canonicalization and live-data boundaries',()=>{
   expect(resolveWorkbenchView('orders','finance',false,true,false)).toBe('finance')
   expect(resolveWorkbenchView('finance','finance',true,false,true)).toBe('core')
   expect(resolveWorkbenchView('finance','finance',false,false,false)).toBe('core')
-  expect(resolveWorkbenchView('overview','core',true,true,true)).toBe('connections')
+  expect(resolveWorkbenchView('overview','core',true,true,true)).toBe('overview')
+  for(const route of WORKBENCH_VIEWS)
+   expect(resolveWorkbenchView(route,'connections',true,true,true)).toBe(route)
  })
  it('binds Orders, Listing and FBA URLs to true tenant-scoped Core tables',()=>{
   expect(coreSectionForView('orders')).toBe('orders')
