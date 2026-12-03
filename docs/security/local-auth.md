@@ -53,7 +53,7 @@
 相关：[Tenant enforcement](tenant-enforcement.md)、[ADR-0005](../architecture/adrs/0005-api-authentication-tradeoffs.md)、[实施物理表](../architecture/core-domain-foundation.md)、[候选 OpenAPI](../api/README.md)。
 
 
-## SEC-PASSWORD-01 · 密码恢复候选（尚未 VERIFIED）
+## SEC-PASSWORD-01 · 密码恢复（自动化验收通过，本机回执待确认）
 
 V126 为前向迁移，正式 JAR 的 `reset-password` 仅在 TTY 下进入独立 ConfigData 模式，不创建应用上下文或启动 Web/Flyway/业务调度。必须先正常升级并备份正确数据库；CLI 不会自动迁移。使用与部署相同的 profile 和私有 DB 配置。候选仅支持简单单主机 PostgreSQL JDBC URL、公有 schema、无 Hikari 数据源重写；不符合则拒绝，不擅自切换数据库。CLI 仅允许已有 ACTIVE OWNER，显示实际数据库/角色/服务端地址、要求输入库名、现有登录名、双次隐藏输入和 YES 确认。不得将密码放在命令参数、环境或日志。
 
@@ -63,8 +63,20 @@ java -jar apps/server/build/libs/merchivra-server.jar reset-password
 docker compose --env-file .env -f deploy/compose.yaml exec server java -jar /app/app.jar reset-password
 ```
 
-候选 `POST /api/v1/auth/password` 使用现有 Session/CSRF、当前凭证及当前可读租户，仅针对自身账号，不接收目标 UUID。所有新密码须至少16 Unicode码点、UTF-8 最多72字节且不同于旧密码；BCrypt(12)。哈希、凭证版本和仅 UUID/版本/动作/时间的审计在同一事务更新。认证时捕获版本、登录成功时及后续已认证请求在 PostgreSQL 复核；旧版本/升级前缺版本的 Session 无效，本地与 Redis 不依赖全库清理。改密当前会话也失效，Redis 清理失败不得恢复旧授权；重置提交前已获准执行的在途请求不保证撤回。精确候选 `4ce3d6f3299afc08df8a921d205ff748f7051f25` [专项 #47087845167](https://github.com/kunlong-luo/merchivra/actions/runs/47087845167) attempt=1 Redis 已取得完整 PG18/HTTP/CLI TTY/并发/真实 Chromium/审计 PASS marker，本地后端 PASS、浏览器 startup/unknown；仅失败任务复验 attempt=2 待核。最新完整 A3 及维护者本机尚未完成，不要用于未经审计备份的持久库或宣称生产通过。前面章节为历史首批实施记录。
+候选 `POST /api/v1/auth/password` 使用现有 Session/CSRF、当前凭证及当前可读租户，仅针对自身账号，不接收目标 UUID。所有新密码须至少16 Unicode码点、UTF-8 最多72字节且不同于旧密码；BCrypt(12)。哈希、凭证版本和仅 UUID/版本/动作/时间的审计在同一事务更新。认证时捕获版本、登录成功时及后续已认证请求在 PostgreSQL 复核；旧版本/升级前缺版本的 Session 无效，本地与 Redis 不依赖全库清理。改密当前会话也失效，Redis 清理失败不得恢复旧授权；重置提交前已获准执行的在途请求不保证撤回。精确代码 `4ce3d6f3299afc08df8a921d205ff748f7051f25` [快 CI #47087845228](https://github.com/kunlong-luo/merchivra/actions/runs/47087845228) SUCCESS、[双模式专项 #47087845167](https://github.com/kunlong-luo/merchivra/actions/runs/47087845167) SUCCESS（attempt=2，local job 144190337124、Redis attempt=1 job 144188586241 均有完整真实 Chromium/HTTP/回滚/并发/旧会话/JAR TTY/审计 PASS）、[完整 A3 #47087845064](https://github.com/kunlong-luo/merchivra/actions/runs/47087845064) SUCCESS（attempt=1，7/7）。首次 local 浏览器 startup/unknown 的原因未证实；同 SHA 复跑成功，历史失败保留。仅证明隔离合成验收，不代表真实部署或生产批准。前面章节为历史首批实施记录。
 
 Next 个人安全设置候选位于工作台顶栏，Owner 与可读员工均只能改自己的密码；Base UI Dialog、专用生成契约 `apps/web/openapi/personal-security.json`、现有 CSRF mutator 与身份缓存清除。改密成功直接回登录，不用旧 Cookie 再调用退出。专项隔离验收 `scripts/smoke_personal_password.py` 仅限指定 CI Compose 项目；完整 A3 与专项目标不代表真实部署验收。
 
 CLI 候选还拒绝可能改变有效数据源的 Hikari/JSON/JNDI/自定义类型覆盖，并关闭独立进程库日志；不会打印 JDBC URL、异常或哈希。专项在 CI 用同一容器 JAR 及宿主 Java25 TTY、真实 Next/Chromium mobile/desktop 验证，均须复核当前 SHA 结果；禁止在业务库运行专项脚本。
+
+
+### 维护者本机验收与回执（当前唯一未完成条件）
+
+先核对 [开发指南](../development.md) 和 [本机部署安全说明](../deployment/local-spark-db.md)。本机仍使用现有 dev / PostgreSQL 5432 / Next 3001→Spring 8081；不新增、清空或重建共享库、Redis 或账号。真实授权 OFF。先确认目标库/角色/schema、当前代码 SHA、已完成受控备份并验证可恢复；没有备份/授权时仅执行只读检查，不做密码变更。不得将 CI 专项或合成/破坏性脚本用于持久业务库。
+
+1. 从 main 更新代码并确认工作树及 `git rev-parse HEAD`；沿用原有私有配置启动，确认 Flyway V126 已成功。正常登录现有 OWNER，另开独立浏览器会话登录同账号。
+2. 网页安全设置：测试错误当前密码、两次输入不一致均拒绝；以本人批准的新强密码执行正常改密，确认回到登录页，另一旧会话刷新后拒绝，旧密码不能登录，新密码可登录。密码管理器私下保存密码，不发送任何密码。
+3. 若本人批准执行真实恢复，先构建原生 JAR：`./apps/server/gradlew -p apps/server --no-daemon bootJar`。在普通交互终端使用与 dev 启动完全一致的私有配置，`java -jar apps/server/build/libs/merchivra-server.jar reset-password --spring.profiles.active=dev`；核对显示的实际库名/角色/服务端，先错误库名或取消确认验证不变更，再按提示执行已授权的正常恢复，确认新密码可登录且旧会话失效。无需用命令参数传递新密码。无需为了本机验收而开启共享 Redis Session；如实际启用，报告模式，隔离 CI 已覆盖两种模式。
+4. 只读核对本次审计动作/凭证版本递增，不查询或输出密码哈希；不在真实库注入审计失败或构造并发破坏性用例。记录异常及实际操作范围，不把未执行项目写成 PASS。
+
+回执字段：执行人（维护者）、日期、精确本地 SHA、dev/实际 Session 模式、备份及库身份核对 PASS/FAIL/NOT_RUN、网页改密/错误输入/旧会话失效/CLI 恢复/审计核对各自 PASS/FAIL/NOT_RUN、脱敏问题描述。仅提供状态，不提供密码、哈希、Cookie、CSRF token、真实业务数据。当前回执 NOT_RUN；维护者确认前 SEC-PASSWORD-01 不关闭，不领取 CFG-06。
