@@ -12,11 +12,12 @@ import {fetchCoreMarketplaces,fetchCoreListingsPage,fetchCoreOrdersPage,fetchCor
 
 export type Section='listings'|'orders'|'inventory'
 export default function CoreWorkspace({tenantId,isOwner=true,focusException,
- initialSection='listings',onSectionNavigate}:{
+ initialSection='listings',onSectionNavigate,dedicatedModule=false,onOpenSetup}:{
  tenantId:string;isOwner?:boolean;
  focusException?:{marketplaceId:string;lineId:string}|null;
  initialSection?:Section;
- onSectionNavigate?:(section:Section)=>void
+ onSectionNavigate?:(section:Section)=>void;
+ dedicatedModule?:boolean;onOpenSetup?:()=>void
 }){
  const [marketplaceId,setMarketplaceId]=useState(''),[localSection,setSection]=useState<Section>(initialSection),[search,setSearch]=useState('')
  const section=onSectionNavigate?initialSection:localSection
@@ -151,13 +152,19 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
     total===0?<div className="empty-state">{empty}</div>:
     count===0?<div className="empty-state">本页没有匹配的记录。 <button type="button" className="text-button" onClick={()=>setSearch('')}>清除筛选</button></div>:children}
   </section>
- return <div className="core-workspace">
- <div className="core-intro"><strong>已认证租户 · PostgreSQL 结构化数据</strong><p>读取当前会话租户的核心业务事实。模拟记录明确标注 MOCK；未知库存不等于零。</p></div>
+ const moduleCopy={
+  listings:{title:'商品目录与 SKU 映射',description:'管理 Seller SKU、ASIN 和内部 SKU 的对应关系，核对商品来源。',empty:'尚无可访问的商品站点'},
+  orders:{title:'订单与履约记录',description:'按站点检索订单、订单项、履约和退款状态，不把预计金额视为结算。',empty:'尚无可访问的订单站点'},
+  inventory:{title:'FBA 库存与补货',description:'查询最新库存观测、货件与补货证据；未知数量不等于零。',empty:'尚无可访问的库存站点'}
+ }[section]
+ return <div className="core-workspace" data-business-module={dedicatedModule?section:'scoped-core'}>
+ <div className="core-intro"><strong>{dedicatedModule?moduleCopy.title:'已认证租户 · PostgreSQL 结构化数据'}</strong><p>{dedicatedModule?moduleCopy.description:'读取当前会话租户的核心业务事实。模拟记录明确标注 MOCK；未知库存不等于零。'}</p></div>
  {focusException&&marketplaces.data&&
   !marketplaces.data.some(m=>m.id===focusException.marketplaceId)&&
   <p role="alert" className="setup-error">目标异常不在当前会话可访问的 Marketplace，无法跳转。</p>}
  {marketplaces.isPending?<div className="state-panel" role="status">正在加载可访问的 Marketplace…</div>:
  marketplaces.isError?<div className="state-panel error-panel" role="alert"><h2>Marketplace 读取失败</h2><p>{marketplaces.error instanceof Error?marketplaces.error.message:'请检查登录会话'}</p><button className="refresh-button" onClick={()=>void marketplaces.refetch()}>重试</button></div>:
+ !marketplaces.data?.length&&dedicatedModule?<section className="panel workspace-empty" aria-label="业务站点配置引导"><h2>{moduleCopy.empty}</h2><p>先在核心业务数据中配置本地店铺和站点，再读取本模块的数据。不会自动开启 Amazon 授权。</p><button type="button" className="primary-button" onClick={onOpenSetup}>配置店铺与站点</button></section>:
  !marketplaces.data?.length?<div className="core-onboarding"><div className="panel workspace-empty core-empty"><h2>{isOwner?'当前租户尚未配置 Marketplace':'当前账号没有可访问的站点'}</h2><p>{isOwner?'请在下方创建本地店铺并添加站点。本地配置不等于 Amazon 正式授权。':'请联系管理员确认店铺访问权限；不会展示其他租户数据。'}</p><button className="refresh-button" onClick={()=>void marketplaces.refetch()}>重新检查站点</button></div>{isOwner&&<SellerSetup tenantId={tenantId}/>}</div>:
  <>
  <div className="core-controls"><label className="shop-filter"><span>Marketplace（服务端授权范围）</span>
@@ -175,8 +182,8 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
  <button className="refresh-button" disabled={!marketplaceId} onClick={reload}>刷新当前数据</button></div>
  {active&&<div className="core-marketplace-summary" role="status"><div><strong>{active.marketplaceId}</strong><span>{active.region} · {active.currency} · {active.timezone}</span></div>
  <span className={`status-chip ${active.connectionStatus==='CONNECTED'?'chip-green':'chip-amber'}`}>账户状态：{coreStatusLabel(active.connectionStatus)}</span></div>}
- <div className="core-subtabs" role="group" aria-label="核心数据分类">{([{id:'listings',label:'Listing'},{id:'orders',label:'订单'},{id:'inventory',label:'FBA 库存'}] as const).map(t=>
- <button className={`core-subtab ${section===t.id?'selected':''}`} aria-pressed={section===t.id} key={t.id} onClick={()=>changeSection(t.id)}>{t.label}</button>)}</div>
+ {!dedicatedModule&&<div className="core-subtabs" role="group" aria-label="核心数据分类">{([{id:'listings',label:'Listing'},{id:'orders',label:'订单'},{id:'inventory',label:'FBA 库存'}] as const).map(t=>
+ <button className={`core-subtab ${section===t.id?'selected':''}`} aria-pressed={section===t.id} key={t.id} onClick={()=>changeSection(t.id)}>{t.label}</button>)}</div>}
  {section==='orders'&&<section className="mv3-evidence-strip" aria-label="当前订单页来源质量">
   <div className="mv3-evidence-title"><strong>当前订单页 · 来源核对</strong>
    <span>仅统计本次服务端筛选已加载的记录，不代表站点全库</span></div>
@@ -369,7 +376,7 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
    <button type="button" className="refresh-button" onClick={nextInventoryPage}
     disabled={!inventory.data?.hasMore||!inventory.data?.nextCursor}>下一页</button>
   </div>}
- <div className="note-panel"><span className="note-mark">i</span><div><strong>数据完整性提醒</strong><p>Listing、订单、FBA 库存均支持服务端全库前缀搜索与游标分页。FBA 质量筛选只针对最新来源观测，不会拿旧已观测库存填补 UNKNOWN。来源观测时间可能为空，已观测 0 不等于未知；Mock 不代表 Amazon 真实业务。</p></div></div>
+ <div className="note-panel"><span className="note-mark">i</span><div><strong>数据完整性提醒</strong><p>{section==='inventory'?'FBA 质量筛选只针对最新来源观测；未知不等于零。':section==='orders'?'履约、退款及财务状态独立标注；订单金额不等于平台结算。':'Seller SKU、ASIN 与内部 SKU 是不同标识；保留映射来源及版本。'} 服务端分页不是冻结快照；Mock 不代表 Amazon 真实业务。</p></div></div>
  {isOwner&&active?.connectionStatus==='CONNECTED'&&section==='listings'&&
    <CatalogSyncPanel key={'catalog-'+active.id} tenantId={tenantId}
     marketplaceId={active.id} stream="LISTINGS"/>}
@@ -388,8 +395,8 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
       listingCursor??'FIRST'].join('|')}
      tenantId={tenantId}
      marketplaceId={marketplaceId} listings={listings.data?.items??[]}/>}
- {isOwner&&active?.connectionStatus==='CONNECTED'&&<OrdersSyncPanel key={'live-'+active.id} tenantId={tenantId} marketplaceId={active.id} isLive/>}
- {isOwner&&<details className="core-tools"><summary><strong>本地店铺配置与测试工具</strong><span>添加 Marketplace、手动 Mock 回放 · 不连接 Amazon</span></summary>
+ {isOwner&&section==='orders'&&active?.connectionStatus==='CONNECTED'&&<OrdersSyncPanel key={'live-'+active.id} tenantId={tenantId} marketplaceId={active.id} isLive/>}
+ {isOwner&&!dedicatedModule&&<details className="core-tools"><summary><strong>本地店铺配置与测试工具</strong><span>添加 Marketplace、手动 Mock 回放 · 不连接 Amazon</span></summary>
  <div className="core-tools-content"><SellerSetup tenantId={tenantId}/>{active?.connectionStatus==='UNCONFIGURED'&&<OrdersSyncPanel key={'mock-'+active.id} tenantId={tenantId} marketplaceId={active.id} isLive={false}/>}
  {active&&<SandboxReplay key={active.id} tenantId={tenantId} marketplaceId={active.id} marketplaceCode={active.marketplaceId} connectionStatus={active.connectionStatus}/>}</div></details>}
  </>}

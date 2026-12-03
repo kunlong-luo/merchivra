@@ -950,8 +950,8 @@ async function select(send, name) {
   // Next App Router may briefly unmount the Core tabs while switching routes.
   // Wait for the requested real tab before clicking; do not weaken the
   // selected panel/fixture/source assertions that follow.
-  await waitFor(send, "(() => {const b=[...document.querySelectorAll('.core-subtab')]" +
-    ".find(x=>x.textContent.trim()==="+JSON.stringify(name)+");" +
+  await waitFor(send, "(() => {const b=[...document.querySelectorAll('.next-ui-sidebar .nav-link')]" +
+    ".find(x=>x.textContent.trim()==="+JSON.stringify(name==='订单'?'订单管理':name)+");" +
     "if(!b||b.disabled)return false;b.click();return true;})()",
     name+' Core tab mounted and clickable')
   const panel = name === '订单' ? 'core-panel-orders' : 'core-panel-inventory'
@@ -985,7 +985,7 @@ async function verifyMenuContent(send,base){
     await evaluate(send,"window.__uiMenuDocument=crypto.randomUUID()")
     const doc=await evaluate(send,"window.__uiMenuDocument")
     const cases=[
-      ['/core','core','核心业务数据','#core-panel-listings','TEST-SKU-100'],
+      ['/core','core','核心业务数据','[aria-label="本地站点目录"]','已配置站点'],
       ['/orders','orders','订单管理','#core-panel-orders','TEST-ORDER-100'],
       ['/inventory','inventory','FBA 库存','#core-panel-inventory','TEST-SKU-100'],
       ['/catalog','catalog','商品与 Listing','#core-panel-listings','TEST-SKU-100'],
@@ -1015,8 +1015,18 @@ async function verifyMenuContent(send,base){
       assert.equal(await evaluate(send,"window.__uiMenuDocument"),doc,'menu must preserve the authenticated document')
       assert.equal(await evaluate(send,"document.querySelectorAll('#main-content').length"),1,'single content region')
       assert.equal(await evaluate(send,"document.querySelector('.next-ui-sidebar [aria-current=page]')?.getAttribute('href')"),path,'active menu agrees with URL')
-      if(!['core','orders','inventory','catalog'].includes(view))assert.equal(await evaluate(send,"!!document.querySelector('[id^=core-panel-]')"),false,'previous core table unmounted')
-      else assert.equal(await evaluate(send,"document.querySelectorAll('[id^=core-panel-]').length"),1,'exactly one selected core panel')
+      if(!['orders','inventory','catalog'].includes(view))assert.equal(await evaluate(send,"!!document.querySelector('[id^=core-panel-]')"),false,'previous business table unmounted')
+      else {
+        assert.equal(await evaluate(send,"document.querySelectorAll('[id^=core-panel-]').length"),1,'exactly one dedicated business panel')
+        assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-tools,.core-subtabs')"),false,'dedicated modules must not duplicate setup or tabs')
+        assert.equal(await evaluate(send,"!!document.querySelector('.orders-sync-panel')"),false,'unconfigured business modules must not expose mock sync')
+        const expected={catalog:'listings',orders:'orders',inventory:'inventory'}[view]
+        assert.equal(await evaluate(send,"document.querySelector('[data-business-module]')?.dataset.businessModule"),expected,'distinct content module')
+      }
+      if(view==='core'){
+        assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel')"),true,'core retains setup')
+        assert.equal(await evaluate(send,"!!document.querySelector('.core-table-controls,.core-subtabs')"),false,'core must not duplicate product or order tables')
+      }
       console.log('UI-MENU '+width+' '+view+' PASS')
     }
     await evaluate(send,"history.back()")
@@ -1028,7 +1038,7 @@ async function verifyMenuContent(send,base){
   await send('Page.navigate',{url:base+'/?amazon_oauth=pending_verification'})
   await waitFor(send,"location.pathname==='/connections'&&document.querySelector('.workspace')?.dataset.workbenchView==='connections'&&document.querySelector('#main-content h1')?.textContent==='卖家授权'",'canonical OAuth callback')
   await evaluate(send,"document.querySelector('.next-ui-sidebar a[href=\"/core\"]').click()")
-  await waitFor(send,"location.pathname==='/core'&&document.querySelector('#core-panel-listings')?.textContent.includes('TEST-SKU-100')",'menu leaves callback')
+  await waitFor(send,"location.pathname==='/core'&&!!document.querySelector('[data-business-module=setup] .setup-panel')",'menu leaves callback')
   mode='staff'
   await send('Page.navigate',{url:base+'/core?ui-menu-staff=1'})
   await waitFor(send,"!!document.querySelector('#core-panel-listings')",'staff core listing')
@@ -1112,7 +1122,7 @@ async function main() {
       await screenshot(send,'scoped-staff-360.png')
     }
     mode='core'
-    await send('Page.navigate',{url:url+'?core='+width})
+    await send('Page.navigate',{url:new URL('/catalog?core='+width,url).href})
     await waitFor(send,"document.querySelectorAll('.core-data-scroll tbody tr').length===2",
       'listing '+width)
     await layout(send,width,'core-listings-'+width,true)
@@ -1159,7 +1169,7 @@ async function main() {
         .find(x=>x.textContent.includes('订单管理'));if(!b)throw Error('orders nav');b.click()})()`)
       try{
         await waitFor(send,`location.pathname==='/orders' &&
-          document.querySelector('.core-subtab.selected')?.textContent?.includes('订单') &&
+          !!document.querySelector('#core-panel-orders') &&
           document.querySelector('.core-data-scroll tbody tr')?.textContent?.includes('TEST-ORDER-100')`,
           'V100 real Core Orders route')
       }catch(error){
@@ -1188,13 +1198,13 @@ async function main() {
         3,'Next order evidence grid must expose three scoped facts')
       await screenshot(send,'v100-next-real-orders-360.png',true)
       await evaluate(send,"history.back()")
-      await waitFor(send,`location.pathname==='/core' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('Listing')`,
-        'V100 browser back restores /core')
+      await waitFor(send,`location.pathname==='/catalog' &&
+        !!document.querySelector('#core-panel-listings')`,
+        'V100 browser back restores /catalog')
       await evaluate(send,`(() => {const b=[...document.querySelectorAll('.nav-link')]
         .find(x=>x.textContent.includes('FBA 库存'));if(!b)throw Error('FBA nav');b.click()})()`)
       await waitFor(send,`location.pathname==='/inventory' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('FBA 库存') &&
+        !!document.querySelector('#core-panel-inventory') &&
         document.querySelector('.core-data-scroll tbody tr')?.textContent?.includes('TEST-SKU-100')`,
         'V100 real FBA inventory route')
       assert.equal(await evaluate(send,
@@ -1202,25 +1212,27 @@ async function main() {
         true,'Next FBA must distinguish unknown quantity from observed zero')
       await screenshot(send,'v100-next-real-fba-360.png',true)
       await evaluate(send,"history.back()")
-      await waitFor(send,`location.pathname==='/core' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('Listing')`,
+      await waitFor(send,`location.pathname==='/catalog' &&
+        !!document.querySelector('#core-panel-listings')`,
         'V100 browser back from FBA')
       await evaluate(send,"history.forward()")
       await waitFor(send,`location.pathname==='/inventory' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('FBA 库存')`,
+        !!document.querySelector('#core-panel-inventory')`,
         'V100 browser forward restores FBA')
       await send('Page.reload')
       await waitFor(send,`location.pathname==='/inventory' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('FBA 库存') &&
+        !!document.querySelector('#core-panel-inventory') &&
         document.querySelector('.core-data-scroll tbody tr')?.textContent?.includes('TEST-SKU-100')`,
         'V100 hard refresh preserves real FBA deep link')
-      await send('Page.navigate',{url:url+'?core=again'})
-      await waitFor(send,`location.pathname==='/core' &&
-        document.querySelector('.core-subtab.selected')?.textContent?.includes('Listing') &&
+      await send('Page.navigate',{url:new URL('/catalog?core=again',url).href})
+      await waitFor(send,`location.pathname==='/catalog' &&
+        !!document.querySelector('#core-panel-listings') &&
         document.querySelectorAll('.core-data-scroll tbody tr').length===2`,
-        'V100 return to core baseline')
+        'V100 return to catalog baseline')
     }
     if(width===360){
+      await send('Page.navigate',{url:url+'?setup=mock'})
+      await waitFor(send,"!!document.querySelector('.core-tools summary')",'owner setup tools')
       await evaluate(send,
         "document.querySelector('.core-tools summary')?.click()")
       await waitFor(send,
@@ -1240,7 +1252,7 @@ async function main() {
       // a generic row-count check alone can race with that remount.
       await waitFor(send,
         (nextTarget?"location.pathname==='/orders' && ":"")+
-        "document.querySelector('.core-subtab.selected')?.textContent?.includes('订单') && "+
+        "!!document.querySelector('#core-panel-orders') && "+
         "[...document.querySelectorAll('#core-panel-orders .core-data-scroll tbody tr')]"+
         ".some(row=>row.textContent.includes('TEST-ORDER-100') && "+
         "row.textContent.includes('模拟测试'))",
@@ -1252,7 +1264,7 @@ async function main() {
       // same SKU row, not via loose text fragments or a stale previous table.
       await waitFor(send,
         (nextTarget?"location.pathname==='/inventory' && ":"")+
-        "document.querySelector('.core-subtab.selected')?.textContent?.includes('FBA 库存') && "+
+        "!!document.querySelector('#core-panel-inventory') && "+
         "(() => {const row=[...document.querySelectorAll("+
         "'#core-panel-inventory .core-data-scroll tbody tr')]"+
         ".find(r=>r.textContent.includes('TEST-SKU-100'));"+
@@ -2123,7 +2135,7 @@ async function main() {
       // Synthetic connected Marketplace must expose a LIVE-gated operations
       // panel outside the local Demo tools. This does not call Amazon.
       mode='connected'
-      await send('Page.navigate',{url:url+'?connected='+width})
+      await send('Page.navigate',{url:new URL('/orders?connected='+width,url).href})
       await waitFor(send,
         "document.querySelector('.orders-sync-panel')?.textContent?.includes('V11C LIVE')",
         'connected Marketplace LIVE Orders panel')
@@ -2191,9 +2203,9 @@ async function main() {
     const routes=[
       ['/', 'overview','.workspace-empty'],
       ['/core','core','.core-onboarding .setup-panel'],
-      ['/orders','orders','.core-onboarding .setup-panel'],
-      ['/catalog','catalog','.core-onboarding .setup-panel'],
-      ['/inventory','inventory','.core-onboarding .setup-panel'],
+      ['/orders','orders','[data-business-module=orders] .workspace-empty'],
+      ['/catalog','catalog','[data-business-module=listings] .workspace-empty'],
+      ['/inventory','inventory','[data-business-module=inventory] .workspace-empty'],
       ['/purchasing','purchasing','#purchase-warehouse .business-entry-trigger'],
       ['/ops','ops','.mv3-ops-queue .empty-state'],
       ['/finance','finance','.workspace-empty'],
@@ -2217,6 +2229,11 @@ async function main() {
             return {height:bounds.height,fit:items.every(el=>{const b=el.getBoundingClientRect();return b.right<=bounds.right&&b.height<=48&&getComputedStyle(el).whiteSpace==='nowrap'}),overflow:bar.scrollWidth>bar.clientWidth+1}
           })()`)
           assert.ok(header.fit&&!header.overflow&&header.height<=72,'tablet session controls must remain single-line and visible: '+JSON.stringify(header))
+        }
+        if(['orders','catalog','inventory'].includes(view)){
+          const expected={orders:'尚无可访问的订单站点',catalog:'尚无可访问的商品站点',inventory:'尚无可访问的库存站点'}[view]
+          assert.equal(await evaluate(send,"document.querySelector('.workspace-empty h2')?.textContent"),expected,'distinct empty state')
+          assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-subtabs,.core-tools,[id^=core-panel-]')"),false,'empty dedicated module must not mount unrelated content')
         }
         if(view==='sync'){
           assert.equal(await evaluate(send,"!!document.querySelector('.heading-actions,.mock-banner')"),false,'disabled demo must not show empty store selector or active demo banner')
