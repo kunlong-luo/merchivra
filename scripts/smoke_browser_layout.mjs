@@ -1020,9 +1020,15 @@ async function verifyMenuContent(send,base){
     await waitFor(send,ready(cases.at(-2)),'menu history back content')
     await evaluate(send,"history.forward()")
     await waitFor(send,ready(cases.at(-1)),'menu history forward content')
-    await screenshot(send,'ui-menu-content-'+width+'.png')
+    await screenshot(send,'ui-menu-content-'+(process.env.MERCHIVRA_NAVIGATION_ONLY==='1'?'dev-':'prod-')+width+'.png')
   }
-  console.log('PASS UI-QUALITY-MENU visible menu URL/title/data synchronization, OAuth callback and history')
+  mode='staff'
+  await send('Page.navigate',{url:base+'/core?ui-menu-staff=1'})
+  await waitFor(send,"!!document.querySelector('#core-panel-listings')",'staff core listing')
+  await evaluate(send,"[...document.querySelectorAll('.core-subtab')].find(x=>x.textContent==='订单').click()")
+  await waitFor(send,"location.pathname==='/core'&&document.querySelector('#core-panel-orders')?.textContent.includes('TEST-ORDER-100')",'staff orders without owner route')
+  assert.equal(await evaluate(send,"document.querySelectorAll('.next-ui-sidebar .nav-link').length"),1,'staff nav stays scoped')
+  console.log('PASS UI-QUALITY-MENU visible menu URL/title/data synchronization, OAuth callback, history and scoped staff tabs')
 }
 async function main() {
   await mkdir(output,{recursive:true})

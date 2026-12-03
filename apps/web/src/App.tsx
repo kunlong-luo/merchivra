@@ -92,7 +92,7 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  return <div className="workspace" data-workbench-view={activeView}><a className="skip-link" href="#main-content">跳转到主要内容</a>
  {routeNavigation?
  <NextWorkbenchNavigation active={activeView} isOwner={viewer.isOwner}
-   isDemo={demo} onNavigate={view=>navigate(view)}/>:
+   isDemo={demo} onNavigate={()=>setFbaFocus(null)}/>:
  <aside className="sidebar"><div className="brand-wrap"><div className="brand-icon">M</div><div className="brand-copy"><strong>merchivra</strong><small>SELLER OPERATIONS</small></div></div>
  <div className="sidebar-section-title">工作空间</div><nav className="nav-links" aria-label="主导航">
  {(()=>{

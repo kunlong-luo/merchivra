@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import Link from 'next/link'
 import {Dialog} from '@base-ui/react/dialog'
 import {
   TriangleAlert, Boxes, Database, ExternalLink, KeyRound,
@@ -55,21 +56,19 @@ export default function NextWorkbenchNavigation({active,isOwner,isDemo,onNavigat
         if(!entries.length)return null
         return <div className="nav-group" key={group.title}>
           <div className="nav-group-label">{group.title}</div>
-          {entries.map(({view,label,Icon})=><a
-            href={workbenchPath(view)} key={view}
+          {entries.map(({view,label,Icon})=><Link
+            href={workbenchPath(view)} key={view} scroll={false}
             aria-current={active===view?'page':undefined}
             className={`nav-link ${active===view?'active':''}`}
-            onClick={event=>{
-              // Preserve native link behavior for opening a new browser tab.
-              if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey
-                ||event.button!==0)return
-              event.preventDefault()
+            onNavigate={()=>{
+              // Next Link owns the actual transition, including modifier clicks
+              // and history. This callback only clears local transient UI.
               onNavigate(view)
               if(closeAfterNavigate)setMobileOpen(false)
             }}>
             <Icon className="nav-icon" aria-hidden="true" size={19} strokeWidth={1.8}/>
             <span className="nav-link-label">{label}</span>
-          </a>)}
+          </Link>)}
         </div>
       })}
     </nav>
