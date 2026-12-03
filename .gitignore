@@ -44,3 +44,6 @@ apps/web/src/generated/.purchasing-v114-hash
 apps/web/src/generated/manual-cost-v228.ts
 apps/web/src/generated/manual-cost-models/
 apps/web/src/generated/.manual-cost-v228-hash
+
+# Optional local Logback files and rolled archives; never ship them.
+logs/

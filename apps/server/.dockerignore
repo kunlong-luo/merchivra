@@ -2,3 +2,6 @@
 config/private/
 .gradle/
 build/
+
+# Optional local Logback files and rolled archives; never ship them.
+logs/

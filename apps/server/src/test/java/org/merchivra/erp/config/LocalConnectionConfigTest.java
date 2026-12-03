@@ -69,6 +69,24 @@ class LocalConnectionConfigTest {
     }
 
     @Test
+    void commonLoggingDefaultsRemainConsoleOnlyWithBoundedOptionalFiles() throws IOException {
+        var config = resolver(Map.of());
+        assertEquals("INFO", config.getProperty("logging.level.root"));
+        assertEquals("INFO", config.getProperty("logging.level.org.merchivra.erp"));
+        assertEquals("INFO", config.getProperty("logging.level.org.springframework.security"));
+        assertEquals("WARN", config.getProperty("logging.level.org.springframework.jdbc.core.StatementCreatorUtils"));
+        assertEquals("OFF", config.getProperty("logging.level.org.apache.http.wire"));
+        assertEquals("OFF", config.getProperty("logging.level.org.apache.hc.client5.http.wire"));
+        assertEquals("10MB", config.getProperty("logging.logback.rollingpolicy.max-file-size"));
+        assertEquals("7", config.getProperty("logging.logback.rollingpolicy.max-history"));
+        assertEquals("100MB", config.getProperty("logging.logback.rollingpolicy.total-size-cap"));
+        org.junit.jupiter.api.Assertions.assertNull(config.getProperty("logging.file.name"));
+        org.junit.jupiter.api.Assertions.assertNull(config.getProperty("logging.file.path"));
+        assertTrue(config.getProperty("logging.pattern.console").contains("Asia/Shanghai"));
+        assertTrue(config.getProperty("logging.pattern.console").contains("%ex"));
+    }
+
+    @Test
     void fullJdbcUrlOverridesSplitInputs() throws IOException {
         var config = resolver(Map.of("DB_URL", "jdbc:postgresql://127.0.0.1:5544/isolated",
                 "DB_HOST", "unused", "DB_PORT", "1234", "DB_NAME", "unused",

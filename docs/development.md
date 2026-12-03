@@ -187,3 +187,7 @@ Orval 六模块统一由 `apps/web/orval.config.ts` 配置。`pnpm api:generate`
 ### CFG-05 · Docker 与健康检查
 
 前后端入口统一为 `apps/server/Dockerfile`、`apps/web/Dockerfile`（旧 Dockerfile.next 已退役）；构建使用 Docker BuildKit Gradle/pnpm 下载缓存与原冻结版本，非 root runtime 不变。Compose 的 web/next-web 等待 server healthy；Java JRE 使用 Ubuntu noble 变体，显式安装最小 curl（apt lists 清除后切换非 root），本机 Actuator 200 探针不走代理；Next 统一镜像内 `healthcheck.cjs` 检查 Spring 同源身份与私有 DB-aware Actuator UP。服务 unhealthy 不自动重启或证明生产可用。已有本机 IDEA 及 5432/6379、8081/3001 不变。共享 Redis 不增容器、不修改认证/淘汰策略；bundled 无 AUTH Redis 只用于隔离合成，prod 依赖 Redis 时必须独立验收真实认证与隔离。两套 Compose 基础文件不可混用。`MERCHIVRA_BUILD_REVISION` 也映射 shared 构建，仅源码标签，不替代签名/实际镜像 ID。详见[部署指南](deployment/local-spark-db.md)。
+
+### LOG-01 · 后端日志
+
+统一在 `apps/server/src/main/resources/application.yml` 使用 Spring Boot 默认 SLF4J + Logback（无需新增依赖或 XML）。默认 dev/test/prod 都输出 INFO 控制台日志，时间 Asia/Shanghai，包含线程、logger、级别、异常栈。仅本机明确需要文件时设置标准环境变量 `LOGGING_FILE_NAME=logs/merchivra-server.log`（路径相对启动工作目录，私有且可写）；按天/10MB 滚动压缩，最多保留7天、归档总量100MB。默认不写文件，Docker 继续用 stdout；文件不是业务审计。禁止全局 DEBUG/TRACE、请求体/授权头/SQL 参数及 HTTP wire 日志；级别约束不能自动脱敏业务消息或异常。诊断仅限合成数据，真实运行不打开敏感日志。日志时间不改变数据库/财务时区。官方：[Spring Boot Logging](https://docs.spring.io/spring-boot/4.1/reference/features/logging.html)。
