@@ -2115,6 +2115,17 @@ async function main() {
         await layout(send,width,'ui-matrix-'+view+'-'+width)
         assert.equal(await evaluate(send,"document.querySelectorAll('.workspace').length"),1,'one authenticated shell')
         if(width>760)assert.equal(await evaluate(send,"document.querySelector('.next-ui-sidebar [aria-current=page]')?.getAttribute('href')"),path,'active navigation route')
+        if(width===768){
+          const header=await evaluate(send,`(()=>{
+            const bar=document.querySelector('.topbar'),right=bar.querySelector('.topbar-right');
+            const bounds=bar.getBoundingClientRect(),items=[...right.querySelectorAll('.connection,button')];
+            return {height:bounds.height,fit:items.every(el=>{const b=el.getBoundingClientRect();return b.right<=bounds.right&&b.height<=48&&getComputedStyle(el).whiteSpace==='nowrap'}),overflow:bar.scrollWidth>bar.clientWidth+1}
+          })()`)
+          assert.ok(header.fit&&!header.overflow&&header.height<=72,'tablet session controls must remain single-line and visible: '+JSON.stringify(header))
+        }
+        if(view==='sync'){
+          assert.equal(await evaluate(send,"!!document.querySelector('.heading-actions,.mock-banner')"),false,'disabled demo must not show empty store selector or active demo banner')
+        }
         if(view==='team'&&width===360){
           const table=await evaluate(send,`(()=>{const t=document.querySelector('[aria-label="团队成员与角色"]');const first=t.querySelector('tbody td');return {width:t.clientWidth,scroll:t.scrollWidth,cell:first.getBoundingClientRect().width,wrap:getComputedStyle(first).overflowWrap}})()`)
           assert.ok(table.scroll>table.width&&table.cell>=150&&table.wrap==='normal','team table must scroll locally without crushing login name')

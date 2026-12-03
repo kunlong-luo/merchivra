@@ -935,3 +935,17 @@ html:has(.next-workbench .workspace){scroll-padding-top:88px}
  .next-workbench .mv3-ops-summary>div span{font-size:11px}
  .next-workbench .mv3-ops-summary>div strong{font-size:21px}
 }
+
+/* Tablet: reserve space for single-line session controls, not a wrapped desktop header. */
+@media(min-width:761px) and (max-width:1024px){
+ .next-workbench .next-ui-sidebar{width:200px;padding-inline:10px}
+ .next-workbench .brand-wrap{padding-inline:6px;gap:9px}
+ .next-workbench .brand-copy strong{font-size:17px}
+ .next-workbench .brand-copy small{letter-spacing:.12em}
+ .next-workbench .topbar{height:64px;min-height:64px;padding:0 14px;gap:10px}
+ .next-workbench .breadcrumb{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+ .next-workbench .topbar-right{flex:0 0 auto;gap:7px}
+ .next-workbench .topbar-right .avatar{display:none}
+ .next-workbench .topbar-right .connection,.next-workbench .topbar-right button{white-space:nowrap;font-size:12px;padding:8px 10px}
+ .next-workbench .content{padding-inline:20px}
+}

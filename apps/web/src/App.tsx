@@ -110,7 +110,7 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  <div className="sidebar-spacer"/><div className="sidebar-info"><span className="local-indicator"/><div><strong>{demo?'本地演示环境':'核心业务工作台'}</strong><small>{demo?'纯虚构数据 · 无真实连接':'会话租户隔离 · 数据记录标注来源'}</small></div></div>
  <a className="sidebar-repo" href="https://github.com/kunlong-luo/merchivra" target="_blank" rel="noopener noreferrer">GitHub 源代码 <span aria-hidden="true">↗</span></a></aside>}
  <main id="main-content" className="main-panel" tabIndex={-1}><header className="topbar">
- <div className="breadcrumb">工作空间 <span>/</span> <strong>{title}</strong></div>
+ <div className="breadcrumb" title={title}>工作空间 <span>/</span> <strong>{title}</strong></div>
  <div className="topbar-right"><span className={`connection ${ping.isError?'connectionError':''}`} role="status" aria-label="后端 API 连接状态"><span className="connection-dot" aria-hidden="true"/>{status}</span>
  <span className="avatar" aria-label="已登录的工作台">✓</span>{routeNavigation&&onPasswordChanged&&<PersonalSecuritySettings onChanged={onPasswordChanged}/>}<button className="logout-control" type="button" disabled={signingOut} onClick={onLogout}>{signingOut?'退出中…':'退出登录'}</button></div></header>
  <div className="content"><div className="page-heading"><div><div className="eyebrow">{demo?'COMMERCE INTELLIGENCE / DEMO':'SECURE ERP / CORE DATA'}</div><h1>{title}</h1>
@@ -125,9 +125,9 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
    '各站点按原币核对':'每条记录保留来源状态'}</span>
   <span className="page-context-tag">连接状态不等于 Amazon 授权</span>
  </div></div>
- {demo&&<div className="heading-actions"><label className="shop-filter"><span>当前店铺</span><select aria-label="切换演示店铺" value={accountId} disabled={!overview.data?.accounts.length} onChange={e=>setAccountId(e.target.value)}>{(overview.data?.accounts??[]).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+ {demo&&overview.isSuccess&&overview.data.accounts.length>0&&<div className="heading-actions"><label className="shop-filter"><span>当前店铺</span><select aria-label="切换演示店铺" value={accountId} disabled={!overview.data?.accounts.length} onChange={e=>setAccountId(e.target.value)}>{(overview.data?.accounts??[]).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
  <button className="refresh-button" disabled={overview.isFetching} onClick={()=>void overview.refetch()}>↻ {overview.isFetching?'读取中':'刷新'}</button></div>}</div>
- {demo&&<div className="mock-banner" role="status"><span className="mock-banner-icon" aria-hidden="true">✦</span><div><strong>MOCK 演示模式</strong><span>全部商品、订单、账户与库存为虚构数据；无真实 Amazon 凭证或财务结算。</span></div><span className="mock-pill">DEMO ONLY</span></div>}
+ {demo&&overview.isSuccess&&<div className="mock-banner" role="status"><span className="mock-banner-icon" aria-hidden="true">✦</span><div><strong>MOCK 演示模式</strong><span>全部商品、订单、账户与库存为虚构数据；无真实 Amazon 凭证或财务结算。</span></div><span className="mock-pill">DEMO ONLY</span></div>}
  {activeView==='core'||securedCoreModule?
   <CoreWorkspace tenantId={viewer.activeTenantId} isOwner={viewer.isOwner}
    initialSection={activeView==='orders'?'orders':
@@ -147,6 +147,7 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  overview.isPending?<div className="state-panel"><div className="loading-ring"/><strong>正在读取模拟数据…</strong><p>连接后端 Mock Marketplace Gateway</p></div>:
  overview.error instanceof DemoUnavailableError?<section className="panel workspace-empty" aria-label="模拟同步未启用"><h2>模拟同步未启用</h2><p>当前部署未开放演示数据接口，不影响真实业务工作台。演示数据不能作为真实订单、库存或财务依据。</p><button type="button" className="primary-button" onClick={()=>navigate('core')}>返回核心业务数据</button></section>:
  overview.isError?<div className="state-panel error-panel" role="alert"><h2>暂时无法加载业务演示</h2><p>{overview.error instanceof Error?overview.error.message:'请检查服务状态及 Mock 配置。'}</p><button className="primary-button" onClick={()=>void overview.refetch()}>重新尝试</button></div>:
+ overview.isSuccess&&(!account||!summary)?<section className="panel workspace-empty"><h2>暂无可用的模拟店铺</h2><p>当前没有可展示的演示店铺与对应摘要。</p><button className="refresh-button" type="button" onClick={()=>void overview.refetch()}>重新读取</button></section>:
  overview.data&&account&&summary?<><div className="section-meta"><span><span className="data-dot"/> {account.name} · {account.marketplaceId} · {account.region}</span><span>模拟数据截止 {timestamp(overview.data.fixtureAsOf)}</span></div>
  {activeView==='overview'&&<>
  <section className="metric-grid" aria-label="经营数据摘要">{[
