@@ -70,6 +70,19 @@ Next 个人安全设置候选位于工作台顶栏，Owner 与可读员工均只
 CLI 候选还拒绝可能改变有效数据源的 Hikari/JSON/JNDI/自定义类型覆盖，并关闭独立进程库日志；不会打印 JDBC URL、异常或哈希。专项在 CI 用同一容器 JAR 及宿主 Java25 TTY、真实 Next/Chromium mobile/desktop 验证，均须复核当前 SHA 结果；禁止在业务库运行专项脚本。
 
 
+### 本机开发管理员密码保存（维护者偏好：固定格式）
+
+现有管理员 `admin` 的实际密码由维护者使用 CLI 设置一次，BCrypt 哈希存入数据库。为避免忘记，可在本机 Git 忽略的 `apps/server/config/private/dev.yml` 中保留自己的密码参考（不提交公开仓库；文件权限 600）：
+
+```yaml
+merchivra:
+  bootstrap:
+    username: admin
+    password: <自行填写本机密码>
+```
+
+该字段只用于空库首次初始化；已有账号不会因 YAML 或重启而修改密码。需要恢复时使用本节的交互式 JAR 命令。不修改 PostgreSQL/Redis 连接密码。公开 YAML 仍保留空默认值，prod/test 安全边界不变。不得将聊天中出现的密码作为生产密码。
+
 ### 维护者本机验收与回执（当前唯一未完成条件）
 
 先核对 [开发指南](../development.md) 和 [本机部署安全说明](../deployment/local-spark-db.md)。本机仍使用现有 dev / PostgreSQL 5432 / Next 3001→Spring 8081；不新增、清空或重建共享库、Redis 或账号。真实授权 OFF。先确认目标库/角色/schema、当前代码 SHA、已完成受控备份并验证可恢复；没有备份/授权时仅执行只读检查，不做密码变更。不得将 CI 专项或合成/破坏性脚本用于持久业务库。

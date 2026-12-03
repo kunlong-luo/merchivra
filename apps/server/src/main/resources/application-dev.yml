@@ -22,6 +22,9 @@ management:
       enabled: ${REDIS_HEALTH_ENABLED:true}
 merchivra:
   bootstrap:
+    # Local administrator reference: config/private/dev.yml (ignored by Git).
+    # First initialization only; existing accounts use database credentials.
+    # See docs/security/local-auth.md for saving and recovering a local password.
     username: ${BOOTSTRAP_USERNAME:}
     password: ${BOOTSTRAP_PASSWORD:}
     tenant-name: Merchivra
