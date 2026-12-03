@@ -75,6 +75,15 @@ export default function Root({initialView='core',routeNavigation=false,onNavigat
    catch(e){setErrorMessage(e instanceof Error?e.message:'邀请激活失败');setInvitePassword('')}
    finally{setActivating(false)}
  }
+ async function passwordChanged(){
+   // The server revoked the current and all older sessions. Do not perform
+   // logout with an invalid cookie or retain previous-principal business data.
+   await client.cancelQueries({queryKey:['auth','me']})
+   setPassword('');setErrorMessage('')
+   setActivationMessage('密码已修改，所有旧会话已失效。请使用新密码登录。')
+   client.setQueryData(['auth','me'],null)
+   await clearCaches()
+ }
  async function signOut(){
    setErrorMessage('');setSigningOut(true)
    try{await logoutSession();await clearCaches();await refetch()}
@@ -91,7 +100,7 @@ export default function Root({initialView='core',routeNavigation=false,onNavigat
   </section>
  </div>
  if(isError)return <SessionConnectionState error={error} onRetry={()=>void refetch()}/>
- if(viewer)return <App viewer={viewer} signingOut={signingOut} onLogout={()=>void signOut()} initialView={initialView} routeNavigation={routeNavigation} onNavigate={onNavigate}/>
+ if(viewer)return <App viewer={viewer} signingOut={signingOut} onLogout={()=>void signOut()} onPasswordChanged={passwordChanged} initialView={initialView} routeNavigation={routeNavigation} onNavigate={onNavigate}/>
  return <div className="auth-shell">
  {!inviteMode?<form className="auth-card" onSubmit={signIn}>
   <div className="auth-symbol">M</div><div className="auth-kicker">SELF-HOSTED COMMERCE ERP</div>

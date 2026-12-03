@@ -3,6 +3,7 @@ import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import type {AuthViewer} from './lib/auth'
 import {resolveWorkbenchView,type WorkbenchView} from './lib/workbench-routes'
 import NextWorkbenchNavigation from './components/NextWorkbenchNavigation'
+import PersonalSecuritySettings from './components/PersonalSecuritySettings'
 import CoreWorkspace from './CoreWorkspace'
 import BusinessOverviewWorkspace from './BusinessOverviewWorkspace'
 import OperationsWorkspace from './OperationsWorkspace'
@@ -36,9 +37,9 @@ function money(v?:{amount:string;currency:string}|null){return v?`${v.currency} 
 function timestamp(v?:string|null){if(!v)return '暂无来源时间';const date=new Date(v);return Number.isNaN(date.getTime())?'时间未知':date.toLocaleString('zh-CN',{timeZone:'UTC',hour12:false})+' UTC'}
 function qualityLabel(v:string){const names:Record<string,string>={OBSERVED:'已观测',UNKNOWN:'未取得',STALE:'已过期',PARTIAL:'部分数据',UNMAPPED:'待映射',ACTIVE:'已映射',SHIPPED:'已发货',UNSHIPPED:'待发货',PARTIAL_REFUND:'部分退款',NOT_OBSERVED:'未取得财务数据'};return names[v]??v}
 function Table({heads,children,label='可水平滚动的演示数据表格'}:{heads:string[];children:React.ReactNode;label?:string}){return <div className="table-scroll" role="region" tabIndex={0} aria-label={label}><table><thead><tr>{heads.map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>}
-export default function App({viewer,signingOut,onLogout,initialView='core',
+export default function App({viewer,signingOut,onLogout,onPasswordChanged,initialView='core',
  routeNavigation=false,onNavigate}:{viewer:AuthViewer;signingOut:boolean;
- onLogout:()=>void;initialView?:View;routeNavigation?:boolean;
+ onLogout:()=>void;onPasswordChanged?:()=>Promise<void>;initialView?:View;routeNavigation?:boolean;
  onNavigate?:(view:View,mode?:'push'|'replace')=>void}){
  const pendingOAuth=typeof window!=='undefined'&&
   new URLSearchParams(window.location.search).get('amazon_oauth')==='pending_verification'
@@ -109,7 +110,7 @@ export default function App({viewer,signingOut,onLogout,initialView='core',
  <main id="main-content" className="main-panel" tabIndex={-1}><header className="topbar">
  <div className="breadcrumb">工作空间 <span>/</span> <strong>{title}</strong></div>
  <div className="topbar-right"><span className={`connection ${ping.isError?'connectionError':''}`} role="status" aria-label="后端 API 连接状态"><span className="connection-dot" aria-hidden="true"/>{status}</span>
- <span className="avatar" aria-label="已登录的工作台">✓</span><button className="logout-control" type="button" disabled={signingOut} onClick={onLogout}>{signingOut?'退出中…':'退出登录'}</button></div></header>
+ <span className="avatar" aria-label="已登录的工作台">✓</span>{routeNavigation&&onPasswordChanged&&<PersonalSecuritySettings onChanged={onPasswordChanged}/>}<button className="logout-control" type="button" disabled={signingOut} onClick={onLogout}>{signingOut?'退出中…':'退出登录'}</button></div></header>
  <div className="content"><div className="page-heading"><div><div className="eyebrow">{demo?'COMMERCE INTELLIGENCE / DEMO':'SECURE ERP / CORE DATA'}</div><h1>{title}</h1>
  <p>{activeView==='core'?'基于当前 Session 的租户权限读取 PostgreSQL 核心业务表。':activeView==='ops'?'通过规则检查来源数据，生成可认领、可审计的运营待办。':activeView==='team'?'使用一次性邀请开通成员，并审计 Orders 安全审核员权限。':activeView==='connections'?'仅 Owner 可操作 Amazon OAuth、站点校验和 Orders 角色审核；所有真实连接仍受后端开关保护。':activeView==='purchasing'?'管理供应商、采购草稿、独立审批和收货；本地入库不会改动 Amazon FBA 库存。':activeView==='finance'?'查看原币来源事件、手工未核验财务记录和独立订单匹配，不把订单预计收入当平台结算。':activeView==='overview'?'逐 Marketplace 读取 PostgreSQL 核心来源质量与已冻结财务报告，不合并不同币种，不猜测净利润。':
  activeView==='orders'&&routeNavigation?'读取当前租户的真实订单入库记录；履约、退款和财务状态独立标注，不把订单预计金额当结算。':

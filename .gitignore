@@ -47,3 +47,8 @@ apps/web/src/generated/.manual-cost-v228-hash
 
 # Optional local Logback files and rolled archives; never ship them.
 logs/
+
+# SEC-PASSWORD-01: reproducible reviewed personal-security contract.
+apps/web/src/generated/personal-security.ts
+apps/web/src/generated/personal-security-models/
+apps/web/src/generated/.personal-security-hash

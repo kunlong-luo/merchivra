@@ -26,7 +26,7 @@ test('ignored clients cache covers source, config, lock, transport and full sche
   generateClients(root,args,run)
   assert.deepEqual(calls,expected)
  }
- check([], [['--project',purchase.project],['--project',manual.project]])
+ check([], cachedProjects.map(item=>['--project',item.project]))
  check([], [])
  rmSync(join(root,purchase.schemas,'model.ts'))
  check([], [['--project',purchase.project]])
@@ -36,7 +36,7 @@ test('ignored clients cache covers source, config, lock, transport and full sche
  check([], [['--project',purchase.project]])
  for(const path of ['orval.config.ts','src/lib/merchivra-mutator.ts','package.json','pnpm-lock.yaml','scripts/ensure-orval-generated.mjs']){
   put(path,'changed')
-  check([], [['--project',purchase.project],['--project',manual.project]])
+  check([], cachedProjects.map(item=>['--project',item.project]))
  }
  check(['--all'],[[]])
  check([],[])

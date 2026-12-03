@@ -26,6 +26,7 @@ public final class PersonalSecurityController {
         @Override public String toString() { return "PasswordChange[REDACTED]"; }
     }
 
+    @io.swagger.v3.oas.annotations.Operation(operationId = "changePersonalPassword")
     @PostMapping("/api/v1/auth/password")
     public ResponseEntity<Void> changePassword(Authentication authentication,
         HttpServletRequest request, @RequestBody PasswordChange body) {

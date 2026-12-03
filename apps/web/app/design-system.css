@@ -519,3 +519,18 @@
 @media(prefers-reduced-motion:reduce){
  .next-ui-nav-sheet,.next-ui-nav-backdrop{animation:none!important;transition:none!important}
 }
+
+/* SEC-PASSWORD-01: independent, keyboard-accessible personal dialog. */
+.personal-security-backdrop{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.48)}
+.personal-security-dialog{position:fixed;z-index:71;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;padding:24px;background:#fff;border:1px solid #dce4ed;border-radius:16px;box-shadow:0 18px 64px #0f172a35;color:#19324f}
+.personal-security-dialog h2{margin:0 0 8px;font-size:20px;line-height:1.4}
+.personal-security-dialog p{margin:0 0 12px;font-size:13px;line-height:1.65;color:#506985}
+.personal-security-form{display:flex;flex-direction:column;gap:8px}
+.personal-security-form label{font-size:13px;font-weight:650}
+.personal-security-form input{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #b9cbdf;border-radius:8px;padding:9px 12px;font:inherit}
+.personal-security-form input:focus-visible,.personal-security-dialog button:focus-visible{outline:2px solid #204aa4;outline-offset:2px}
+.personal-security-form .auth-error{color:#a32929}
+.personal-security-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.personal-security-actions .auth-submit{margin:0;padding:10px 14px}
+.personal-security-trigger{white-space:nowrap}
+@media(max-width:480px){.next-workbench .topbar-right .connection{display:none}.personal-security-dialog{padding:18px}.personal-security-actions{justify-content:stretch}.personal-security-actions button{flex:1 1 auto}}

@@ -1,0 +1,91 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Merchivra personal security",
+    "version": "1.0.0",
+    "description": "Authenticated own credential change; invalidates all previous credential-version sessions. No tenant or target identity in request."
+  },
+  "servers": [
+    {
+      "url": ""
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "changePersonalPassword",
+        "summary": "Change own password",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Committed; sign in again"
+          },
+          "400": {
+            "description": "Invalid current password or new password policy"
+          },
+          "401": {
+            "description": "Invalid or outdated session"
+          },
+          "403": {
+            "description": "Missing CSRF or accessible workspace"
+          },
+          "409": {
+            "description": "Concurrent credential change"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
+      }
+    },
+    "schemas": {
+      "PasswordChange": {
+        "type": "object",
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "description": "At least 16 Unicode code points and at most 72 UTF-8 bytes; no truncation."
+          }
+        }
+      }
+    }
+  }
+}

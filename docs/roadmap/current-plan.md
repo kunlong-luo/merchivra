@@ -17,7 +17,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 | CFG-03 | 整理 TypeScript 和 Next.js 配置 | Next 默认 tsconfig、Pages/测试覆盖、干净构建 | VERIFIED (synthetic) |
 | CFG-05 | Dockerfile、Compose 与健康检查 | 两套基础模式、canary/TLS、数据库健康及会话边界回归 | VERIFIED (synthetic) |
 | LOG-01 | 后端原生日志集中配置（维护者临时优先项） | 实际 YAML 配置、默认 stdout、可选滚动文件、敏感日志级别 | VERIFIED (synthetic) |
-| SEC-PASSWORD-01 | 原生交互式 CLI 密码恢复与网页个人安全设置 | JAR/Docker TTY、密码策略、旧会话失效、审计及完整安全回归 | IN_PROGRESS |
+| SEC-PASSWORD-01 | 原生交互式 CLI 密码恢复与网页个人安全设置 | JAR/Docker TTY、密码策略、旧会话失效、审计及完整安全回归 | IMPLEMENTED_PENDING_VERIFICATION |
 | CFG-06 | Git Ignore 与 Docker Ignore | 干净 checkout 生成、秘密/构建产物排除 | PLANNED |
 | CFG-07 | scripts 分类 | 先查引用，迁移调用者，保留所有有效验收 | PLANNED |
 | CFG-08 | README、AGENTS、规范与集中回归 | 目录与命令索引一致、精确 SHA 快 CI/适用 A3，不冒充真实验收 | PLANNED |
@@ -30,8 +30,8 @@ CFG-02 VERIFIED (synthetic)：精确代码 `b7ca9ae815acc68bd18983d2922a393bef85
 
 ### SEC-PASSWORD-01 · 私有部署账号安全与密码恢复（2026-12-03 维护者批准）
 
-- State: IN_PROGRESS；Priority: P0；依赖 LOG-01 合成验收已关闭。先核对实际 main HEAD、代码、现有身份/凭证/Session/审计/密码策略及适用 CI；不得将计划当成实现。
-- 当前交接：SEC-PASSWORD-01 IN_PROGRESS：基线 `d29346067709e6c941160193084fd15ffead296a` [快 CI #47079817442](https://github.com/kunlong-luo/merchivra/actions/runs/47079817442) SUCCESS（Java/Next/Compose PASS，PG18 SKIPPED）。本轮追加 V126 凭证版本与全局脱敏审计、版本化 Spring Security principal、登录成功与已认证请求数据库复核、旧会话拒绝、同事务自助改密与本地 OWNER 恢复、原生 JAR CLI（ConfigData 无应用上下文）、个人密码 HTTP 端点、边界单测；新提交尚无验收结论。当前会话亦失效；已在重置提交前通过权限检查的在途请求不能被撤回；Redis 删除失败不允许旧版本再次授权。无真实环境操作。下一动作：核实精确 SHA CI、实现 Next 个人安全设置与 OpenAPI/Orval、补齐 disposable PG18/TTY/Redis 并发与回滚及浏览器验收；未 VERIFIED 不领取 CFG-06。
+- State: IMPLEMENTED_PENDING_VERIFICATION；Priority: P0；依赖 LOG-01 合成验收已关闭。先核对实际 main HEAD、代码、现有身份/凭证/Session/审计/密码策略及适用 CI；不得将计划当成实现。
+- 当前交接：SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION：在前序共享密码策略基础上，V126、凭证版本与审计、CLI 和自助改密 API 候选见 `8f67ea72db075cfe35463917bb316472ad2e7cb7` [快 CI #47083745735](https://github.com/kunlong-luo/merchivra/actions/runs/47083745735)（核查时 Compose PASS、PG18 SKIPPED，Java/Next 运行中）。本轮补齐 Next 顶栏 Base UI 个人安全设置、专用 Springdoc/OpenAPI/Orval 生成契约、客户端 Unicode 边界校验、成功后的会话/业务缓存清理，不在 TanStack mutation cache 保存密码；加入本地/Redis disposable PG18 JAR/Docker TTY/HTTP 专项 CI 并触发完整 A3。未获精确 SHA 全部验收，尤其 CLI、并发、审计回滚、移动键盘/浏览器和真实本机均不称通过。唯一下一动作：核实本次精确 SHA 快 CI、专项与 A3，补足真实浏览器/并发/本机证据及修复实际失败；VERIFIED 后才领取 CFG-06。78/100、R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
 - 早期文档失败保留在[精确快照](https://github.com/kunlong-luo/merchivra/blob/d29346067709e6c941160193084fd15ffead296a/docs/current-status.md)。本轮完整 A3/Redis/本机均 NOT_RUN。
 - CLI：正式 Spring Boot JAR 支持原生交互式 reset-password；Docker TTY 使用同一入口，不依赖 Gradle 或源码。不启动 Web、业务 Bean/调度、Amazon API、管理员初始化、Flyway；明确显示实际目标库及已有账号，双次隐藏输入及默认否确认；无终端、错误目标、错误账号、取消及失败时安全退出，不通过参数/环境/日志传递新密码，不输出哈希，不新建账号或改角色/业务数据。
 - 网页：现有 Next.js 个人设置增加修改密码；复用 Spring Security、Session/CSRF、OpenAPI/Orval、Base UI、TanStack；当前密码验证、最少16字符，核实 BCrypt UTF-8 72字节边界并防止截断；目标 BCrypt strength=12，先核对现行编码器和兼容性，不另建认证体系。修改成功后的当前会话策略需明确，所有旧凭证会话必须失效；本地与 Redis 模式均覆盖，阻断并发旧密码登录及已建立会话继续访问。密码与审计事务一致，跨 Redis 失败须 fail-closed，不宣称分布式原子事务。

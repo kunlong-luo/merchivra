@@ -17,6 +17,9 @@ springdoc:
   api-docs:
     enabled: ${CONTRACT_EXPORT_ENABLED:false}
   group-configs:
+    - group: personal-security
+      paths-to-match:
+        - /api/v1/auth/password
     - group: finance-profits
       paths-to-match:
         - /api/v1/finance/marketplaces/**/sku-profit-preview

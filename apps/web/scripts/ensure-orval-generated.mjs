@@ -9,7 +9,9 @@ export const cachedProjects=[
  {project:'purchasing',spec:'openapi/purchasing-v114.json',client:'src/generated/purchasing-v114.ts',
   schemas:'src/generated/purchasing-models',stamp:'src/generated/.purchasing-v114-hash'},
  {project:'manualCostSources',spec:'openapi/manual-cost-v228.json',client:'src/generated/manual-cost-v228.ts',
-  schemas:'src/generated/manual-cost-models',stamp:'src/generated/.manual-cost-v228-hash'}
+  schemas:'src/generated/manual-cost-models',stamp:'src/generated/.manual-cost-v228-hash'},
+ {project:'personalSecurity',spec:'openapi/personal-security.json',client:'src/generated/personal-security.ts',
+  schemas:'src/generated/personal-security-models',stamp:'src/generated/.personal-security-hash'}
 ]
 const projects=['financeProfits','fbaInbound','adsReports','operations',...cachedProjects.map(x=>x.project)]
 const sharedInputs=['orval.config.ts','src/lib/merchivra-mutator.ts','package.json','pnpm-lock.yaml','scripts/ensure-orval-generated.mjs']

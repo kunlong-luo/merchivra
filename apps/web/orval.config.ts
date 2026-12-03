@@ -63,6 +63,17 @@ export default defineConfig({
    }
   }
  },
+ personalSecurity:{
+  input:{target:'./openapi/personal-security.json'},
+  output:{
+   target:'./src/generated/personal-security.ts',
+   schemas:'./src/generated/personal-security-models',
+   client:'react-query',
+   httpClient:'fetch',
+   mode:'single',
+   override:{mutator:{path:'./src/lib/merchivra-mutator.ts',name:'merchivraFetch'}}
+  }
+ },
  manualCostSources:{
   input:{target:'./openapi/manual-cost-v228.json'},
   output:{
