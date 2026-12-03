@@ -161,6 +161,34 @@
 具体接口、财务来源及流程规则见[API-001](../architecture/api-contracts.md)、[业务流程](../product/core-flows.md)、[财务口径](../product/finance-rulebook.md)、[QA](acceptance.md)。本轮未执行新增验收、未读取真实凭证或访问第三方API。
 
 
+
+## 第六轮 · COST/FIN/PAY/RPT 17项详细差距（2026-12-04）
+
+基线 [012f1aa526a6](https://github.com/kunlong-luo/merchivra/tree/012f1aa526a685f96b69a7a9d9f5e1ccdce96efe)。累计65/74项详细差距审查（包括未定位专属入口），其余9项仍入口级。核对Controller映射、部分Service/Engine/SQL和具体测试方法；UI依据既有入口关联，未逐组件审核；迁移仅既有文档和测试线索，未逐DDL/实跑。路径相对/api/v1，mp为内部站点UUID。P2总账只设计边界，不提升首发范围。
+
+| FR | 已核实际代码与接口 | 测试方法/入口（未执行） | 待补与不可越界 |
+|---|---|---|---|
+| FR-COST-01 | GET/POST /catalog/skus/{skuId}/costs；SkuCostService.add保留原币、锁现行版本、结束旧区间并追加；OrderCostReadinessService按业务日选有效版本 | OrderCostEngineTest入口；SKU成本专项测试待核 | 历史SKU单位成本为参考，不等于实际批次采购/头程；完整迁移及历史分页待核 |
+| FR-COST-02 | /finance/marketplaces/{mp}/cost-sources及batch/review/audit；identity-check/shared-settlement-lines、collision-cases、settlement-line-links、settlement-attribution；CostProfitReadinessService按category/currency汇总声明及APPROVED_UNVERIFIED | CostProfitReadinessServiceTest.originalCurrencyAggregationCannotBecomeVerifiedProfit、v183PeriodGateIsUnpagedAndNeverPromotesLocalEvidenceToProfit | 全费用来源、外部签发及行级权属、跨币、待分摊池及重复扣费；无来源不等于0 |
+| FR-COST-03 | /cost-sources/{sourceId}/allocations及decision/periodization-preview/audit（前轮）；CostAllocationEngine守恒及互斥 | CostAllocationEngineTest.partialAndCompleteOriginalCurrencyExpensesMustConserveMoney、failOnOverAllocationDuplicatesAndMixedDimensions、separateSourceAndAllocationOwnersMustReview | 真实费用、获批分摊规则、来源跨维度唯一归属；内部审批不是真实费用 |
+| FR-COST-04 | /orders/{orderId}/cost-readiness、/refund-cost-readiness、/period-refund-profit-guard/{jobId}；OrderCostReadinessService不扣实际COGS；RefundCostReadinessService/RefundCogsReversalGateV197拒绝无独立外证的回转 | RefundCogsReversalGateV197Test.reviewedBalancedManualRestockStillCannotReleaseCogs、differentEventCannotReuseSameOrderAndSameSignedRefund；CostAllocationEngineTest.splittingOriginalSaleRangeForRefundConservesItsOriginalCost | 原销售批次/实际实发/费用证据及计价政策；实际退款COGS未解锁 |
+| FR-COST-05 | /profit-reports/{jobId}/audit及/capture-verification/{jobId}；ProfitCaptureVerifierV194重算持久订单/SKU指纹，区分历史legacy；现有V193冻结保护 | ProfitCaptureFingerprintV194Test.legacyOnlyHashNeverBecomesNewEvidence、independentlyRecomputedFingerprintDetectsAmountsAndMissingSku；ProfitSnapshotImmutabilityV193Test.allFourV64FinancialEvidenceTablesHaveDatabaseMutationGuards | 更正事件、影响范围、重算新版本、冻结原结果；指纹不是外部认证 |
+| FR-FIN-01 | /finance/marketplaces/{mp}/events、buckets、events/{id}/breakdowns；manual-events/review；/finances-sync/{mp}/start、step，FinancesSyncService持久job/page_commit/lease | Finances相关测试待深入；CostProfitReadinessServiceTest作用域测试 | 真Finances授权及完整原始交易；区分手工、外部事实、冲正/乱序，不重复营收 |
+| FR-FIN-03 | /settlements/page、/{id}/candidates/page、preview、events关联；/reports/{id}/lines、finance-comparison、category-mapping-drafts/preview；来源碰撞/归属接口 | BankPayoutComparisonServiceTest.comparingBankUsesTenantSiteExactSettlementRefAndNeverBankCredentials；结算专项测试待深入 | Orders/Finances/Reports三方差异，交易/结算行唯一关联，真实原件核证；无法关联hold |
+| FR-FIN-04 | BankPayoutImportService保存credit/fee/declared_fx_rate及原币；BankPayoutComparisonService不把未知FX作为1；SkuProfitPreviewService单Marketplace币种 | SkuProfitPreviewEngineTest.preventsMixedCurrenciesAndIncorrectSourceArithmetic；BankPayoutComparisonServiceTest.classificationIsAlwaysManualAndConservative | 通用历史汇率来源、币种方向/日期/精度及双币冻结视图未定位专属合同；实际换汇损益独立，DEC-08开放 |
+| FR-FIN-05 | /bank-payout-imports/{statementRef}及entries，/reports/{id}/manual-bank-review；采购前轮保留原币但未定位通用应付/收付/核销专属Controller | BankPayoutImportServiceTest、BankPayoutManualReviewServiceTest入口 | 供应商/服务应付、预付、部分收付、关联冲正，不能将平台结算当实际资金 |
+| FR-PAY-01 | /reports/{id}/bank-comparison；BankPayoutImportService记录文件SHA、statementRef、entryRef、settlementRef、valueDate、币种、credit、fee及申报FX；BankPayoutComparisonService保守金额对照 | BankPayoutComparisonServiceTest.bankImportUsesOwnerSessionScopeNotBrowserTenantOrBankAccount | PingPong原件/合法API未核，余额/reserve/fee/FX/提现/银行拆并与权属缺口，内部对照非独立到账认证 |
+| FR-FIN-06 | /profit-reports创建、step/resume/audit；ProfitReportJobService冻结订单cohort，按批读取source而非全局快照；V193/V194保护及重算 | ProfitReportJobServiceTest.exportRejectsUnfinishedJobsAndNeverQueriesLiveFinances；ProfitSnapshotImmutabilityV193Test.isolatedPg18TestDoesNotWriteOrDeleteHistoricalFinancialRows | 报表冻结不等于财务关账；全局一致性、期间hold、审批重开与更正待设计；不得正式过账 |
+| FR-FIN-07 | 已核现有finance事件/结算/预览接口，不等于总账；本轮未定位总账科目/凭证/账簿专属Controller | 专属测试/页面未定位 | P2独立法定会计范围、复式凭证、政策与专业评审，不纳入首发 |
+| FR-FIN-02 | /cost-profit-readiness、/cost-waterfall-preview/{jobId}、订单contribution-preview；PeriodProfitWaterfallV188明确V64贡献减V92内部未验证成本敏感度，实际净利润门禁 | PeriodProfitWaterfallV188Test.fullCostWaterfallIsArithmeticSensitivityNotRecognizedNetProfit、aV64BlockedOrderCannotBeDisguisedAsWholePeriodProfit、zeroOrdersOrUnknownExpenseIsNotZeroRealCost | 全成本净利润需要DEC及真实费用/资金/退款COGS，当前realizedNetProfit=null |
+| FR-RPT-01 | /sku-profit-preview及export.csv、/orders/{id}/contribution-preview；SkuProfitPreviewService/Engine单币、排除未核成本；已有多SKU贡献服务入口 | SkuProfitPreviewEngineTest.aggregatesSignedFeesOnlyForSingleSkuFullyReviewedOrders、pageCompletenessIsSeparateFromFinancialSourceCompleteness；MultiSkuContributionServiceTest入口 | SKU/ASIN/订单行/跨店同口径与未分配池，不能将同一费用重复聚合 |
+| FR-RPT-02 | /profit-reports、/cost-waterfall-preview/{jobId}及/business-overview/export.csv（来源质量而非财务报表）；V64冻结原币已知贡献 | PeriodProfitWaterfallV188Test.unfinishedJobAndUnprocessedOrdersNeverCreateWholePeriodSensitivity、localCollisionAndOtherCurrenciesBlockProfitProjection | 日周月年经营损益和资金流分开，双币、期间完整度；管理报表非法定财报 |
+| FR-RPT-03 | /catalog/skus/{skuId}/costs及前轮仓库/采购/FBA在途接口；未定位已核库存估值专属报表 | OrderCostEngineTest、ReleasedLotStockServiceTest入口 | 实际批次成本及数量、在途金额、付款分列；DEC-06未批不得显示已核库存价值 |
+| FR-RPT-04 | /profit-reports/{jobId}/export.csv、audit、capture-verification；ProfitReportJobService持久extractSha256/capture fingerprint；SkuProfitPreviewController另有即时导出 | ProfitReportJobServiceTest.csvEscapesFormulaLikeSkuAndPreservesBlockedNullAmounts、exportRejectsUnfinishedJobsAndNeverQueriesLiveFinances；ProfitCaptureFingerprintV194Test.interruptedAndBlockedCohortsCannotYieldProfitBaseline | 导出重验grant/字段、统一报表版本及来源截止、冻结与即时结果区分，重算不覆盖原结果 |
+
+相关前端入口以上轮/历史RTM为索引，不将文件名关联冒充页面验收。详细候选见[财务口径](../product/finance-rulebook.md)、[API](../architecture/api-contracts.md)、[业务流程](../product/core-flows.md)与[QA](acceptance.md)。本轮无代码变更、无外部API调用、无新测试执行。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。

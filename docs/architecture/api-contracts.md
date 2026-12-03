@@ -174,3 +174,23 @@
 | ADS-02 | 候选/ads/marketplaces/{mp}/analytics，扩展现有报表事实而非另造来源 | ads.read、成本/利润字段另验；日期、campaign、SKU、归因窗口、曝光点击、广告销售、总销售、覆盖及币种；ACOS/TACOS分母0/未知返回不可计算，不把缺报表当0 |
 
 付款、运输及Ads真实连接接口均需独立来源、权限和完整物理设计评审后再实现，不能把现有手工声明和内部批准升级为真实核证。具体外部API/供应商未确认，不预写虚构对接。错误、授权、分页与并发遵循前轮合同。
+
+
+## PRODUCT-DESIGN-01 · 成本/财务/资金/报表接口候选（第六轮）
+
+实际方法证据见[RTM第六轮](../requirements/traceability.md)。以下复用或扩展均为评审候选；/api/v1前缀省略，mp为内部站点UUID。权限语义按IAM同一grant校验动作、scope与字段，新增permission code须统一注册而非随意开放。财务写入仍受独立复核、真实来源及G1门禁。
+
+| FR | 接口候选与复用 | 输入/输出及约束 |
+|---|---|---|
+| COST-01/04 | 保留/catalog/skus/{skuId}/costs、/finance/marketplaces/{mp}/orders/{id}/cost-readiness及refund-cost-readiness、period-refund-profit-guard；实际批次归属/证据合同复用现有来源链 | cost.read/write及订单/批次scope；原币、成本版本、有效日、数量、实际实发与来源身份；计价策略和实际回转未批不产生真实COGS |
+| COST-02/03 | 保留cost-sources、batch/review、identity-check、collision-cases、settlement-line-links、settlement-attribution、allocations/decision；统一费用归集查询候选 | cost.read/write/review及finance.review资格；source/row/version、原币、归属对象、审核、未分配余额；CAS、守恒、唯一有效分摊、防重复费用、原始证据不可改写 |
+| COST-05/FIN-06 | 保留profit-reports/audit、capture-verification；候选/finance/periods及/{id}/corrections、recompute、close/reopen（正式关账动作不启用） | 期间/快照ID、原版本、影响scope、原因、规则/证据版本；finance.review及独立资格；新版本追加，原冻结不可覆盖，关账必须另批 |
+| FIN-01/03 | 保留events/breakdowns/buckets、classification-rules、settlements/candidates/preview、reports/lines/finance-comparison、finances-sync；统一差异查询候选 | finance.read/import/reconcile、原始交易/结算行、事件及入账时间、分类版本、来源差异、hold；订单预估与结算不可相加 |
+| FIN-04 | 候选/finance/fx-rates及双币报表视图；保留bank comparison原币对照 | finance.read/import/review、base/quote、rateDate/timezone、source/version、decimal precision、rounding；原币不变，未知汇率null，获批前只并列原币 |
+| FIN-05/PAY-01 | 复用bank-payout-imports、bank-comparison、manual-bank-review；候选/finance/payables、/payments、/receipts、/fund-transfers及核销/冲正 | finance.read/import/reconcile/review及资金字段资格；原始凭证、主体、币种、金额、credit/reserve/fee/FX/withdrawal/bank、关联分配、状态版本；拆并守恒，转移非收入，禁止自动支付 |
+| FIN-02/RPT-01 | 保留contribution-preview、sku-profit-preview、cost-profit-readiness、cost-waterfall-preview；候选统一订单/SKU/ASIN/店铺利润视图 | profit.read及成本字段scope；净销售、参考/实际COGS区分、已知贡献、费用类别、未分配、覆盖、blockerCodes、realizedNetProfit（仍null）；不将敏感度命名实际利润 |
+| RPT-02/03 | 保留profit-reports；候选经营损益/资金流/库存估值/采购报表查询 | report.read及底层数据、成本与资金字段scope；期间/时区、原币、快照/规则/汇率版本、来源截止、估值资格；经营与资金分开，未批不展示已核估值 |
+| RPT-04 | 保留profit-reports/{jobId}/export.csv、sku-profit-preview/export.csv、capture-verification；候选统一报表任务与版本下载 | report.export/download及同scope字段重验；requestKey、filter digest、manifest、捕获时点、完整度、下载审计；即时报表标非冻结，冻结导出不得重新读实时财务；权限失效拒绝 |
+| FIN-07 | P2仅领域边界，不注册正式总账API | 科目/复式凭证/账簿/法定报表需独立会计政策、专业评审及范围批准，非首发目标 |
+
+统一报表DTO候选：period basis（订单发生/财务入账/实际资金日）、currency/viewCurrency、sourceCoverage按费用类/站点、eligible/blocked/pending及未分配余额、ruleVersion/fxVersion/sourceManifest、snapshotKind（即时/按批捕获/全局一致候选）、blockerCodes、verified flags、nullable amounts。字段无权与业务UNKNOWN区分；无法授权的汇总/下载拒绝或受控裁剪，不以隐藏列代替服务端权限。现有V64/V188/V194合同不原地重定义；新增版本须迁移兼容、OpenAPI及独立重算验收。
