@@ -11,6 +11,7 @@ import select
 import signal
 import subprocess
 import time
+import re
 import ipaddress
 import tempfile
 from pathlib import Path
@@ -74,12 +75,19 @@ def login(raw, expected=200):
     return c
 def change(c, old, new, token):
     return call(c, "password", {"currentPassword":old,"newPassword":new}, token)[0]
+def expect_code(label, actual, expected):
+    assert actual == expected, (label, "actual_http", actual, "expected_http", expected)
 a, b = login(original), login(original)
+expect_code("session A before CSRF",call(a,"me")[0],200)
+expect_code("session B before CSRF",call(b,"me")[0],200)
 ta, tb = csrf(a), csrf(b)
-assert change(a, original, password(), None) == 403
-assert change(a, password(), password(), ta) == 400
-assert change(a, original, "密"*25, ta) == 400
-assert change(a, original, original, ta) == 400
+missing_csrf = change(a, original, password(), None)
+# Record only status/version/count; never response body or cookie/token.
+assert state() == "1:0", ("Missing CSRF must not mutate credential/audit",missing_csrf)
+expect_code("missing CSRF",missing_csrf,403)
+expect_code("wrong current password",change(a, password(), password(), ta),400)
+expect_code("72 byte boundary",change(a, original, "密"*25, ta),400)
+expect_code("same password",change(a, original, original, ta),400)
 assert state() == "1:0"
 # Inject an audit insert failure on this disposable database only.
 sql("CREATE FUNCTION sec_password_ci_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic audit failure'; END $$; CREATE TRIGGER sec_password_ci_fail BEFORE INSERT ON local_password_audit FOR EACH ROW EXECUTE FUNCTION sec_password_ci_fail_audit()")
@@ -96,7 +104,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
 assert sorted(codes) in ([204,401],[204,409],[204,403]), ("concurrent result",codes)
 winner=p1 if codes[0]==204 else p2
 assert state()=="2:1"
-assert call(a,"me")[0]==401 and call(b,"me")[0]==401
+expect_code("old session A",call(a,"me")[0],401)
+expect_code("old session B",call(b,"me")[0],401)
 login(original,401)
 c,d=login(winner),login(winner)
 assert call(c,"me")[0]==200
@@ -189,12 +198,16 @@ with tempfile.TemporaryDirectory(prefix="sec-password-jar-") as temp:
         ("Type YES","YES")],True,["java","-jar",jar,"reset-password"],env)
 assert state()=="4:3"
 login(replacement,401)
+print("PASS SEC-PASSWORD-01 HTTP, rollback, concurrent change, Docker and native JAR TTY (Redis="+str(redis)+")",flush=True)
 browser_replacement=password()
 # Pipe synthetic credentials to the localhost CDP smoke, never command-line arguments.
 result=subprocess.run(["node","scripts/smoke_personal_password_browser.mjs"],
     input=json.dumps({"username":user,"current":host_replacement,"next":browser_replacement}),
-    text=True,capture_output=True,timeout=150)
-assert result.returncode==0, "Real browser personal security journey failed"
+    text=True,capture_output=True,timeout=210)
+if result.returncode!=0:
+    # Allow only enumerated, secret-free stage labels from the browser smoke.
+    match=re.search(r"Personal security browser smoke failed at stage: (chrome startup|real login|mobile keyboard and focus|desktop form and mismatch|actual password mutation and cache boundary)",result.stderr)
+    raise AssertionError("Real browser personal security journey failed at "+(match.group(1) if match else "startup/unknown"))
 assert "PASS personal security real Chromium" in result.stdout
 assert state()=="5:4"
 login(host_replacement,401)

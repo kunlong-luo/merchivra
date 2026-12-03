@@ -62,7 +62,7 @@ public class SecurityConfig {
                     response.getWriter().write("{\"authenticated\":true}");
                 })
                 .failureHandler((request, response, exception) ->
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                    deny(response, HttpServletResponse.SC_UNAUTHORIZED))
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/api/v1/auth/logout")
@@ -72,13 +72,21 @@ public class SecurityConfig {
                     response.setStatus(HttpServletResponse.SC_NO_CONTENT)))
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((request, response, exception) ->
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+                    deny(response, HttpServletResponse.SC_UNAUTHORIZED))
                 .accessDeniedHandler((request, response, exception) ->
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN)))
+                    deny(response, HttpServletResponse.SC_FORBIDDEN)))
             .requestCache(cache -> cache.disable())
             .addFilterAfter(new CredentialVersionFilter(tenants), AuthorizationFilter.class)
             .addFilterAfter(new ReadOnlyStaffGuardFilter(tenants), CredentialVersionFilter.class)
             .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
+    }
+
+    // Direct API denial, not a container /error redispatch. In particular,
+    // Spring Session may commit a Redis response during sendError; a secondary
+    // authorization decision must not replace the original CSRF/identity denial.
+    private static void deny(HttpServletResponse response, int status) {
+        response.setHeader("Cache-Control", "no-store");
+        response.setStatus(status);
     }
 }

@@ -951,7 +951,7 @@ async function main() {
   const url = 'http://127.0.0.1:' + server.address().port + '/core'
   profile = await mkdtemp(join(tmpdir(),'merchivra-chrome-'))
   chrome = spawn(process.env.CHROME_BIN || 'google-chrome', [
-    '--headless=new','--no-sandbox','--disable-dev-shm-usage',
+    '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
     '--disable-extensions','--disable-background-networking',
     '--no-first-run','--remote-debugging-port=0',
     '--user-data-dir='+profile,'about:blank'
@@ -964,7 +964,8 @@ async function main() {
   // the browser's own announced loopback CDP endpoint is equivalent.
   // We still exercise every existing Chromium assertion after connecting.
   let port
-  for(let i=0;i<200;i++){
+  // Allow bounded cold-runner Chrome startup; all browser assertions remain mandatory.
+  for(let i=0;i<600;i++){
     try {
       const fromFile=Number((await readFile(join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0])
       if(Number.isInteger(fromFile)&&fromFile>0&&fromFile<=65535)port=fromFile

@@ -33,7 +33,7 @@ final class CredentialVersionFilter extends OncePerRequestFilter {
     static void reject(HttpServletRequest request, HttpServletResponse response) throws IOException {
         invalidate(request);
         response.setHeader("Cache-Control", "no-store");
-        response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     }
 
     static void invalidate(HttpServletRequest request) {

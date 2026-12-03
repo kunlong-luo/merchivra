@@ -16,7 +16,8 @@ const credentials=JSON.parse(raw)
 raw=''
 const directory=await mkdtemp(join(tmpdir(),'sec-password-chrome-'))
 const chrome=spawn(process.env.CHROME_BIN,[
- '--headless=new','--no-sandbox','--disable-dev-shm-usage',
+ '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
+ '--disable-extensions','--disable-background-networking','--no-first-run','--no-default-browser-check',
  '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
  '--user-data-dir='+directory,'about:blank'
 ],{stdio:['ignore','ignore','pipe']})
@@ -33,7 +34,7 @@ try{
  const port=await until(async()=>{
   try{const text=await readFile(join(directory,'DevToolsActivePort'),'utf8');return Number(text.split('\n')[0])}
   catch{return portFromChromeStderr(stderr)}
- })
+ },60000)
  const target=(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(x=>x.type==='page')
  assert.ok(target?.webSocketDebuggerUrl)
  socket=new WebSocket(target.webSocketDebuggerUrl)
