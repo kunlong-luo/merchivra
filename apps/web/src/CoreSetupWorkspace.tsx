@@ -22,7 +22,7 @@ export default function CoreSetupWorkspace({tenantId}:{tenantId:string}){
       <div className="table-scroll business-directory" role="region" tabIndex={0} aria-label="站点配置目录"><table><thead><tr>{['Marketplace','区域','币种','时区','连接状态'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{marketplaces.data.map(m=><tr key={m.id}><td className="strong-cell">{m.marketplaceId}</td><td>{m.region}</td><td>{m.currency}</td><td>{m.timezone}</td><td>{coreStatusLabel(m.connectionStatus)}</td></tr>)}</tbody></table></div>}
     </section>
     <div className="core-onboarding"><SellerSetup tenantId={tenantId}/></div>
-    {marketplaces.data?.length? <details className="core-tools"><summary><strong>本地测试工具</strong><span>隔离 Mock 回放 · 不代表 Amazon 业务数据</span></summary>
+    {marketplaces.data?.length? <details className="core-tools" data-setup-tools=""><summary><strong>本地测试工具</strong><span>隔离 Mock 回放 · 不代表 Amazon 业务数据</span></summary>
       <div className="core-tools-content"><div className="core-controls"><label className="shop-filter"><span>测试站点</span><select aria-label="切换受保护 Marketplace" value={marketplaceId} onChange={e=>setMarketplaceId(e.target.value)}>{marketplaces.data.map(m=><option key={m.id} value={m.id}>{m.marketplaceId} · {m.region} · {m.currency}</option>)}</select></label></div>
        {active?.connectionStatus==='UNCONFIGURED'&&<OrdersSyncPanel key={'mock-'+active.id} tenantId={tenantId} marketplaceId={active.id} isLive={false}/>}
        {active&&<SandboxReplay key={active.id} tenantId={tenantId} marketplaceId={active.id} marketplaceCode={active.marketplaceId} connectionStatus={active.connectionStatus}/>}

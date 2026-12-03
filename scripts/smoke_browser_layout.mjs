@@ -1018,7 +1018,7 @@ async function verifyMenuContent(send,base){
       if(!['orders','inventory','catalog'].includes(view))assert.equal(await evaluate(send,"!!document.querySelector('[id^=core-panel-]')"),false,'previous business table unmounted')
       else {
         assert.equal(await evaluate(send,"document.querySelectorAll('[id^=core-panel-]').length"),1,'exactly one dedicated business panel')
-        assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-tools,.core-subtabs')"),false,'dedicated modules must not duplicate setup or tabs')
+        assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,[data-setup-tools],.core-subtabs')"),false,'dedicated modules must not duplicate setup or tabs')
         assert.equal(await evaluate(send,"!!document.querySelector('.orders-sync-panel')"),false,'unconfigured business modules must not expose mock sync')
         const expected={catalog:'listings',orders:'orders',inventory:'inventory'}[view]
         assert.equal(await evaluate(send,"document.querySelector('[data-business-module]')?.dataset.businessModule"),expected,'distinct content module')
@@ -1052,7 +1052,7 @@ async function verifyMenuContent(send,base){
       await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point})
       await waitFor(send,`location.pathname===${JSON.stringify(path)}&&document.querySelector('[data-business-module]')?.dataset.businessModule===${JSON.stringify(section)}&&document.querySelector('.workspace-empty h2')?.textContent===${JSON.stringify(heading)}`,'empty dedicated '+section)
       assert.equal(await evaluate(send,"window.__uiMenuDocument"),emptyDocument,'empty module menu preserves document')
-      assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-tools,.core-subtabs,[id^=core-panel-]')"),false,'empty module cannot duplicate setup or other module content')
+      assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,[data-setup-tools],.core-subtabs,[id^=core-panel-]')"),false,'empty module cannot duplicate setup or other module content')
       await screenshot(send,'ui-module-empty-'+(directDev?'dev-':'prod-')+section+'-'+width+'.png')
     }
     await evaluate(send,"document.querySelector('.workspace-empty button').click()")
@@ -1260,9 +1260,9 @@ async function main() {
     }
     if(width===360){
       await send('Page.navigate',{url:url+'?setup=mock'})
-      await waitFor(send,"!!document.querySelector('.core-tools summary')",'owner setup tools')
+      await waitFor(send,"!!document.querySelector('[data-setup-tools] summary')",'owner setup tools')
       await evaluate(send,
-        "document.querySelector('.core-tools summary')?.click()")
+        "document.querySelector('[data-setup-tools] summary')?.click()")
       await waitFor(send,
         "document.querySelector('.orders-sync-panel')?.textContent?.includes('NOT_STARTED')",
         'V11A local sync status')
@@ -2261,7 +2261,7 @@ async function main() {
         if(['orders','catalog','inventory'].includes(view)){
           const expected={orders:'尚无可访问的订单站点',catalog:'尚无可访问的商品站点',inventory:'尚无可访问的库存站点'}[view]
           assert.equal(await evaluate(send,"document.querySelector('.workspace-empty h2')?.textContent"),expected,'distinct empty state')
-          assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-subtabs,.core-tools,[id^=core-panel-]')"),false,'empty dedicated module must not mount unrelated content')
+          assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel,.core-subtabs,[data-setup-tools],[id^=core-panel-]')"),false,'empty dedicated module must not mount unrelated content')
         }
         if(view==='sync'){
           assert.equal(await evaluate(send,"!!document.querySelector('.heading-actions,.mock-banner')"),false,'disabled demo must not show empty store selector or active demo banner')
