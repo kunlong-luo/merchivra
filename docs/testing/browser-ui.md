@@ -8,7 +8,7 @@ testing, browser accessibility certification, or a real Amazon integration.
 
 ## UI-QUALITY-01 · 空租户与长页导航视觉回归（2026-12-03）
 
-当前正式 ERP 仅 Next.js；Vite 只保留 Pages 虚构展示/Vitest。候选 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532)、[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) 待核终态；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：核实精确快 CI、Chromium 实际 marker 和截图；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
+当前正式 ERP 仅 Next.js；Vite 只保留 Pages 虚构展示/Vitest。候选 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) SUCCESS（attempt=1，job 144211223862 实际 390/1440px `PASS UI-QUALITY`，截图 artifact 15712304518）；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：人工核对已生成截图及本机更新后的效果；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
 
 新增 existing CDP fixture `empty-tenant`，390/1440px 下验证经营总览紧凑空状态及配置入口、财务无站点不挂载录入表单、采购仓库表单双列/单列、桌面按钮非整行、长页滚动时顶栏与桌面导航位置、切换后 scrollY 归零，并生成截图。不得用这些 DOM 断言冒充人工审图、完整无障碍或真实数据库验收。原有业务轨迹保留；后续补全部11路由加载/空/错误/权限及桌面/移动密度矩阵。
 
@@ -85,3 +85,6 @@ CHROME_BIN=google-chrome node scripts/smoke_browser_layout.mjs apps/web/dist bro
   keyboard traversal, screen reader, WCAG contrast, 200% zoom, Safari/Firefox,
   responsive performance and live backend Amazon checks still require
   separate acceptance and are not claimed completed.
+
+
+UI-QUALITY-01 已核实精确代码 ce0e2295f5396988d1f9db9e01c587769e2d2b23 的 Chromium 日志包含 390/1440px 空财务、采购表单及 `PASS UI-QUALITY empty tenant, responsive business form, sticky navigation and committed route scroll`，截图 [运行产物](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts) 已上传，未人工审图；98 个 Vitest 文件通过、Next 编译/类型通过。公开 Pages #47094348553 SUCCESS 仅为演示，不等于 ERP 视觉验收。

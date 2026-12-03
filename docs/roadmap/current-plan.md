@@ -41,8 +41,8 @@ CFG-02 VERIFIED (synthetic)：精确代码 `b7ca9ae815acc68bd18983d2922a393bef85
 
 ### UI-QUALITY-01 · 真实本机 UI 质量专项（2026-12-03）
 
-- 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532)、[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) 待核终态；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：核实精确快 CI、Chromium 实际 marker 和截图；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
-- 顺序：先复核首批修复及真实截图，然后逐页验收经营总览、核心数据、订单、商品、库存、采购、运营、财务、授权、团队、模拟同步；空/加载/错误/权限/有数据状态分别记录。360/390/768/1280/1440/1920px、短桌面、200% 缩放、键盘、可访问性及实际交互不得用溢出断言代替。重用现有 Base UI/TanStack，不重新设计 API 或改业务数据。全局 CSS 合并须单独验证，不能盲删样式。用户本机前端验收回执与自动化证据独立；任务未关闭前不领取 CFG-06；SEC-PASSWORD-01 仍待本机完整回执。真实授权 OFF，R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
+- 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) SUCCESS（attempt=1，job 144211223862 实际 390/1440px `PASS UI-QUALITY`，截图 artifact 15712304518）；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：人工核对已生成截图及本机更新后的效果；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
+- 顺序：先人工核对首批修复截图（自动化已通过），然后逐页验收经营总览、核心数据、订单、商品、库存、采购、运营、财务、授权、团队、模拟同步；空/加载/错误/权限/有数据状态分别记录。360/390/768/1280/1440/1920px、短桌面、200% 缩放、键盘、可访问性及实际交互不得用溢出断言代替。重用现有 Base UI/TanStack，不重新设计 API 或改业务数据。全局 CSS 合并须单独验证，不能盲删样式。用户本机前端验收回执与自动化证据独立；任务未关闭前不领取 CFG-06；SEC-PASSWORD-01 仍待本机完整回执。真实授权 OFF，R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
 
 ### 官方配置规范专项（2026-12-03，维护者要求后端优先、再前端）
 
