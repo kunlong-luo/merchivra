@@ -168,3 +168,9 @@ SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION：精确基线 `e5710a3e155027e
 
  补充：e5710a3e 的 A3 6/7 FAILURE，PG18 job 144182670457 实际完成 V243 等后退出1，后续匿名接口断言无状态输出；尚不能确认具体断言。候选将直接403限制到个人改密端点，其余恢复既有拒绝分派，原有401断言不变并增加脱敏诊断。专项触发补齐安全单测/契约路径，同一提交触发快 CI/专项/A3；不修改财务或数据库迁移。
 维持 **78/100**、#104 NO-GO；新候选必须完整验证，不继承前序 A3。
+
+
+### SEC-PASSWORD-01 双模式后端通过、浏览器待验收
+
+SEC-PASSWORD-01 IMPLEMENTED_PENDING_VERIFICATION：精确候选 `3e8d52eba9ee3b3d6701fb6501d7847d876e99fc` [快 CI #47087021641](https://github.com/kunlong-luo/merchivra/actions/runs/47087021641) SUCCESS（attempt=1，Java/Next/Compose PASS，完整 PG18 SKIPPED）；[双模式专项 #47087021496](https://github.com/kunlong-luo/merchivra/actions/runs/47087021496) FAILURE（attempt=1，job 144185707168 local 与 144185705932 Redis 均实际输出 PASS HTTP/回滚/并发/Docker及宿主 JAR TTY，但真实 Chromium 均失败于 mobile keyboard open）；[A3 #47087021464](https://github.com/kunlong-luo/merchivra/actions/runs/47087021464) 核查时6/7成功、PG18运行中。前序 `9115800d0ff7aa6d4d22a3ef165a410816192a7e` A3 #47086731789 FAILURE 5/7（Compose pnpm registry连接超时；PG18失败日志暂不可取）；早期状态、失败与修复提交见[精确快照](https://github.com/kunlong-luo/merchivra/blob/3e8d52eba9ee3b3d6701fb6501d7847d876e99fc/docs/current-status.md)。`7bc1dbbf3af74b1b1ce7b5df60307905d7f6fcb0` 仅调整 CDP Enter 字符事件及页面焦点仿真，不跳过真实键盘/改密用例，原因尚未证实，最新验收待核。本交接补足专用 CI 共享 CDP helper 触发及 A3 标签，同一新 SHA 触发快 CI/专项/A3。唯一下一动作：核对最新精确 SHA 双模式专项、快 CI、A3；仅修实际浏览器失败及其余已证失败，维护者本机安全回执完成后 VERIFIED 才领取 CFG-06。78/100、R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
+维持 **78/100**（18/20、19/20、10/25、14/15、9/10、8/10）；realizedNetProfit=null、OAuth OFF、#104 NO-GO；未验收不加分。
