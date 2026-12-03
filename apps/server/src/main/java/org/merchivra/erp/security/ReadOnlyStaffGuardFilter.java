@@ -26,6 +26,7 @@ public final class ReadOnlyStaffGuardFilter extends OncePerRequestFilter {
           || path.equals("/api/v1/auth/csrf") || path.equals("/api/v1/auth/me")
           || path.equals("/api/v1/auth/login") || path.equals("/api/v1/auth/logout")
           || path.equals("/api/v1/auth/active-tenant")
+          || (path.equals("/api/v1/auth/password") && "POST".equals(request.getMethod()))
           || path.equals("/api/v1/auth/invitations/accept")
           || path.equals("/api/v1/spapi/oauth/login")
           || path.equals("/api/v1/spapi/oauth/callback")) {

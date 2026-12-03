@@ -51,3 +51,16 @@
 临时 PostgreSQL V1–V4 单次冒烟已通过；下一步完成 Docker Compose 联调、并发/撤销权限负例和全套生产安全审查、匿名 API 401、CSRF 缺失 403、登录错误密码 401、会话过期/注销、跨租户账号访问 403/不返回数据、权限撤销后 403 的负例。项目要求前期轻量 CI，详细运行态/浏览器测试留待 M3/M4 质量阶段，不将 E2E 添加到当前 CI。
 
 相关：[Tenant enforcement](tenant-enforcement.md)、[ADR-0005](../architecture/adrs/0005-api-authentication-tradeoffs.md)、[实施物理表](../architecture/core-domain-foundation.md)、[候选 OpenAPI](../api/README.md)。
+
+
+## SEC-PASSWORD-01 · 密码恢复候选（尚未 VERIFIED）
+
+V126 为前向迁移，正式 JAR 的 `reset-password` 仅在 TTY 下进入独立 ConfigData 模式，不创建应用上下文或启动 Web/Flyway/业务调度。必须先正常升级并备份正确数据库；CLI 不会自动迁移。使用与部署相同的 profile 和私有 DB 配置。候选仅支持简单单主机 PostgreSQL JDBC URL、公有 schema、无 Hikari 数据源重写；不符合则拒绝，不擅自切换数据库。CLI 仅允许已有 ACTIVE OWNER，显示实际数据库/角色/服务端地址、要求输入库名、现有登录名、双次隐藏输入和 YES 确认。不得将密码放在命令参数、环境或日志。
+
+```bash
+java -jar apps/server/build/libs/merchivra-server.jar reset-password
+# 在已运行、已升级的正确 Compose 项目中：
+docker compose --env-file .env -f deploy/compose.yaml exec server java -jar /app/app.jar reset-password
+```
+
+候选 `POST /api/v1/auth/password` 使用现有 Session/CSRF、当前凭证及当前可读租户，仅针对自身账号，不接收目标 UUID。所有新密码须至少16 Unicode码点、UTF-8 最多72字节且不同于旧密码；BCrypt(12)。哈希、凭证版本和仅 UUID/版本/动作/时间的审计在同一事务更新。认证时捕获版本、登录成功时及后续已认证请求在 PostgreSQL 复核；旧版本/升级前缺版本的 Session 无效，本地与 Redis 不依赖全库清理。改密当前会话也失效，Redis 清理失败不得恢复旧授权；重置提交前已获准执行的在途请求不保证撤回。候选未完成真实 PG18、CLI TTY、Redis/并发、网页及完整 A3 验收；不要用于真实持久库验收或宣称生产通过。前面章节为历史首批实施记录。

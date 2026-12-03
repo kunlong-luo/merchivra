@@ -50,6 +50,12 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginProcessingUrl("/api/v1/auth/login")
                 .successHandler((request, response, authentication) -> {
+                    // BCrypt may have finished after a concurrent reset committed.
+                    // Never promote that old snapshot to the current version.
+                    if (!tenants.isCurrentCredential(authentication)) {
+                        CredentialVersionFilter.reject(request, response);
+                        return;
+                    }
                     response.setStatus(HttpServletResponse.SC_OK);
                     response.setContentType("application/json;charset=UTF-8");
                     response.setHeader("Cache-Control", "no-store");
@@ -70,7 +76,8 @@ public class SecurityConfig {
                 .accessDeniedHandler((request, response, exception) ->
                     response.sendError(HttpServletResponse.SC_FORBIDDEN)))
             .requestCache(cache -> cache.disable())
-            .addFilterAfter(new ReadOnlyStaffGuardFilter(tenants), AuthorizationFilter.class)
+            .addFilterAfter(new CredentialVersionFilter(tenants), AuthorizationFilter.class)
+            .addFilterAfter(new ReadOnlyStaffGuardFilter(tenants), CredentialVersionFilter.class)
             .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }

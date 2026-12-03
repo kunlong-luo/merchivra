@@ -132,3 +132,9 @@ V281 [代码 cb9bb88eea15](https://github.com/kunlong-luo/merchivra/commit/cb9bb
 ### 2026-12-03 · SEC-PASSWORD-01 领取及基础实现
 
 维持 **78/100**（18/20、19/20、10/25、14/15、9/10、8/10）。基线 `771fb18a31895050131b4799fcf5c59e91c646e6` [快 CI #47078854013](https://github.com/kunlong-luo/merchivra/actions/runs/47078854013) FAILURE（Java/Next PASS，Compose 文档守卫失败，PG18 SKIPPED）。本次仅统一新密码策略并增加未运行单测；CLI、网页改密、会话版本与审计未完成，不加分。SEC-PASSWORD-01 IN_PROGRESS，V291/R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、OAuth OFF、#104 NO-GO 不变。
+
+
+### 2026-12-03 · SEC-PASSWORD-01 凭证事务及会话版本候选
+
+SEC-PASSWORD-01 IN_PROGRESS：基线 `d29346067709e6c941160193084fd15ffead296a` [快 CI #47079817442](https://github.com/kunlong-luo/merchivra/actions/runs/47079817442) SUCCESS（Java/Next/Compose PASS，PG18 SKIPPED）。本轮追加 V126 凭证版本与全局脱敏审计、版本化 Spring Security principal、登录成功与已认证请求数据库复核、旧会话拒绝、同事务自助改密与本地 OWNER 恢复、原生 JAR CLI（ConfigData 无应用上下文）、个人密码 HTTP 端点、边界单测；新提交尚无验收结论。当前会话亦失效；已在重置提交前通过权限检查的在途请求不能被撤回；Redis 删除失败不允许旧版本再次授权。无真实环境操作。下一动作：核实精确 SHA CI、实现 Next 个人安全设置与 OpenAPI/Orval、补齐 disposable PG18/TTY/Redis 并发与回滚及浏览器验收；未 VERIFIED 不领取 CFG-06。
+维持 **78/100**（18/20、19/20、10/25、14/15、9/10、8/10）；未验收不加分。V291/R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、OAuth OFF、#104 NO-GO 不变。

@@ -2,7 +2,6 @@ package org.merchivra.erp.security;
 
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,7 +18,7 @@ public class LocalUserDetailsService implements UserDetailsService {
         // Database-backed local identity: a disabled user or one with no active
         // tenant-wide OWNER membership cannot establish a usable new session.
         return jdbc.query("""
-            SELECT u.id, c.password_hash
+            SELECT u.id, c.password_hash, c.credential_version
             FROM local_credential c
             JOIN app_user u ON u.id = c.user_id
             WHERE c.login_name = ? AND u.status = 'ACTIVE'
@@ -32,10 +31,8 @@ public class LocalUserDetailsService implements UserDetailsService {
                     OR (rb.role_code='OPERATOR_READ' AND rb.seller_account_id IS NOT NULL
                        AND EXISTS (SELECT 1 FROM seller_account a WHERE a.tenant_id=rb.tenant_id
                            AND a.id=rb.seller_account_id))))
-            """, (rs, row) -> User.withUsername(rs.getObject("id", UUID.class).toString())
-                .password(rs.getString("password_hash"))
-                .authorities("ROLE_USER")
-                .build(), login)
+            """, (rs, row) -> new LocalCredentialPrincipal(rs.getObject("id", UUID.class).toString(),
+                rs.getString("password_hash"), rs.getLong("credential_version")), login)
             .stream().findFirst()
             .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
     }

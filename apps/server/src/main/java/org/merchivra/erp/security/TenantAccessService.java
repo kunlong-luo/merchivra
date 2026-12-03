@@ -21,6 +21,21 @@ public class TenantAccessService {
 
     public TenantAccessService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    /** Version belongs to the credential snapshot actually checked by BCrypt. */
+    boolean isCurrentCredential(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+            || !(authentication.getPrincipal() instanceof LocalCredentialPrincipal principal)) return false;
+        UUID user;
+        try { user = UUID.fromString(principal.getUsername()); }
+        catch (IllegalArgumentException invalid) { return false; }
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (
+              SELECT 1 FROM local_credential c JOIN app_user u ON u.id=c.user_id
+              WHERE c.user_id=? AND c.credential_version=? AND u.status='ACTIVE'
+            )
+            """, Boolean.class, user, principal.credentialVersion()));
+    }
+
     public UUID authenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
