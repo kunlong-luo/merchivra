@@ -43,7 +43,15 @@ jobs:
           printf '%s  %s\n' 423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9 apps/server/gradle/wrapper/gradle-wrapper.jar | sha256sum -c -
           grep -F 'distributionSha256Sum=72f44c9f8ebcb1af43838f45ee5c4aa9c5444898b3468ab3f4af7b6076c5bc3f' apps/server/gradle/wrapper/gradle-wrapper.properties
       - name: Gradle Wrapper tests (fast on every main push)
-        run: ./apps/server/gradlew -p apps/server --no-daemon --console plain test
+        run: |
+          ./apps/server/gradlew -p apps/server --no-daemon --console plain \
+            -I "$GITHUB_WORKSPACE/scripts/check_gradle_repositories.gradle" test bootJar
+          test -s apps/server/build/libs/merchivra-server.jar
+      - name: Verify explicit mirror selection without fetching mirror artifacts
+        run: |
+          ./apps/server/gradlew -p apps/server --no-daemon --console plain --offline \
+            -I "$GITHUB_WORKSPACE/scripts/check_gradle_repositories.gradle" \
+            -PuseAliyunMirror=true -Dmerchivra.expectedRepositories=mirror help
       - name: Verify external secret files stay ignored
         run: |
           git check-ignore -q apps/server/config/private/dev.yml

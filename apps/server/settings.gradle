@@ -5,4 +5,24 @@ pluginManagement {
     }
 }
 
+// Dependency repositories are a settings-level policy, separate from plugins.
+// The mirror is a developer opt-in, not an automatic retry/fallback mechanism.
+def useAliyunMirror = providers.gradleProperty('useAliyunMirror').orElse('false').get()
+if (!(useAliyunMirror in ['true', 'false'])) {
+    throw new GradleException('useAliyunMirror must be true or false')
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        if (useAliyunMirror == 'true') {
+            maven {
+                name = 'AliyunPublic'
+                url = uri('https://maven.aliyun.com/repository/public')
+            }
+        }
+        mavenCentral()
+    }
+}
+
 rootProject.name = 'merchivra-server'

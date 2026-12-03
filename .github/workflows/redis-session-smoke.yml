@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/redis-session-smoke.yml
       - apps/server/build.gradle
+      - apps/server/settings.gradle
+      - apps/server/gradle.properties
       - apps/server/Dockerfile
       - apps/web/Dockerfile.next
       - apps/server/src/main/resources/application.yml

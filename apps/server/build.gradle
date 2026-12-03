@@ -15,11 +15,7 @@ java {
     }
 }
 
-repositories {
-    // Optional mirror for developers in regions with limited Maven Central access.
-    maven { url = uri('https://maven.aliyun.com/repository/public') }
-    mavenCentral()
-}
+// Dependency repositories are declared exclusively in settings.gradle.
 
 dependencies {
     // Generated official Amazon Selling Partner API SDK. No live calls by default.

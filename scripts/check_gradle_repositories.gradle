@@ -1,0 +1,25 @@
+// CFG-04A: inspect the actual Gradle settings model, without resolving mirror artifacts.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+gradle.settingsEvaluated { settings ->
+    def management = settings.dependencyResolutionManagement
+    def expectedMode = System.getProperty('merchivra.expectedRepositories', 'central')
+    def central = 'https://repo.maven.apache.org/maven2'
+    def mirror = 'https://maven.aliyun.com/repository/public'
+    if (!(expectedMode in ['central', 'mirror'])) {
+        throw new GradleException('Invalid repository check mode')
+    }
+    def expected = expectedMode == 'mirror' ? [mirror, central] : [central]
+    def actual = management.repositories.collect { repo ->
+        if (!(repo instanceof MavenArtifactRepository)) {
+            throw new GradleException('Unexpected dependency repository type')
+        }
+        repo.url.toString().replaceAll('/+$', '')
+    }
+    if (management.repositoriesMode.get() != RepositoriesMode.FAIL_ON_PROJECT_REPOS ||
+            actual != expected) {
+        throw new GradleException("CFG-04A repository policy mismatch: expected ${expected}, got ${actual}")
+    }
+    println("PASS CFG-04A: ${expectedMode} repository policy, FAIL_ON_PROJECT_REPOS")
+}
