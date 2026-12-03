@@ -51,4 +51,4 @@
 
 财务 G1/DEC 未签署、第三方真实原件未核证时，不得把本地摘要匹配、授权版本或合成 CI 当成真实费用或净利润；`realizedNetProfit=null`，#104 NO-GO。
 
-产品设计详细候选：[逐FR矩阵](requirements/traceability.md) · [页面合同](design/navigation-and-page-states.md) · [物理约束](architecture/physical-data-design.md)。
+产品设计详细候选：[逐FR矩阵](requirements/traceability.md) · [页面合同](design/navigation-and-page-states.md) · [物理约束](architecture/physical-data-design.md) · [Flyway 源码数据字典](architecture/physical-data-dictionary.md)（精确基线的静态证据索引，非最终实库结构）。

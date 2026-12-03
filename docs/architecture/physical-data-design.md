@@ -169,3 +169,36 @@ DEC-04（租户与账号范围）、DEC-05（Listing 生效映射）、DEC-06/07
 旧§2概念表名只做逻辑别名，实际优先复用：listing→marketplace_listing，product_cost_history→sku_cost_version，finance_transaction→finance_source_event及V27分解（待核），order_finance_match→finance_event_link_review；sync_stream/run/page_commit虽有V2定义，实际各域job/page表不可假定已迁移；audit_log为概念统一查询，不复制域审计事实。所有新增概念对象必须先查现行迁移与代码，确认缺口再命名。旧tstzrange提案不得套用V19日期字段（若采用日期排斥用适配的daterange或等效约束，经DEC/迁移评审）。保留已有NUMERIC精度，不批量改类型。
 
 下一轮逐SQL提取CREATE/ALTER/DROP、PK/UQ/FK/CHECK/触发器/索引/权限，顺序合成有效schema；用disposable PG18从空库及代表旧版本迁移，查询pg_catalog与实际Flyway history校对，检查孤儿、同租户同站点归属、NULL唯一性、有效期、历史账务冻结、并发/epoch/lease及查询计划。每张表须有字段类型/默认/nullability、约束、Owner域、敏感级别、生命周期及保留策略、读写服务与FR/测试。不能从文件名推导有效schema，不能对真实库运行破坏性脚本。完整逐表字典、物理DDL和RLS策略仍未签收。
+
+
+## PRODUCT-DESIGN-01 · 第九轮全迁移静态数据字典（2026-12-04）
+
+基线 [7c76895b9d7d15228b3d4a4ca3ec23d83db2488f](https://github.com/kunlong-luo/merchivra/tree/7c76895b9d7d15228b3d4a4ca3ec23d83db2488f)，生成唯一字段索引 [DATA-005](physical-data-dictionary.md)，其角色为精确SHA的源码派生证据，而非第二套DDL、数据库实际schema或已批准设计。全123份版本迁移读取，逐文件UTF-8字节长度与Git Tree一致，合计385,639字节；V29/32/33不存在文件，不补号、不改历史。
+
+| 项目 | 静态提取 |
+|---|---:|
+| 不同CREATE TABLE定义 | 209 |
+| 初始字段声明 | 2173 |
+| ADD COLUMN / RENAME / DROP COLUMN | 51 / 1 / 0 |
+| ALTER COLUMN | 4 |
+| 按识别列动作追踪的字段名 | 2224 |
+| ALTER TABLE语句 / 顶层动作 | 101 / 145 |
+| 显式CREATE INDEX（含UNIQUE） | 191 |
+| 显式CREATE TRIGGER | 78 |
+| V113 DO动态触发器规则 | 45（15表×3事件） |
+| 函数定义/替换（不同名称） | 53（49） |
+| CREATE VIEW / SEQUENCE / 顶层DML | 7 / 2 / 4 |
+
+字典按15个候选业务领域组织，每张表列出初始或ADD列定义（类型、显式NULL/NOT NULL、DEFAULT、内联约束）、原表级约束、后续ALTER及显式索引和触发器的SQL版本。所有识别到的ALTER/INDEX/显式TRIGGER均定位已声明表；列动作按版本应用，约束删除/新增仍记录历史而非简单相加。V113动态DO单独读取并把45个规则关联15表；V114/V115保留函数更新边界。隐含PK非空、隐含索引、数据库对象实际名称/权限/所有权/视图列、动态执行及旧库DML结果不能由静态词法提取证明。SQL文本空白归一，表达式最终以原迁移为准。
+
+### 关键变更与后续迁移候选
+
+- V40的库存流水receipt引用改为可空，随后增加operation/inspection/lot_action等来源；V39初始来源约束不能当现行全部规则。以字典列变更和实际触发器/服务联合检查。
+- V68补列、回填再SET NOT NULL；V76将acknowledged_count重命名为affected_count，后续API与实体需用实际名称，不能为旧字段另建表。
+- V104/105冻结报表指纹约束须保持历史NULL与成对校验；V116授权revision与sequence、V121证据revision及DROP DEFAULT、V122旧NULL阻断、V126 credential_version全局身份撤销分别复核；不能用新授权改归旧事实或补造历史证据。
+- 多租户授权目标仍复用现有membership/role_binding、店铺、站点及共享主数据。新增权限字典、scope/field绑定、通知、通用参数、物流、应付/付款/FX候选须先确认真实缺口、只追加前向迁移并验证旧授权不扩大。全局身份和审计不强造tenant_id。
+- 财务原币、冻结版本、来源唯一、数量金额守恒、V92/V112互斥、V113 epoch和独立审批保持。DEC-06/07/08未签署，不实现实际COGS、跨币正式核算或过账；realizedNetProfit=null。
+
+### 实库验收尚未完成
+
+本轮在连接器内完成读取与静态提取，无可用隔离PG18运行环境；未执行Flyway、SQL函数/触发器、代表性旧库升级或本地文档守卫。现有CI workflow_dispatch的full_suite=true可运行disposable PostgreSQL 18完整测试，但本连接器无工作流dispatch操作；不擅自改CI。待维护者在隔离环境或获准的完整CI运行后，用pg_catalog与Flyway历史核对实际表/列/默认/约束/索引/触发器/函数/视图/sequence/权限及隐含索引、schema diff和回填；记录精确SHA、版本/运行回执、失败及跳过。逐表Service读写/FR、字段敏感级别与保留期、端点权限/接口仍待进一步审查。不得对真实业务库执行清空或破坏性脚本；不能从源码字典或合成成功推定G1/G2/G3或生产GO。

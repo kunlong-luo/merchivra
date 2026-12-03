@@ -6,7 +6,7 @@
 
 当前优先项 **IMPLEMENTED_PENDING_VERIFICATION（文档候选待评审与CI）**。先完善需求/架构，再由维护者设计原型；正式多租户、多用户、多店铺和权限。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
 
-交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；继续同一PRODUCT-DESIGN-01，按123份迁移顺序合成有效schema并逐表字段/约束/索引/触发器复核，之后补全逐method权限/API/页面/独立验收，再维护者签收及原型。第八轮完成123迁移文件清单及26份SQL抽审、概念表名勘误、74FR候选QA索引、API权限字典缺口修正（83码候选），未完成全量DDL/端点或运行验证。不得用CI或设计解除DEC/真实门禁。
+交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)。静态源码入口抽样，不是逐FR实现证明；验收：编号唯一、旧ID保留、职责/权限/来源/状态/正反例覆盖、链接一致、待决策明确、精确文档CI和维护者评审。唯一下一动作：核本次文档CI；继续同一PRODUCT-DESIGN-01，获取隔离PG18空库/代表旧库完整Flyway与catalog回执（本连接器不能dispatch full suite），核有效字段/约束/动态DDL及权限，随后完成逐method端点/权限表达式/页面/Service/表/独立测试映射及维护者签收，再设计原型。第九轮全123迁移读取与Git Tree字节长度对照、[DATA-005](../architecture/physical-data-dictionary.md)静态索引209建表定义/2224字段名/101 ALTER，未执行实库/本地守卫，AC-ARCH-01/02仍NOT_VERIFIED；不能借文档或CI解除真实门禁。
 
 ## 配置维护子队列（维护者批准，2026-12-02）
 

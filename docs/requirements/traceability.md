@@ -511,3 +511,8 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 - `FR-ADS-01`：独立于 Seller SP-API 授权的 Ads 支出人工未核验来源、活动/业务日期/原币稳定幂等 key。
 - `FR-ADS-02`：内部 SKU 运营比例分配基点合计 <=10000，来源行锁、审计修改与撤销，未归属额可追溯。
 - `FR-FIN-05`：广告数据未获官方 Ads 来源认证和费用去重前，永远不能计入正式利润或声称经银行确认。
+
+
+## 第九轮 · 物理源码字典证据
+
+基线 [7c76895b9d7d](https://github.com/kunlong-luo/merchivra/tree/7c76895b9d7d15228b3d4a4ca3ec23d83db2488f)。全123份迁移读取、字节长度与Git Tree一致；[DATA-005](../architecture/physical-data-dictionary.md)为209个建表定义、2224个按列动作追踪的静态字段名和后续约束/索引/触发器/函数索引，按候选领域关联FR组，非逐表Service/逐method权限或实库catalog证明。详见[DATA-003](../architecture/physical-data-design.md)。74FR编号和候选QA索引保持不变，AC-ARCH-01/02未执行实库验收。下一动作核CI、在隔离PG18核catalog并补完整端点、权限表达式、页面、表/Service及独立测试映射；外证和政策未获批不得解锁财务。
