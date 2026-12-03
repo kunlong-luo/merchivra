@@ -1,6 +1,6 @@
 # API-001 · 前后端契约基线（设计稿）
 
-> **不是已经实现的 API。** G2 已补充 [API-002 可机读 OpenAPI 3.1.1 候选](../api/README.md)，包含核心 Schema/Operation；尚非已签署的最终契约。认证方式（JWT vs Session）仍需 DEC-09 选择。 本文先冻结资源语义、租户身份、请求幂等、分页与错误行为。精确 JSON Schema/状态码在 G3 前生成 OpenAPI 文件并评审。
+> **不是已经实现的 API。** G2 已补充 [API-002 可机读 OpenAPI 3.1.1 候选](../api/README.md)，包含核心 Schema/Operation；尚非已签署的最终契约。现行Web使用同源Session/CSRF；旧JWT/bearer为早期候选，DEC-09正式认证政策仍未签署。 本文先冻结资源语义、租户身份、请求幂等、分页与错误行为。精确 JSON Schema/状态码在 G3 前生成 OpenAPI 文件并评审。
 
 ## 1. 设计原则
 
@@ -212,3 +212,12 @@
 | API-01 | 复用Springdoc/OpenAPI、Orval七组现有生成和merchivraFetch；逐端点统一合同 | 稳定operationId/schema、HTTP status+机器码+requestId、分页/cursor、幂等及expectedVersion；请求身份以服务器为准，错误不含秘密/PII；现有客户端兼容逐项迁移 |
 
 统一API复核需列出实际Controller method/path、条件开关、DTO/校验、权限/字段/数据来源、查询事务、幂等键、cursor范围、错误字典、OpenAPI operationId、Orval或手写消费方及正反例；不因文档接口候选而提前生成或暴露端点。API错误建议保留可机读code/requestId及HTTP状态，前端本地化显示，不能解析中文文案判断业务状态。允许现有204/file/CSV及域契约的明确差异，不强制改写已冻结财务接口；完整生成覆盖、版本兼容与CI差异需后续验证。
+
+
+## PRODUCT-DESIGN-01 · 第八轮API交叉复核
+
+[IAM-001 §6/8](tenant-bootstrap.md)为候选权限码唯一目录。本轮API候选使用的37个可识别域权限码与字典对照，补report.read/settings.configure，另候选settings.read；不自动授权。斜线表示列举可用动作，不表示任一动作能执行所有端点；具体每method的必要权限、字段、双边资源与独立资格待逐端点表，复合操作分别完整匹配grant。GET preferences仅本人；设置/文件读取需settings.read及域授权。实例动作不混租户权限。实际Session/CSRF与/auth/me优先于早期/me和JWT/bearer占位；DEC-09尚未正式签署，OIDC/MFA独立评审，不重构认证。
+
+报表范围对照V62：单job最大5000订单、92天半开窗口；年度/跨店候选需要分段覆盖清单、同规则/币种/日期语义、原来源唯一、跨段无重叠及完整失败处理，不能扩大既有端点限额或汇总不完整数据。统一错误建议保留HTTP状态/机器码/requestId（当前mutator仅错误文案）；既有204/文件/CSV与冻结财务合同不得被通用封装破坏。旧财务接口与成本/Ads同币限制不能通过伪造折算绕开，跨币新增合同待DEC。
+
+下一轮执行完整端点清单：method+path（实际/候选分栏）、Controller/Service、表/事务、条件开关、授权表达式、输入/输出/错误/cursor/幂等、OpenAPI operationId和客户端消费、FR/页面/测试。当前只核对字典和部分路径，不称全接口合同完成。物理表/SQL见[DATA-003](physical-data-design.md)，逐FR映射及评审准入见[RTM](../requirements/traceability.md)。

@@ -24,8 +24,8 @@
 | 场景 | 必须校验 | 失败策略 |
 |---|---|---|
 | 订单 GET /orders/{id} | 用户属于 tenant；订单属于 tenant；账号/Marketplace 在授权范围 | 返回不可见（禁止资源枚举） |
-| SKU 映射修改 | tenant + 同店铺/Listing 范围 + 运营/Admin 权限 | 403/404 + 审计 |
-| 财务成本写入 | tenant + 角色 Financial/Admin + SKU 范围 | 禁止未授权写入，历史成本不能被覆盖 |
+| SKU 映射修改 | tenant + catalog.map及同grant店铺/Listing范围（候选） | 403/404 + 审计 |
+| 财务成本写入 | tenant + 对应cost.write等动作、同grant成本对象/字段范围（候选） | 禁止未授权写入，历史成本不能被覆盖 |
 | 同步触发 | tenant + Seller 账户操作权限 | 防重复 run / 跨租户任务 |
 | 同步 Worker | 任务固定 tenant/account + 可追踪服务权限 | 不接受外部消息覆盖 tenant |
 | 导出 | tenant + 明确角色/账号范围 | 审计导出范围、删除临时文件 |
@@ -79,3 +79,10 @@ Svc --> Audit["审计操作与拒绝（脱敏）"]
 源码核查见[RTM第三轮](../requirements/traceability.md)。现有TenantAccessService对失效选择可回退首个allowed租户；目标规则为已有选择失效或期望上下文不一致拒绝，不自动改归。旧标签页、切换并发、撤权后请求及直接API需要同时验证，不将前端缓存清理视为服务端门禁；没有实测攻击证据不称已发生越权。
 
 已有账号接受邀请须认证并匹配token绑定身份，不修改全局密码；缺省角色不应成为Owner；委派、授权版本及范围在接受时重验。具体候选API见[API-001](../architecture/api-contracts.md)。所有新增规则尚未执行。
+
+
+## PRODUCT-DESIGN-01 · 第八轮规范优先级勘误
+
+现行实现复用同源Session/CSRF（DEC-09正式方案仍待签署），旧§5 JWT vs Cookie是历史评审议题，不表示现行Web接受JWT。旧§1“运营/Admin”“Financial/Admin”是历史角色示意，不能作权限判断；候选以[IAM-001 §6/8](../architecture/tenant-bootstrap.md)动作+资源+字段同grant、独立审核及明确委派为准。首次初始化实际是受控环境配置/空库bootstrap；早期随机引导令牌是候选，未证明已实现，不因dev示例默认值承认生产秘密可公开。禁止重写已存在凭据，真实接入前独立私有配置及安全审查。
+
+单个动作不得拼接grant；复合业务操作的多个必要动作分别校验完整grant及同tenant/业务关联，审批仍需独立真实主体。服务端上下文失效失败封闭；任务执行/提交/下载重验授权版本。RLS及数据库账号权限按G2另评审，不冒称已实施。现行Mock sandbox检查LOCAL/UNCONFIGURED不能作为持久真实库隔离证明，目标禁止在真实业务库合成写入。新增权限码未注册/未授予默认拒绝。完整负例、迁移和真实运行验收尚未执行。

@@ -211,6 +211,93 @@
 以现行[FR](functional.md)表为唯一范围，逐行比较第三至第七轮详细矩阵：12+24+12+17+9=74，集合一致、无缺项/额外项/重复项；原入口矩阵与历史RTM单独保留，不计入详细行数。P0/P1/P2仍64/9/1，未改旧ID及范围。该核对仅证明每项有审查记录，未证明所有方法、迁移、页面、测试及真实外证完成。下一步是完整物理模型/权限/API/验收交叉复核，不能跳到原型或开发。候选详见[API](../architecture/api-contracts.md)、[UX](../design/navigation-and-page-states.md)、[NFR](nonfunctional.md)、[QA](acceptance.md)。
 
 
+
+## 第八轮 · 跨合同核对与逐FR候选验收索引
+
+基线 [cd19363aca76](https://github.com/kunlong-luo/merchivra/tree/cd19363aca762cc9daef31e44a37fb83be8978ea)。核对74个入口和74个详细差距ID一致；第三至第七轮提到的40个不同TSX文件名均能在完整Git Tree中找到（文件存在不证明挂载或行为）。物理SQL 123份清单、26份本轮实际读取见[DATA-003](../architecture/physical-data-design.md)。API候选37个可识别域权限码中原有2个未登记，IAM补齐并新增settings.read；字典候选83码，不代表实现。历史RTM中AUTO-01曾列P2，现行FR为P0，旧历史保留但不得作为开发准入；实际Web Session/CSRF与早期JWT候选区分。目标14业务模块加独立实例壳，不等于现有11个view。旧概念表名对照实际表，严禁重复事实库。
+
+本表引用已存在/本轮新增候选验收ID；为74FR建立可导航场景索引，不声称单个场景完全覆盖FR所有验收条件。尤其分类/单位、导入、总账、通知、实例备份等缺专属测试合同，需后续细化。实际API/服务证据仍见前五张详细矩阵，表/字段及权限逐端点尚待核对。P2总账仅范围与门禁，不设计为首发。
+
+| FR | 候选页面标识（复用入口矩阵） | 候选验收索引 | 状态 |
+|---|---|---|---|
+| FR-DASH-01 | dashboard | AC-OPS-01 | 未执行；逐端点/字段及测试待核 |
+| FR-DASH-02 | dashboard/tasks | AC-OPS-02 | 未执行；逐端点/字段及测试待核 |
+| FR-SHOP-01 | shops | AC-IAM-07 | 未执行；逐端点/字段及测试待核 |
+| FR-SHOP-02 | shops/marketplaces | AC-IAM-07 | 未执行；逐端点/字段及测试待核 |
+| FR-SHOP-03 | shops/connections | AC-IAM-08 | 未执行；逐端点/字段及测试待核 |
+| FR-SHOP-04 | shops/ads | AC-IAM-08 / AC-SUP-10 | 未执行；逐端点/字段及测试待核 |
+| FR-SHOP-05 | shops | AC-IAM-06 / AC-OPS-01 | 未执行；逐端点/字段及测试待核 |
+| FR-CAT-01 | catalog/products | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
+| FR-CAT-02 | catalog/listings | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
+| FR-CAT-03 | catalog/mappings | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
+| FR-CAT-04 | catalog/categories | AC-PD-12 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
+| FR-CAT-05 | catalog/import | AC-OPS-10 / AC-ARCH-05 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-01 | orders | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-02 | orders | AC-PD-11 / AC-ARCH-04 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-03 | orders/returns | AC-PD-07 / AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-04 | orders/:id | AC-PD-07 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-05 | data/backfill | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
+| FR-ORD-06 | orders/:id/profit | AC-FIN-04 / AC-FIN-08 | 未执行；逐端点/字段及测试待核 |
+| FR-PO-01 | purchasing/orders | AC-SUP-02 | 未执行；逐端点/字段及测试待核 |
+| FR-PO-02 | purchasing/plans | AC-SUP-01 | 未执行；逐端点/字段及测试待核 |
+| FR-PROC-02 | purchasing/payments | AC-SUP-03 / AC-FIN-07 | 未执行；逐端点/字段及测试待核 |
+| FR-PO-03 | purchasing/receipts | AC-SUP-04 | 未执行；逐端点/字段及测试待核 |
+| FR-PO-04 | purchasing/returns | AC-SUP-05 | 未执行；逐端点/字段及测试待核 |
+| FR-PO-05 | purchasing/suppliers | AC-SUP-06 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-01 | inventory/fba | AC-PD-06 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-02 | inventory/alerts | AC-OPS-03 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-03 | inventory/fba | AC-OPS-03 / AC-PD-11 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-04 | inventory/warehouses | AC-PD-06 / AC-SUP-04 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-05 | inventory/movements | AC-PD-06 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-06 | inventory/balances | AC-PD-06 / AC-SUP-07 | 未执行；逐端点/字段及测试待核 |
+| FR-INV-07 | inventory/allocations | AC-PD-07 / AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
+| FR-FBM-02 | inventory/3pl | AC-SUP-09 | 未执行；逐端点/字段及测试待核 |
+| FR-FBA-01 | logistics/fba | AC-SUP-07 | 未执行；逐端点/字段及测试待核 |
+| FR-FBA-02 | logistics/freight | AC-SUP-08 | 未执行；逐端点/字段及测试待核 |
+| FR-LOG-01 | logistics/carriers | AC-SUP-07 / AC-SUP-08 | 未执行；逐端点/字段及测试待核 |
+| FR-LOG-02 | logistics/fbm | AC-SUP-09 | 未执行；逐端点/字段及测试待核 |
+| FR-ADS-01 | ads/reports | AC-SUP-10 / AC-FIN-02 | 未执行；逐端点/字段及测试待核 |
+| FR-ADS-02 | ads/analysis | AC-SUP-10 | 未执行；逐端点/字段及测试待核 |
+| FR-COST-01 | cost/history | AC-FIN-01 | 未执行；逐端点/字段及测试待核 |
+| FR-COST-02 | cost/expenses | AC-FIN-02 | 未执行；逐端点/字段及测试待核 |
+| FR-COST-03 | cost/allocation | AC-FIN-03 | 未执行；逐端点/字段及测试待核 |
+| FR-COST-04 | cost/cogs | AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
+| FR-COST-05 | cost/corrections | AC-FIN-09 / AC-FIN-10 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-01 | finance/transactions | AC-FIN-05 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-03 | finance/reconciliation | AC-FIN-05 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-04 | finance/fx | AC-FIN-06 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-05 | finance/payments | AC-FIN-07 / AC-SUP-03 | 未执行；逐端点/字段及测试待核 |
+| FR-PAY-01 | finance/payouts | AC-FIN-07 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-06 | finance/periods | AC-FIN-09 / AC-FIN-10 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-07 | finance/ledger | AC-FIN-12 | 未执行；逐端点/字段及测试待核 |
+| FR-FIN-02 | profit | AC-FIN-12 / AC-ARCH-06 | 未执行；逐端点/字段及测试待核 |
+| FR-RPT-01 | profit/details | AC-FIN-08 | 未执行；逐端点/字段及测试待核 |
+| FR-RPT-02 | profit/periods | AC-FIN-08 / AC-ARCH-06 | 未执行；逐端点/字段及测试待核 |
+| FR-RPT-03 | profit/inventory | AC-FIN-01 / AC-SUP-06 | 未执行；逐端点/字段及测试待核 |
+| FR-RPT-04 | profit/exports | AC-FIN-09 / AC-FIN-11 | 未执行；逐端点/字段及测试待核 |
+| FR-AUTO-01 | operations/replenishment | AC-OPS-03 | 未执行；逐端点/字段及测试待核 |
+| FR-AUTO-02 | operations/exceptions | AC-OPS-04 | 未执行；逐端点/字段及测试待核 |
+| FR-AUTO-03 | operations/notifications | AC-OPS-05 | 未执行；逐端点/字段及测试待核 |
+| FR-SYNC-01 | data/schedules | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
+| FR-SYNC-02 | data/tasks | AC-PD-10 / AC-IAM-05 | 未执行；逐端点/字段及测试待核 |
+| FR-SYNC-03 | data/tasks/:id | AC-PD-10 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
+| FR-SYNC-04 | data/imports | AC-OPS-07 / AC-OPS-10 | 未执行；逐端点/字段及测试待核 |
+| FR-SYNC-05 | data/logs | AC-OPS-10 / AC-FIN-11 | 未执行；逐端点/字段及测试待核 |
+| FR-MOCK-01 | demo | AC-OPS-06 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-01 | settings/members | AC-IAM-01 / AC-IAM-03 / AC-IAM-05 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-02 | settings/security | AC-IAM-10 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-03 | instance/tenants | AC-IAM-09 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-04 | settings/roles | AC-IAM-04 / AC-IAM-06 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-05 | settings/scopes | AC-IAM-06 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-06 | operations/approvals | AC-PD-04 / AC-IAM-09 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-07 | settings/audit | AC-IAM-09 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
+| FR-SYS-08 | settings/config | AC-OPS-07 | 未执行；逐端点/字段及测试待核 |
+| FR-UI-01 | all | AC-OPS-08 / AC-OPS-09 | 未执行；逐端点/字段及测试待核 |
+| FR-API-01 | all | AC-OPS-10 / AC-ARCH-05 | 未执行；逐端点/字段及测试待核 |
+
+评审门槛：全迁移有效schema及字段字典→逐method端点/授权表达式/页面组件→补齐FR独立正反例/来源与测试→维护者签收产品/架构→高保真原型及签收→开发。财务DEC-06/07/08、真实外部数据/3PL/PingPong、独立财务审核、G1/G2/G3及#104是独立门禁；不靠文档或合成CI解除。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。

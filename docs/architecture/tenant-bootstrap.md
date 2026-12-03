@@ -65,7 +65,7 @@ erDiagram
 至少两个租户各两个店铺、多站点、多个用户、相同SKU/订单号/仓库测试：跨租户、同租户无权店铺、共享成本字段、grant拼接、委派、最后Owner、登录后撤权、标签页切换、异步导出/同步、缓存与权限竞态。详见 [SEC-002](../security/tenant-enforcement.md) 和 [QA](../requirements/acceptance.md)。此为设计规格，未执行或签署。
 
 
-## 6. 权限字典及角色矩阵增量候选（2026-12-04）
+## 6. 权限字典及角色矩阵增量候选（2026-12-04；第八轮补齐）
 
 以下动作后缀逐项展开成独立权限码，禁止通配符自动授权。read不隐含export、write不隐含approve、scope不隐含敏感字段。未注册动作拒绝。
 
@@ -84,7 +84,8 @@ erDiagram
 | profit | read | 店铺/站点/报表版本 |
 | operations | read/configure/resolve | 关联业务资源及动作 |
 | data | read/import/sync/retry/cancel | 任务来源资源，不授底层动作 |
-| report | export/download | 查询权及字段资格 |
+| report | read/export/download | 报表与底层查询权及字段资格 |
+| settings | read/configure | 租户参数/字典；不含关键政策审批、实例运维或秘密 |
 | member | read/invite/update/revoke | 本租户可委派范围 |
 | role | read/create/update/grant/revoke | 本租户可委派范围 |
 | audit | read | 授权事件范围 |
@@ -112,3 +113,12 @@ erDiagram
 基线见[RTM第三轮](../requirements/traceability.md)。TenantAccessService.currentTenant/currentReadTenant 在session选择不在allowed集合时取allowed.getFirst并写回；这证明回退行为，尚未证明可利用的越权写入。候选：首次选择与已选失效分开，已选失效或旧上下文返回明确拒绝/重新选择，不迁移原请求；页面显式传预期tenant/contextVersion，服务端以session及DB权限为准。切换、撤权与提交竞态必须验证，不以缓存清理代替安全检查。
 
 LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，accept新建用户/凭据/成员；LocalTeamController缺省invite role为OWNER，前端TeamWorkspace及team.ts只支持OWNER/OPERATOR_READ单店邀请。候选：角色显式选择、默认不授Owner；已有账号需本人认证且身份匹配、token与tenant/角色/scope绑定，原密码不被覆盖；接受时重验发起人委派资格及有效期，成员撤权不影响其他租户。迁移不得将历史单店授权扩大。接口见[API-001](api-contracts.md)，正反例见[QA](../requirements/acceptance.md)。仍PROPOSED，未修改认证代码。
+
+
+## 8. 第八轮权限字典一致性与授权执行候选
+
+基线 [cd19363aca76](https://github.com/kunlong-luo/merchivra/tree/cd19363aca762cc9daef31e44a37fb83be8978ea)：逐字提取API候选中37个可识别的域权限码，原IAM字典80码，发现未注册report.read与settings.configure；本轮补全并独立增加settings.read供参数只读，合计83码候选。不是已创建DB权限或已授权角色。除字典外不隐式扩大任何默认角色，所有新权限默认拒绝，待维护者审批与迁移。settings.read/configure不含财务政策审批、文件底层读、实例运维、密钥访问；report.read须同时满足实际报表所依赖的数据和字段资格。历史Financial/Admin等泛称不构成授权。
+
+复合业务操作统一判定：单个grant内匹配该动作及其资源/字段/用途；多个独立资源动作（如PO收货和仓库入库、报告读取和导出）需分别有完整匹配的grant，不能把一个动作的能力与另一个grant的scope/字段拼接；各资源之间的同tenant/站点/业务归属及独立复核仍是额外约束。读集合是分别有效grant结果的并集，不从一个站点权限推导共享资源。审批需不同真实actor及独立资格，不能用多角色代替两人。实例角色不得映射为租户Owner，个人偏好仅认证本人，系统任务使用独立服务身份与固定scope，不继承发起人超范围资格。
+
+权限评审必须逐端点明确所有必要动作的AND/OR、资源归属路径、字段、purpose、是否双边权限、独立审批、拒绝优先级、版本及审计；前述斜线缩写（如read/write/review）是动作目录不是“任一即可”。真实执行未实现；完整端点级权限矩阵及数据库迁移待下一轮。参见[SEC-002](../security/tenant-enforcement.md)与[API-001](api-contracts.md)。

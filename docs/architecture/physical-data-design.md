@@ -1,6 +1,6 @@
 # DATA-003 · PostgreSQL 物理数据模型（G2 候选）
 
-**版本 0.1 / Proposed / 未批准**。面向 PostgreSQL 的**约束级设计**，非可立即执行生产迁移。目标首发 US/NA、FBA 库存优先，**不把未签署的 G1 假设固化为数据库限制**。
+**版本 0.1 / Proposed / 未批准**（早期概念表名与现行迁移的对应关系见第八轮对照；不得据旧表名重建事实表）。面向 PostgreSQL 的**约束级设计**，非可立即执行生产迁移。目标首发 US/NA、FBA 库存优先，**不把未签署的 G1 假设固化为数据库限制**。
 
 本轮设计审查对应 [REVIEW-004](../governance/g2-review-2026-10-30.md)、[G2-QA-001](../requirements/g2-architecture-acceptance.md)。**最新实施记录：** 初步核心实体迁移与虚构数据导入已建立在 [DATA-004 / Flyway V2](core-domain-foundation.md)；此文件仍覆盖未落地的财务、授权和审计设计，**G1/G2 未签署，迁移尚未在真实 PostgreSQL 验证**。
 
@@ -141,3 +141,31 @@ DEC-04（租户与账号范围）、DEC-05（Listing 生效映射）、DEC-06/07
 域约束：订单/Listing/库存/费用引用均验证tenant与实际站点；共享主数据独立权限。跨租户同Seller权属冲突不自动共享；Ads Profile独立授权。索引候选tenant+站点/仓库+排序时间+id，任务/审计tenant+status+time+id，实际列名及EXPLAIN待核。原币NUMERIC、未知NULL、批次数量/分摊守恒、追加冲正，DEC-06/07/08不预选。
 
 迁移先只读审计重复/孤儿/NULL/旧授权，隔离备份恢复；追加前向迁移、确定性回填、旧新权限对照不得扩权、校验FK并分阶段切换；不确定暂停授权。禁止改历史Flyway或删除真实数据。RLS待G2，若选用须验证事务上下文、连接池复用及非BYPASSRLS角色。disposable PG18空库和代表性旧库、跨租户FK、重复grant、最后Owner并发、撤权任务竞态、查询计划及备份恢复均待验收。完整逐表字段差异/DDL仍待审。
+
+
+## PRODUCT-DESIGN-01 · 第八轮物理模型与现行迁移对照（2026-12-04）
+
+基线 [cd19363aca76](https://github.com/kunlong-luo/merchivra/tree/cd19363aca762cc9daef31e44a37fb83be8978ea)。完整Git Tree有123份版本迁移，最高V126，V29/32/33无文件；仅记录现状，不补号、不改历史。此次实际读取26份不同SQL（V2、10、11、19、20、21、24、26、39、42、46、54、57、62、63、64、65、73、84、91、92、103、106、112、113、119）；其余97份本轮仅按文件名归类（早轮部分已读）。下列证据是对应迁移中的定义，不是全部后续ALTER合成后的当前数据库catalog，不能断言实际环境已应用。完整迁移链仍须逐表复核并实跑disposable PG18。
+
+| 领域 | 物理表/实际约束抽样（SQL版本，不是业务V号） | 后续迁移定位与缺口 |
+|---|---|---|
+| IAM/店铺 | V2 tenant/app_user/membership复合PK；role_binding复合membership及seller_account FK；seller_account UNIQUE(tenant_id,seller_id,region)，seller_marketplace UNIQUE(tenant_id,seller_account_id,marketplace_id) | V3/15/16/126早轮核读；V4/7–9/12/14/17/25/116按名定位。候选扩展role/permission、grant与版本，严禁全租户自动扩大旧授权 |
+| 商品/订单/FBA观测 | V2 product_sku、marketplace_listing、listing_sku_mapping、sales_order、order_item、fba_inventory_observation；listing_one_current_active_mapping唯一索引 | V18/23/72/79/80按名定位；有效区间重叠、历史映射、同站点复合引用及查询计划逐项核实；不建同义listing表 |
+| 采购/成本版本 | V19 sku_cost_version：NUMERIC(20,6)、原币、UNIQUE(tenant_id,product_sku_id,effective_from)，单开放期索引，结束日须大于开始日（不等于所有闭合区间已排斥重叠）；V20 erp_supplier、erp_purchase_order、erp_purchase_order_line、erp_purchase_receipt、erp_purchase_order_audit，同租户/订单行FK及非自审批CHECK；V42 erp_supplier_sku_rule/erp_local_purchase_plan及审计 | V37/38/43–45/69–71按名定位；发票、应付及部分付款候选，待查实际列与事务，保留原币与历史 |
+| 本地库存/附件 | V39 erp_local_warehouse、erp_local_stock_movement：同租户warehouse/SKU/receipt FK，初始receipt唯一；历史未指定仓收货排除；V46 erp_receipt_quality_batch及event且改变流水；V84 erp_local_lot_proof_file_download_audit | V40–41/44/47–52/82–89按名定位，需按后续ALTER复核流水类型/唯一性、货位、批次、分配、质检、保留及下载安全；不重建库存事实 |
+| 物流/FBA | V63 fba_inbound_shipment/line/receipt_event/variance_resolution：同tenant+shipment行FK，request_key及reference范围唯一，origin仅MOCK/MANUAL_UNVERIFIED；V73 fba_inbound_purchase_link及audit、active唯一索引 | V74–78/81/90按名定位；候选承运商/海运单、实际出库与第三方仓证据；内部货件不等于平台实收 |
+| Ads | V64 ads_profile_reference、ads_report_import、ads_report_cost_row：Profile tenant+mp FK、NOT_AUTHORIZED、每批日期/活动唯一、原币及未验证来源 | V36手工广告归属按名定位；独立真实授权/官方收费与SKU归因待补，不把未核Profile变为真实连接 |
+| 交易/结算 | V21 finance_source_event、finance_event_link_review、finance_event_review_audit：来源族+站点+key唯一；关联event/order复合tenant FK（相同站点仍需核实约束/服务）；V54 spapi_settlement_report、spapi_settlement_report_line：amazon_report_id和report_document_id站点唯一，原文档SHA、行PK | V27/28/30/31/55/56/60/116/124/125按名定位；真实来源ID、结算分类及站点归属需全链复核，不建平行交易事实 |
+| 资金/FX | V57 bank_payout_import_batch、bank_payout_observation：statementRef/fileSHA/entryRef站点唯一，原币credit/fee/declaredFX NUMERIC(20,8)，MANUAL_UNVERIFIED | V58/59按名定位（V59专门batch marketplace FK）；PingPong多腿拆并、历史汇率、应付收付及核销候选，申报FX非获批报表汇率 |
+| 全成本 | V91 finance_cost_source_v91及audit：原币、正金额、source_kind+source_key站点唯一、MANUAL_UNVERIFIED；V92 finance_cost_allocation_batch_v92/line/audit，单活跃分摊索引与同租户目标FK；V112 finance_receipt_cost_plan_v112/line/audit及与V92互斥触发器；V113 finance_receipt_read_epoch_v113及更新触发器 | V93–95/102/114/115按名定位；跨源重复、实际成本/来源认证、原币/费用池分摊策略仍待DEC，不把内部通过升格外证 |
+| 实际销售批次/退款 | V106 finance_sale_lot_claim_v106：订单行/拣货行与原批次快照、数量、币种；operator/platform/actual COGS verified及posted受false门禁；V119 finance_original_cost_basis_v119、finance_refund_cost_slice_v119，canonical payload SHA、原成本basis捕获与不可变触发器 | V34/35/61/96–101/107–111/117/118/120–123按名定位；来源真实性、部分退货数量区间、冲正及实际回转须全链核对，不能用手工声明解除 |
+| 利润报表 | V62 finance_profit_report_job/order/sku及audit，半开期间上限92天、cohort最大5000、订单PENDING/ELIGIBLE/BLOCKED，站点与订单FK；V103四表冻结触发器 | V104/105按名定位，V64业务报告不等于Flyway V64 Ads；按批捕获非全局快照。年报不能直接超V62上限，需获批分期和无重复聚合 |
+| 同步 | V2通用sync_stream/run/page_commit为既有基础定义；V11 orders_sync_job/page_commit按mp单job；V24 spapi_catalog_sync_job/page_commit按mp+stream；V26 spapi_finances_sync_job/page_commit按mp；各有generation/page去重与lease字段 | V5/6/53/55按名定位；通用Stream不是已统一实现，现有各域worker保留；30min调度及历史覆盖独立，不能混用水位 |
+| 运营 | V10 ops_finding、ops_automation_run、ops_finding_audit，同tenant+mp+rule+source_key唯一；V65扩展规则/认领/暂缓及ops_finding_attention_audit | V13/22/66–68/75–78按名定位；通知投影/订阅待查，认领不授权限 |
+| 系统/演示 | 现有V1/5/6文件名对应Demo及sandbox；V84附件审计已读；V126早轮已读 | 通用字典、租户参数、实例运维、通知/任务与附件跨域索引均候选；隔离disposable，不能用LOCAL状态证明真实库安全 |
+
+### 名称与版本统一（约束级设计仍待完成）
+
+旧§2概念表名只做逻辑别名，实际优先复用：listing→marketplace_listing，product_cost_history→sku_cost_version，finance_transaction→finance_source_event及V27分解（待核），order_finance_match→finance_event_link_review；sync_stream/run/page_commit虽有V2定义，实际各域job/page表不可假定已迁移；audit_log为概念统一查询，不复制域审计事实。所有新增概念对象必须先查现行迁移与代码，确认缺口再命名。旧tstzrange提案不得套用V19日期字段（若采用日期排斥用适配的daterange或等效约束，经DEC/迁移评审）。保留已有NUMERIC精度，不批量改类型。
+
+下一轮逐SQL提取CREATE/ALTER/DROP、PK/UQ/FK/CHECK/触发器/索引/权限，顺序合成有效schema；用disposable PG18从空库及代表旧版本迁移，查询pg_catalog与实际Flyway history校对，检查孤儿、同租户同站点归属、NULL唯一性、有效期、历史账务冻结、并发/epoch/lease及查询计划。每张表须有字段类型/默认/nullability、约束、Owner域、敏感级别、生命周期及保留策略、读写服务与FR/测试。不能从文件名推导有效schema，不能对真实库运行破坏性脚本。完整逐表字典、物理DDL和RLS策略仍未签收。
