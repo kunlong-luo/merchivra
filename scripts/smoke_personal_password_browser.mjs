@@ -73,7 +73,8 @@ try{
   assert.ok(windowsVirtualKeyCode)
   const fields={key,code:key,windowsVirtualKeyCode,nativeVirtualKeyCode:windowsVirtualKeyCode,
    modifiers:shift?8:0}
-  await command('Input.dispatchKeyEvent',{type:'rawKeyDown',...fields})
+  const text=key==='Enter'?String.fromCharCode(13):''
+  await command('Input.dispatchKeyEvent',{type:text?'keyDown':'rawKeyDown',...fields,text,unmodifiedText:text})
   await command('Input.dispatchKeyEvent',{type:'keyUp',...fields})
  }
  const focused=selector=>evaluate('document.activeElement === document.querySelector('+JSON.stringify(selector)+')')
@@ -89,6 +90,8 @@ try{
  await wait('.personal-security-trigger')
  stage='mobile keyboard open'
  await command('Page.bringToFront')
+ await command('Emulation.setFocusEmulationEnabled',{enabled:true})
+ await until(()=>evaluate('document.hasFocus()'),5000)
  await evaluate("document.querySelector('.personal-security-trigger').focus();true")
  await until(()=>focused('.personal-security-trigger'))
  await key('Enter')
