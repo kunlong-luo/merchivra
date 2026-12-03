@@ -22,7 +22,7 @@
 
 ## 1. 安装和版本约束
 
-- JDK **25**，Spring Boot **4.1.2**，使用 `apps/server/gradlew`（不要新建 Maven/pom）。
+- JDK **25**，Spring Boot **4.1.2**，使用 `apps/server/gradlew`（固定 Gradle 9.2.1，Wrapper distribution SHA 校验；不要新建 Maven/pom）。IDEA 的 Gradle JVM 选 JDK25，使用 Wrapper 而不是本机 Gradle 安装。当前依赖仓库仍由 build.gradle 声明，Aliyun 镜像默认优先；计划 CFG-04A 迁移至 settings.gradle 并改成显式可选，尚未实施。Build cache 已开启；不默认启用尚未验收的 configuration cache。详见[现行计划](roadmap/current-plan.md)。
 - Node **24.x**（`apps/web/.nvmrc`），通过 Corepack 提供 `package.json` 固定的 pnpm **12.23.0**。
 - PostgreSQL **18**；使用 [内置 Compose](deployment/local-spark-db.md) 或经专有角色隔离的 spark-db；Redis 8 是可选项。
 - Web 依赖只从 `apps/web/pnpm-lock.yaml` 进行冻结安装。Next 16 是 App Router，Vite 仅为公开 Pages 静态构建（非认证 ERP）；前端请求通过 Next `/api` rewrite 访问 Spring Boot。

@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- CFG-02 VERIFIED (synthetic)，历史配置证据见[上一精确快照](https://github.com/kunlong-luo/merchivra/blob/afc0f3345d3e7892d348a3a166d0705ec0ab3820/docs/current-status.md)及[现行计划](roadmap/current-plan.md)。精确代码 `afc0f3345d3e7892d348a3a166d0705ec0ab3820` [快 CI #47001184724](https://github.com/kunlong-luo/merchivra/actions/runs/47001184724) FAILURE；[A3 r2 #47001184751](https://github.com/kunlong-luo/merchivra/actions/runs/47001184751) FAILURE（6/7，PG18/Compose/Chromium/Next 全 PASS，唯一 Java 单测 LocalConnectionConfigTest:47 使用旧 LOCAL_ 变量）。本轮修复该断言，公共 YAML 移除公开密码及默认管理员，未知 Profile 默认无业务连接（端口1），合成管理员仅 test；dev/prod 端口不变。提交 `fix(config): isolate common defaults and finish profile regression` 快 CI/A3 r3 待核，先关闭本轮，不领取 CFG-04/03。 V291/R0 BLOCKED，78/100，NO-GO。
+- CFG-02 VERIFIED (synthetic)，前期证据见[现行计划](roadmap/current-plan.md)及[精确旧快照](https://github.com/kunlong-luo/merchivra/blob/01ed3966dbfa2a38d3fbdee95522a91771dda084/docs/current-status.md)。Profile 精确代码 `01ed3966dbfa2a38d3fbdee95522a91771dda084` [快 CI #47020407639](https://github.com/kunlong-luo/merchivra/actions/runs/47020407639) SUCCESS（Java/Next/Compose PASS，完整 PG18/HTTP SKIPPED）；[Redis #47020407763](https://github.com/kunlong-luo/merchivra/actions/runs/47020407763) SUCCESS；[A3 r3 #47020407650](https://github.com/kunlong-luo/merchivra/actions/runs/47020407650) 核查时 6/7 PASS，PG18 job #143960397489 IN_PROGRESS（均 attempt=1）。旧 LOCAL_ 测试失败已修复；Profile 仍 IMPLEMENTED_PENDING_VERIFICATION。唯一 CFG 下一动作：核实上述精确 A3 结论；通过后领取 CFG-04，否则仅修实际失败。 V291/R0 BLOCKED，78/100，NO-GO。
 - CFG-01 已 VERIFIED (synthetic)，精确 SHA `380f44d97d4aa9e7535a54dff9e0acc7f6cd6d7f`，完整证据见 [现行计划](roadmap/current-plan.md)。
 
 ## 当前任务交接
