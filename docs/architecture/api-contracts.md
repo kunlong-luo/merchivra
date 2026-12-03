@@ -130,3 +130,26 @@
 - 变更使用expectedVersion/CAS、明确幂等范围、事务内重验grant及资源归属，资源不存在或无权按统一不可枚举规则处理。任务持久化原tenant/scope/version，提交与下载重验。不得用新授权改归旧任务。已提交事务不承诺撤销。
 - 读取DTO按同一授权裁剪字段；禁止将未授权金额返回0、隐藏字段后仍通过总计/导出泄漏；UNKNOWN是业务数据质量，不是权限。响应携带requestId及机器可读错误；401认证失败、403动作拒绝、404不可枚举、409上下文/版本/幂等冲突，具体错误码需与现行API差异审查。
 - 审核申请与决定使用原证据ID/版本、独立资格和不同actor，原财务/平台门禁继续强制。OpenAPI操作ID、错误schema、前端Orval生成及迁移兼容在实现前评审，不提前创建同名API。
+
+
+## PRODUCT-DESIGN-01 · 商品/订单/库存/同步接口候选（第四轮）
+
+现有路径与代码证据见[RTM第四轮](../requirements/traceability.md)。以下为扩展/新增候选（根/api/v1），不是新开通接口。沿用Session/CSRF、tenant context version、同grant校验、现有OpenAPI/Orval与分页；服务端验证内部资源ID。动作目录遵循IAM。
+
+| FR | 接口操作候选 | 输入、输出与权限 | 状态/拒绝 |
+|---|---|---|---|
+| CAT-01/04 | GET/POST /catalog/skus；PATCH /catalog/skus/{id}；/catalog/categories与/units候选 | catalog.read/create/update；共享范围，规格、单位、状态、version；单位换算另版 | SKU重复/在用归档/循环/旧version 409；无硬删 |
+| CAT-02/03 | 保留 /seller-marketplaces/{mp}/listings/page；扩展 /catalog/listings/{listingId}/map | catalog.read/map；站点和共享SKU双边资格、expectedMappingVersion；历史区间/来源 | 未映射仍保留事实；重叠/跨租户/旧版本拒绝 |
+| CAT-05 | 候选 /catalog/imports（创建预览）、/{id}/commit | catalog.import及对应create/update；文件hash、模板版本、行错误、幂等key | PREVIEW_READY→COMMITTED/REJECTED；过期、权限变化、行冲突不静默提交 |
+| ORD-02/04 | 保留订单page/items；候选GET /seller-marketplaces/{mp}/orders/{orderId}及/events | order.read；时间窗、渠道FBA/FBM、状态、稳定cursor；履约/退款/财务独立DTO及历史 | 无权/不存在不枚举；未知渠道单列；默认无PII |
+| ORD-03/06 | 保留refund-items/return-intakes/contribution-preview/cost-readiness | order.read与相关cost/finance/field权限；独立退款ID、实收证据及版本 | 重复扣减拒绝，退款不等于退货，不完整净利润null |
+| INV-01/03 | 保留inventory/fba/page，扩展来源/quality/observedAt及多店集合 | inventory.read；明确站点及币种，桶为可空数量 | UNKNOWN/STALE/CONFLICT为数据状态，ZERO须有观测；拒绝跨scope cursor |
+| INV-02 | 保留warehouse-alerts policies/findings，FBA规则按现有补货域扩展 | inventory.read及operations.configure/resolve的同一适当范围；阈值、状态、来源截止 | 缺观测不判缺货；重复告警抑制与历史保留 |
+| INV-04/05 | 保留lot-locations、released-lots、warehouse-operations、lot-lifecycle；候选单据submit/approve/execute/reverse | inventory.receive/issue/transfer/count/adjust/approve，仓库双端权限、requestKey、版本、批次 | 草稿→提交→审核→执行/冲正；不足、重复、旧余额、自审拒绝；已有操作兼容待审 |
+| INV-06/07 | 保留positions/page、allocation、pick-preview/picks、in-transit；候选订单行分配与实际发运关联 | inventory.read/issue；店铺、仓库、订单行、批次、数量、外部证据 | 拣货非实发；单次归属、数量守恒，缺外证不确认COGS |
+| FBM-02 | 保留WMS return reconciliation；候选只读3PL文件接收及对账，不先定供应商API | inventory.read/data.import/logistics.reconcile；外仓SKU映射、来源/行键、签发者 | 仅内部/未核材料隔离；不自动发货或回传 |
+| ORD-01/05/SYNC-01/03 | 保留各域start/step/status；候选 /sync-schedules、/sync-backfills、/sync-runs/{id} | data.sync与底层域权限；tenant/mp/stream、周期、范围、幂等key、版本；候选202 runId | 独立增量水位和历史覆盖；禁止活动任务重叠，429退避，撤权/旧lease拒绝 |
+| SYNC-02/05 | 保留 /operations/sync-tasks、profit-reports/export.csv；候选任务detail/retry/cancel及通用日志/导出 | data.read/retry/cancel、report.export/download；原scope、cursor、脱敏error | 取消不是回滚已提交页；下载重新授权，旧cursor/版本拒绝 |
+| SYNC-04 | 保留域导入路径；候选 /data/imports及/{id}/preview、/commit | data.import及底层权限；file hash、类型/大小/AV、模板和版本，逐行错误 | staging不进正式事实、不认证外证；重复/撤权/病毒/冲突拒绝 |
+
+列表跨店统一稳定排序+唯一tie-breaker；cursor绑定tenant/contextVersion、资源集合、筛选、排序、授权版本，旧cursor不能授权新资源。明确选择空集合不解释为全店。原始平台事件只追加或按经核定版本更新投影；同时间戳不同内容/缺时间戳不自动覆盖，先保留冲突证据。是否引入统一查询端点、审批工作流状态迁移及物理DDL须完整对照现行实现后评审；不可绕过已存在财务、证据及安全门禁。

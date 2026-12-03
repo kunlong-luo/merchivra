@@ -70,3 +70,16 @@ V6 `sandbox_page_stream`、`sandbox_page_commit` 和 `SandboxPageService` 将本
 **没有实现**正式 `sync_stream` 的租约过期、后台任务分发、Worker fencing、持久查询时间窗、可刷新 Amazon Token、跨时区 API 速率限制或真实来源数据版本迁移。该协议仅用于学习故障与事务边界，与 Proposed 的 G2 正式同步流契约不等价。详见 [TEST-004](../testing/mock-full-chain.md)。
 
 **验证证据：** [V6 逐页断点恢复 Compose 验证成功](https://github.com/kunlong-luo/merchivra/actions/runs/41065562926)。先处理页 1，后端容器重启后从页 2 继续，随后重复使用页 1 的幂等键不重新提交，并验证完成流拒绝额外页。尚未覆盖两个不同进程同一瞬间竞争、锁超时/死锁、正式 `sync_stream` 的 Worker lease fencing 或过期 Amazon cursor。
+
+
+## PRODUCT-DESIGN-01 · 30分钟周期启动与历史回补（第四轮候选）
+
+静态基线见[RTM第四轮](../requirements/traceability.md)。OrdersSyncScheduler.poll默认30000ms，仅对due(10)执行step；现有OrdersSyncService首次窗24h，单tenant/mp job；Catalog/Finances调度注解默认10000/60000ms。本轮确认这些注解不是30分钟新run启动实现，未核全部配置覆盖及外部保留期。保持原先真实开关OFF。
+
+- 增量计划：每tenant/marketplace/stream可配置启停与周期，维护者要求订单30分钟；候选持久next_due_at及slot幂等键，调度只创建/唤醒符合资格的增量run，若仍有活动run则记录合并/延迟而非重叠。其它域频率及补偿策略待核限流与需求，不默认统一30分钟。
+- Worker续页：独立于计划，沿用due/step、租约epoch/owner/expiry、429及Retry-After、token失效同窗回扫。事实upsert、page commit和checkpoint同事务；旧授权/旧lease不写事实，不推进水位。实际各域事务差异待完整验证。
+- 历史回补：独立backfill任务、合法最早可取得时间及范围来源、半开区间[after,before)、覆盖账本（PENDING/RUNNING/COVERED/PARTIAL/UNAVAILABLE/FAILED为候选）、分窗与checkpoint。不得承诺超出实际接口保留期。历史与增量共享原始事实去重、不得倒退增量水位；同站点两类任务调度避免冲突并共享真实限流。
+- 任务状态候选区分计划启停、run状态、attempt/lease与覆盖质量；取消只阻断未提交工作，已提交页可审计，不能伪装回滚。崩溃重启按持久slot/run恢复，禁止并发重复启动和无界补偿。数据新鲜度取事实截止/最后成功，不取轮询更新时间。
+- 任务中心显示店铺、站点、stream、计划下次启动、当前窗口/覆盖缺口、最后安全水位、错误与下一次重试；无权不展示计数、日志、token或其他店铺信息。多店筛选仅查询授权集合。
+
+候选表/字段和精确重试/并行优先级待全迁移审计，优先扩展现有job/page_commit而非平行建事实库；历史回补必须与30分钟新run设计共同评审。验收见[QA](../requirements/acceptance.md) AC-CORE-07～10。未新增代码、未执行真实Amazon API。

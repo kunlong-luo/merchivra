@@ -103,6 +103,41 @@
 原有直接JdbcTemplate路径与复合FK复用，不因设计引入新ORM。基线前轮V2/V3/V15/V16/V126物理核查见DATA-003；本轮未审完整迁移。API候选、授权不变量及专项负例见IAM/SEC/QA。后续仍需逐FR对应实际前端、查询/事务、全量测试与运行结果。12项是深入静态审计范围，不能计作实现或验收完成率。
 
 
+
+## 第四轮 · CAT/ORD/INV/FBM/SYNC 24项需求详细差距（2026-12-04）
+
+基线 [cfb60ec997dc](https://github.com/kunlong-luo/merchivra/tree/cfb60ec997dcf22ad7cec1b57e6cdf9f8b4baabf)。读取现有Controller方法映射、部分Service/SQL/调度器及测试方法；UI依据前轮Git Tree定位，本轮未逐组件审阅；完整迁移、运行与真实外证未核。CAT-04/05为缺口定位而非已有方法审计。累计36/74项已进入详细差距审查（不是实现率）；其余38项入口级。路径相对/api/v1；mp表示内部seller_marketplace UUID，非外部Amazon站点字符串。
+
+| FR | 实际接口/服务证据 | 关联UI及测试入口/方法 | 待完善及限制 |
+|---|---|---|---|
+| FR-CAT-01 | GET/POST /catalog/skus；PATCH /catalog/skus/{id}；ProductCatalogService.create，edit锁SKU、在用状态限制，INSERT冲突409 | CoreWorkspace.tsx（候选关联）；SKU专项测试待定位 | 规格、单位、图片与共享主数据权限；不可硬删历史 |
+| FR-CAT-02 | GET /seller-marketplaces/{mp}/listings/page；/catalog-sync/{mp}/{stream}/start及step；CatalogSyncService按tenant/mp/seller_sku upsert，保留较新时间 | CatalogSyncPanel.tsx；MarketplaceReadControllerTest.v87ListingPageEnforcesTypedFiltersBeforeDatabaseReads、v87AsinPageIsIndependentFromSellerSkuAndChecksCursorScope | 多店集合游标、真实目录核证、等时/缺时间冲突审查 |
+| FR-CAT-03 | POST/DELETE /catalog/listings/{listingId}/map；ProductCatalogService锁Listing、结束旧ACTIVE区间、追加映射版本及catalog_change_audit | CoreWorkspace.tsx（关联待核）；映射专项测试待查 | 旧版本CAS、有效期重叠及历史订单归属，映射不改平台事实 |
+| FR-CAT-04 | ProductCatalogController.NewSku仅internalSku/displayName；本轮未定位分类/单位专属接口 | 未定位专属页面/测试 | 分类树循环、单位/包装版本、引用保护 |
+| FR-CAT-05 | 单SKU创建及编辑已定位；未定位批量模板/预览提交入口 | 未定位专属页面/测试 | 批量staging、逐行错误、幂等、版本及权限 |
+| FR-ORD-01 | GET /orders-sync/{mp}、POST /start、/step；OrdersSyncService按tenant/mp/external_order_id upsert及source_updated_at条件，lease epoch | OrdersSyncPanel.tsx；OrdersSyncServiceTest.foreignMarketplaceIsNeverReadFromSource、OrdersSyncRevocationFenceTest.revokedAfterFetchCannotWriteOrdersOrAdvanceCursor | 真授权关闭、等时版本冲突、分店增量与历史隔离 |
+| FR-ORD-02 | GET /seller-marketplaces/{mp}/orders/page、/orders/{orderId}/items | CoreWorkspace.tsx；MarketplaceReadControllerTest.v86CursorNeverAuthorizesOtherMarketplaceOrTamperedValues | FBA/FBM独立筛选、多店稳定排序、订单详情完整字段权限 |
+| FR-ORD-03 | GET/POST /finance/marketplaces/{mp}/events/{eventId}/refund-items；/return-intakes及attest/reject；refund-cost-readiness | RefundReviewPanel.tsx、LocalReturnIntakePanel.tsx；RefundItemReviewServiceV201Test、CustomerReturnIntakeServiceTest（文件定位） | 取消/退款/退货独立事件、退款先到与外证、不得仅退款回转COGS |
+| FR-ORD-04 | MarketplaceReadController.OrderView含fulfillmentStatus；退款、财务证据独立接口 | CoreWorkspace.tsx；OrdersSyncServiceTest及退款测试入口 | 完整三维状态DTO/历史与乱序、相同时间冲突负例尚待核 |
+| FR-ORD-05 | OrdersSyncService.FIRST_WINDOW=24小时；start只收内部mp，不接历史窗；单tenant/mp job冲突去重 | OrdersSyncPanel.tsx；OrdersSyncDueLeaseRecoveryTest.pollsExpiredRunningLeaseForFencedReclaimWithoutEarlyTakeover | 全合法历史回补、独立覆盖账本和水位；首次24h不等于全部历史 |
+| FR-ORD-06 | GET /finance/marketplaces/{mp}/orders/{orderId}/contribution-preview、/cost-readiness | OrderContributionPanel.tsx、OrderCostReadinessPanel.tsx；OrderCostEngineTest（文件定位） | 实际批次/全成本、退款及结算、字段权限；净利润仍null |
+| FR-INV-01 | GET /seller-marketplaces/{mp}/inventory/fba/page；CatalogSyncService写fba_inventory_observation，source_observation_key去重 | CoreWorkspace.tsx、CatalogSyncPanel.tsx；MarketplaceReadControllerTest.v88InventoryPageRejectsUnboundedAndInvalidQualityOriginOrControlCharacters | 最新快照分桶、真实数据及跨店授权 |
+| FR-INV-02 | /purchasing/warehouse-alerts/{warehouseId}/advice、policies、findings及/scan、/findings/{id}/state | WarehouseAlertsPanel.tsx；WarehouseStockAlertServiceTest（文件定位） | 本地与FBA预警范围区分；过期/缺失不误报缺货，通知待核 |
+| FR-INV-03 | MarketplaceReadController.InventoryView含quality，inventoryPage过滤；CatalogSyncService独立观测 | CoreWorkspace.tsx；v88质量过滤测试方法 | ZERO/UNKNOWN/STALE/CONFLICT完整质量与来源回钻待核 |
+| FR-INV-04 | /purchasing/lot-locations/warehouses/{warehouseId}/bins/page、/receipts/{receiptId}/pieces/page、split/move；released-lots位置 | ReceiptLotLocationPanel.tsx、ReleasedLotStockPanel.tsx；ReceiptLotLocationServiceTest（文件定位） | 多仓独立grant、隔离批次与3PL映射；共享资源不可由店铺读推导 |
+| FR-INV-05 | GET/POST /purchasing/warehouse-operations；WarehouseStockOperationService锁tenant及有序库存行、写movement；lot-lifecycle actions/history | ReleasedLotStockPanel.tsx、LotLifecyclePanel.tsx（关联）；WarehouseStockOperationServiceTest.foreignDestinationWarehouseCannotCreatePartialTransfer、exactReplayReturnsPriorOperationWithoutPostingAgain、genericCountCannotErasePositionedAvailableStock | 申请/独立审核/执行/冲正状态和双端仓库权限，真实调拨证据 |
+| FR-INV-06 | /purchasing/released-lots/warehouses/{warehouseId}/positions/page、/receipts/{receiptId}/allocation；/fba/marketplaces/{mp}/shipments/in-transit | ReleasedLotStockPanel.tsx、FbaInboundPanel.tsx；ReleasedLotStockServiceTest.cannotPickMoreThanPositionedAndNonExpiredLots | 本地/3PL/FBA/在途独立余额及跨阶段守恒；不得简单相加 |
+| FR-INV-07 | released-lots /putaway、/picks、pick-preview；ReleasedLotStockService写pick/line/event；订单cost-readiness及refund-cost-readiness | ReleasedLotStockPanel.tsx、RefundCostReadinessPanel.tsx；ReleasedLotStockServiceTest.fifoFefoPickDecrementsOnePositionAndGlobalOutboundAtomically | 实发与订单行/店铺/批次唯一关联及外证；现有拣货排序不等于财务计价获批 |
+| FR-FBM-02 | GET/POST /finance/marketplaces/{mp}/events/{eventId}/return-intakes/{intakeId}/wms-reconciliation；WmsReturnReconciliationService要求ATTESTED_LOCAL及仓库锁，记录独立观测 | WmsReturnReconciliationPanel.tsx；WmsReturnReconciliationServiceTest.allDiscrepancyKindsStayQuarantined、v2DetachedEd25519SignatureBindsLocalAndObservedAndIdentity | 3PL供应商未定，实际库存/发货/费用只读契约缺失；签名不证明物理实收 |
+| FR-SYNC-01 | OrdersSyncScheduler.poll仅due(10)→step，默认30000ms；Catalog/Finances scheduler注解默认10000/60000ms；现有start/step | OrdersSyncPanel.tsx、CatalogSyncPanel.tsx；OrdersSyncModesTest.scheduledJobsNeverCrossMockAndLiveModes | 30分钟新增量计划触发独立于续页，缺口不能以轮询频率冒充实现；开关仍OFF |
+| FR-SYNC-02 | GET /operations/sync-tasks；SyncTaskMonitorService汇总任务/状态/lease expired/更新时间 | SyncTaskMonitorPanel.tsx；SyncTaskMonitorServiceTest.everySourceSelectIsTenantScopedAndNeverQueriesSecretFields、rejectsUnsupportedFiltersAndOversizedRequestsBeforeSql | 细粒度店铺/来源权限、覆盖/新鲜度、历史全库分页及动作 |
+| FR-SYNC-03 | OrdersSyncService窗口、generation、lease_epoch/owner/expires、last_safe_watermark；CatalogSyncService写page_commit及fencing；due包含过期RUNNING | OrdersSyncPanel.tsx；OrdersSyncDueLeaseRecoveryTest.pollsExpiredRunningLeaseForFencedReclaimWithoutEarlyTakeover、OrdersSyncRevocationFenceTest.revokedAfterFetchCannotWriteOrdersOrAdvanceCursor | 统一stream/run历史及独立backfill；逐事务/迁移及ABA跨域回归待核 |
+| FR-SYNC-04 | POST /finance/marketplaces/{mp}/bank-payout-imports/{statementRef}；SettlementReportController只读报告/明细/映射预览 | ManualBankPanel.tsx、SettlementReportsPanel.tsx；BankPayoutImportServiceTest、SettlementReportImportServiceTest（文件定位） | 通用导入预览/确认、staging权限、AV/大小、逐行错误；不能把报告GET当上传接口 |
+| FR-SYNC-05 | GET /operations/sync-tasks；/finance/marketplaces/{mp}/profit-reports 创建、step/resume、audit、export.csv | SyncTaskMonitorPanel.tsx、PeriodProfitReportPanel.tsx；SyncTaskMonitorServiceTest（上述方法） | 通用脱敏API日志与导出任务、下载授权版本、缓存隔离；非全量实现证明 |
+
+本轮测试仅阅读列出的具体方法名/部分文件入口，未执行，未证明完整测试通过。API、同步计划、流程及验收候选详见[API-001](../architecture/api-contracts.md)、[同步契约](../architecture/sync-stream-contract.md)、[业务流程](../product/core-flows.md)、[QA](acceptance.md)。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。
