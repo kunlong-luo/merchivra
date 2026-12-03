@@ -17,6 +17,7 @@ on:
       - apps/web/src/lib/workbench-routes.ts
       - apps/web/src/App.tsx
       - apps/web/src/CoreWorkspace.tsx
+      - scripts/check_ci_cadence_v108.py
 
 permissions:
   contents: read

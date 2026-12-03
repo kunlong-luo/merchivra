@@ -69,7 +69,7 @@ for name, contents in (("browser", browser), ("compose", chain)):
     if name == "compose":
         assert "push:" not in header, name
     else:
-        # V282/V283: browser contract changes warrant an independent run.
+        # V282/V283 + UI-QUALITY-01: browser/navigation contract changes warrant an independent run.
         # Exact allowlist; no generic frontend/source or unfiltered main push.
         trigger = header.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
         assert trigger.strip() == """workflow_dispatch:
@@ -80,7 +80,13 @@ for name, contents in (("browser", browser), ("compose", chain)):
       - .github/workflows/browser-layout-smoke.yml
       - scripts/smoke_browser_layout.mjs
       - scripts/chrome_devtools_port.mjs
-      - scripts/chrome_devtools_port.test.mjs""", "unexpected browser trigger cadence"
+      - scripts/chrome_devtools_port.test.mjs
+      - apps/web/app/portal.tsx
+      - apps/web/src/components/NextWorkbenchNavigation.tsx
+      - apps/web/src/lib/workbench-routes.ts
+      - apps/web/src/App.tsx
+      - apps/web/src/CoreWorkspace.tsx
+      - scripts/check_ci_cadence_v108.py""", "unexpected browser trigger cadence"
 
 assert "pull_request:" not in pages
 assert "if: github.event_name" not in pages
