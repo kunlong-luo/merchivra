@@ -64,6 +64,10 @@ python3 scripts/check_next_runtime_v122.py
 
 原版本的验收链接与源日志仍可逐项追溯。V255 最新确认完整 A3 以及 V238–V249 快 CI、V251/V252 快 CI 结果见当前事实；新提交必须独立验收，不继承旧 SHA。
 
+### CFG-04B · Maven Central 暂态下载失败
+
+精确代码 `51a3911f6934cb7cf76bd88f7a179678860779a6`，完整 A3 #47025854736 attempt=1 PG18 job #143978495871 在 compileJava 的官方依赖仓库 HTTP 429 失败，未进入应用启动；快 CI 成功不能代替完整 A3。仅通过 Actions 重跑失败 jobs，原 SHA attempt=2 尚运行，保留每次 attempt 的记录，不新增自动镜像回退、不改依赖版本、不关闭任何测试。下一次先确认该 run 的最终结论及精确 SHA，再推进后续任务。若重复出现暂态故障，按实际日志评估独立、有界、仅下载阶段的重试措施；应用/迁移/断言失败不得当作仓库故障重试。
+
 ### V251 · 完整 PG18 脚本维护
 
 `.github/workflows/ci.yml` 完整 PG18 job 调用 [scripts/run_pg18_full_ci.sh](../../scripts/run_pg18_full_ci.sh)。长 YAML `run` 标量原命令及顺序保留，增加精确一次性 CI 数据库/主分支/授权 OFF 环境检查、退出清理、快 CI 的 `bash -n` 与关键调用守卫。V250 两个工作流失败且无 job，未获得拒绝注释，不能确定根因；外置是预防性修复。原 V236/V250 JUnit XML 的成功和不跳过条件仍强制。新验收必须核对精确 SHA 和实际日志。
