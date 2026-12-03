@@ -98,3 +98,12 @@ MVP 原币种计量。跨币种汇总应在 DEC-08 确认 `baseCurrency`、`rate
 6. 哪些“已知平台费用”是 P0 公式必备项，何种情况下允许“未完成”贡献额？
 
 [虚构金额算例](business-scenarios.md) · [既有 FIN 设计](../architecture/finance-model.md) · [财务来源对账](../architecture/source-reconciliation.md)
+
+
+## PRODUCT-DESIGN-01 · 采购及物流/Ads来源边界补充（第五轮）
+
+本轮实际读取PurchasingService原币字段、CostSourceReviewService与AdsReportService：当前手工费用源、Ads报表及手工广告归属要求对应Marketplace币种；因此采购CNY与US站USD混币不应通过伪造USD手工费用声明绕过现有门禁。采购报价、PO金额、发票应付、实际付款、资金清算、库存成本、期间费用各自为不同事实。真实外证缺失则不能认作已付/已发生/已入账；资金支付并非自动等于本期成本。
+
+候选保留原币金额+币种、来源单据/行/版本、发生日期与支付日期、签发主体、独立凭证及关联。跨币时另存获批汇率来源/日期/精度/版本、折算值及差额，禁止修改原币；未知汇率不默认1，CNY与USD不可直接求和。采购预付/尾款、贷项及供应商退款应与实物退货独立核销；分摊源金额守恒且防重复归属。海运、仓租、尾程及Ads/Finances收费重叠均须独立原始来源核证，内部批准状态不等于真实成本。ACOS/TACOS只在同口径且分母有效时展示，不能代替利润。
+
+DEC-06/07/08及G1仍未签署，库存计价、汇率及分摊政策均不选定；不把已有FIFO/FEFO拣货当作财务政策。真实Seller/Ads/3PL/PingPong核证及退款COGS门禁不变，realizedNetProfit=null。参见[RTM第五轮](../requirements/traceability.md)及[现行API候选](../architecture/api-contracts.md)。

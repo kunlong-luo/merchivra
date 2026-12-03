@@ -138,6 +138,29 @@
 本轮测试仅阅读列出的具体方法名/部分文件入口，未执行，未证明完整测试通过。API、同步计划、流程及验收候选详见[API-001](../architecture/api-contracts.md)、[同步契约](../architecture/sync-stream-contract.md)、[业务流程](../product/core-flows.md)、[QA](acceptance.md)。
 
 
+
+## 第五轮 · PO/PROC/FBA/LOG/ADS 12项详细差距（2026-12-04）
+
+基线 [8f048116e762](https://github.com/kunlong-luo/merchivra/tree/8f048116e762c3e188673f388a76bb3dae32be5f)。累计48/74项详细差距（含未定位专属入口），其余26项仍入口级。核对Controller映射、部分Service/SQL及具体测试方法，UI仅关联既有文件入口，未逐组件或全迁移核验。所有新增设计PROPOSED；以下不是运行、真实外证或完整实现证明。路径相对/api/v1，mp为内部站点UUID。
+
+| FR | 已核接口与业务证据 | UI关联及测试方法/入口 | 差距与限制 |
+|---|---|---|---|
+| FR-PO-01 | /purchasing/suppliers、/suppliers/page、/orders、/orders/page、/orders/{id}及submit/approve/cancel/receive；PurchasingService校验tenant内ACTIVE供应商/SKU、原币及不同Owner审批 | PurchasingWorkspace.tsx；PurchasingWarehouseReceiptTest.draftCannotReceiveOrCreateWarehouseMovement | 供应商详细档案、受控编辑/停用、审批资格、采购变更版本及共享资源权限 |
+| FR-PO-02 | /purchasing/planning/supplier-rules、/warehouses/{id}/recommendations/page、/plans、/plans/{id}/convert或cancel；SupplierPurchasePlanService记录MOQ、包装倍数、交期、价格原币及计划 | SupplierPurchasePlanningPanel.tsx；SupplierPurchasePlanServiceTest.cartonRoundingUsesMaximumOfSuggestionAndMoq、staleEvidenceCannotCreatePlanOrPurchaseOrder、exactIdempotentPlanReplayDoesNotInsertOrMakePurchaseOrder | 多仓共享采购需求、防重复规划、批准后人工下单；预计成本非已发生 |
+| FR-PROC-02 | PurchasingService.Order.currency及RequestedLine.unitCost；CostSourceReviewService为MANUAL_INVOICE等费用元数据及独立内部审核，明确非核实发票；本轮未定位专属供应商应付/发票/付款Controller | PurchasingWorkspace.tsx关联；付款/发票测试待定位 | 账期、发票行、部分预付/尾款/核销、银行独立凭证、原币CNY/USD及FX。采购价格不是付款事实；现有手工成本源要求Marketplace币种，不能直接接收CNY→USD跨币成本 |
+| FR-PO-03 | /purchasing/orders/{id}/receive、/supplier-asns/orders/{orderId}及ship/cancel/eta、/quality/receipts/{receiptId}/inspect、/receipt-batches/{receiptId}/release；receipt/ASN event及库存流水现有事务路径 | SupplierAsnPanel.tsx、PurchaseQualityPanel.tsx、ReceiptBatchPanel.tsx；PurchasingWarehouseReceiptTest.linkedAsnReceiptNeverExceedsSupplierDeclaredRemainingUnits、linkedAsnReceiptWritesSourceAndAuditWithTheSameTransaction；PurchaseQualityServiceTest.inspectionMustAccountForEveryPhysicalUnit、newV46HeldReceiptQcDoesNotCreditOrDebitUsableStock | 实际签收、批次质检放行及异常审批，多仓独立权限、全量迁移待审 |
+| FR-PO-04 | /purchasing/quality/inspections/{id}/returns、/returns/{id}/dispatch或cancel；/lot-supplier-returns及/{id}/receipt；/disputes/claims及variances；SupplierDisputeService独立Owner审核 | SupplierDisputesPanel.tsx、PurchaseQualityPanel.tsx；PurchaseQualityServiceTest.supplierReturnCannotExceedQuarantinedQuantityOrDoubleDebitStock、returnDispatchIsIdempotentAndNeverWritesStockMovement；SupplierDisputeServiceTest.discrepancyCannotCloseBeforeIndependentReview | 退货物流/签收与供应商贷项或退款分离，实际退款核销与冲正待核 |
+| FR-PO-05 | /purchasing/delivery/summary、/lines/page、/overview；/supplier-performance/scorecards/page及followups/page | PurchaseDeliveryPanel.tsx、SupplierPerformancePanel.tsx；SupplierPerformanceServiceTest.scoreCannotBeInventedFromMissingOrSmallSamples、scorecardsNeverUseAnotherTenantOrForeignUrls | 原币采购额、未交及样本覆盖、权限回钻；指标口径待审 |
+| FR-FBA-01 | /fba/marketplaces/{mp}/shipments及dispatch/receipts/review/variances/reconcile；FbaInboundService parent锁与状态流转，只接受MOCK/MANUAL_UNVERIFIED；/shipments/{id}/purchase-links及confirm/revoke，FbaPurchaseLinkService要求不同Owner及显式ASN同采购行 | FbaInboundPanel.tsx、FbaPurchaseLinkPanel.tsx、FbaPurchaseReconciliationPanel.tsx；FbaInboundServiceTest.reconciledShortfallsAreNotStillInTransit、v92ShipmentCursorBoundToMarketplaceSearchAndState；FbaPurchaseLinkServiceTest.unverifiedAndMissingProofCannotBeProposed | 真Amazon货件/入仓/差异外证，采购关联不等于实物送达或成本认证 |
+| FR-FBA-02 | FbaPurchaseLinkController关联采购行/ASN；/finance/marketplaces/{mp}/cost-sources/{sourceId}/allocations及decision/periodization-preview/audit；CostAllocationService同原币校验、单活跃分摊、APPROVED_UNVERIFIED | FbaPurchaseLinkPanel.tsx及财务工作区关联；CostAllocationEngineTest（入口定位） | 海运订舱/船次/提单/箱柜/承运商及真实发票专属入口未定位；重量体积/数量/金额分摊未批；CNY采购与USD费用不可直接相加 |
+| FR-LOG-01 | 已有SupplierAsn ETA与FBA shipment事件；未定位专属承运商/运输单Controller | SupplierAsnPanel.tsx、FbaInboundPanel.tsx关联；物流专属测试待定位 | 承运商档案、追踪号及里程碑、来源和时区、手工或合法只读文件；不假设实时跟踪 |
+| FR-LOG-02 | 前轮WmsReturnReconciliationController；本轮CostSourceReviewService支持MANUAL_CARRIER等原币费用声明（需Marketplace同币），CostAllocationController分摊；均非真实3PL实发/账单 | WmsReturnReconciliationPanel.tsx、财务工作区关联；WmsReturnReconciliationServiceTest（前轮方法证据）、CostSourceReviewServiceTest（入口） | 美国3PL未定，拣包/实际发运/尾程签收/仓租及退货费用来源、按订单归属与防双扣 |
+| FR-ADS-01 | /ads/marketplaces/{mp}/authorization、profiles、reports、reports/{id}/review、reviewed-costs；AdsReportService仅MOCK/MANUAL_UNVERIFIED，Profile/报表原币须等于站点，daily包含日期/活动/花费；/finance/marketplaces/{mp}/ads-spend及attributions | AdsReportsPanel.tsx、AdSpendPanel.tsx；AdsReportServiceTest.validatesCurrencyAndPerDateCampaignUniqueness、consentProtocolIsAdsOnlyAndNeverReusesSpapiEndpoint；AdSpendAttributionEngineTest.cannotDoubleAssignOrExceed100Percent | 独立Ads授权、官方报表原件/收费账单及与Finances去重，不能内部审核冒充外证 |
+| FR-ADS-02 | AdsReportService.CostInput仅日期/campaignReference/spendAmount；AdSpendAttributionService手工source及SKU份额preview | AdsReportsPanel.tsx、AdSpendPanel.tsx关联；AdSpendAttributionEngineTest.partialAndUnknownAreNotMistakenForZeroSpend | 曝光/点击/广告归因销售/窗口与口径、ACOS/TACOS分析待实现或核查；不自动竞价 |
+
+具体接口、财务来源及流程规则见[API-001](../architecture/api-contracts.md)、[业务流程](../product/core-flows.md)、[财务口径](../product/finance-rulebook.md)、[QA](acceptance.md)。本轮未执行新增验收、未读取真实凭证或访问第三方API。
+
+
 ---
 
 > **需求追踪历史快照 / V191（2026-11-21）**：RTM-001 仅保留 FR→设计→AC 的原始映射。本文下方“V108 现行计划”已过期；最新代码事实、完成与未核证范围请以 [当前状态](../current-status.md) 和 [现行 P0](../roadmap/current-plan.md) 为准。真实外部 Amazon/银行成本、G1/G2/G3 和生产 #104 未自动批准。

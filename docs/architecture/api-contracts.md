@@ -153,3 +153,24 @@
 | SYNC-04 | 保留域导入路径；候选 /data/imports及/{id}/preview、/commit | data.import及底层权限；file hash、类型/大小/AV、模板和版本，逐行错误 | staging不进正式事实、不认证外证；重复/撤权/病毒/冲突拒绝 |
 
 列表跨店统一稳定排序+唯一tie-breaker；cursor绑定tenant/contextVersion、资源集合、筛选、排序、授权版本，旧cursor不能授权新资源。明确选择空集合不解释为全店。原始平台事件只追加或按经核定版本更新投影；同时间戳不同内容/缺时间戳不自动覆盖，先保留冲突证据。是否引入统一查询端点、审批工作流状态迁移及物理DDL须完整对照现行实现后评审；不可绕过已存在财务、证据及安全门禁。
+
+
+## PRODUCT-DESIGN-01 · 采购/物流/FBA/Ads接口候选（第五轮）
+
+现有接口详见[RTM第五轮](../requirements/traceability.md)，下列扩展/新增均候选，/api/v1前缀省略。复用现有Session/CSRF、同grant、contextVersion、expectedVersion、requestKey、Springdoc/Orval与领域服务；不新增平行采购/费用事实库。
+
+| FR | 接口候选及复用 | 数据、动作权限与约束 |
+|---|---|---|
+| PO-01 | 保留/purchasing/suppliers、orders/page、orders/{id}及submit/approve/cancel/receive；候选PATCH供应商及受控订单修订 | purchase.read/create/update/submit/approve/receive；共享供应商/SKU、仓库scope；原币、明细、审批、版本。执行后不可硬删；不同主体审批与版本校验 |
+| PO-02 | 保留/purchasing/planning/supplier-rules、recommendations、plans/convert/cancel | MOQ、packMultiple、leadTimeDays、报价原币、需求版本和requestKey；purchase.create及对应共享/仓库权限；计划转草稿不自动下单，重复/陈旧证据409 |
+| PROC-02 | 候选/purchasing/invoices、/payables、/supplier-payments及关联/核销动作 | invoiceRef、签发者、原始凭证引用、PO行、账期、原币/金额、付款日期与独立银行证据；purchase.read及finance.import/reconcile/submit/review、field.funds_read/cost_read在同绑定资格内；付款与发票多对多分配、部分付款/预付及退款冲正；无证不确认已付 |
+| PO-03 | 保留orders/receive、supplier-asns、quality/inspect、receipt-batches/release | PO行/ASN/仓库/实收/质检数量及版本；purchase.receive与对应inventory.receive及双边资格；未审、超量、重复、隔离未放行拒绝；不破坏既有独立复核 |
+| PO-04 | 保留quality/returns、lot-supplier-returns、disputes/claims/variances；财务退款关联候选 | purchase.return、对应仓库和finance.reconcile等独立权限；退货批次、实发/签收、贷项/退款凭证；退货不可超原批次，实物与资金状态分别跟踪 |
+| PO-05 | 保留delivery与supplier-performance分页；扩展采购金额、未交数量及原币报表 | purchase.read、相关field.cost_read；期间/供应商/仓库及样本覆盖，原币分组，回钻同scope；无样本不造绩效分 |
+| FBA-01 | 保留/fba/marketplaces/{mp}/shipments及动作、purchase-links和purchase-reconciliation | logistics.read/create/update/reconcile及相关采购/仓库范围；计划、在途、reported received、独立来源、差异、版本；未核来源不得标记平台实收 |
+| FBA-02/LOG-01 | 候选/logistics/carriers、/transport-orders、/transport-orders/{id}/events及/charges；复用FBA关联和cost-sources/allocations | 承运商、船次/箱柜/提单、起讫仓、事件时区、费用类别及签发原件；logistics.create/update/reconcile，费用审核另需cost/finance资格；海运分摊基准待DEC，不默认任何算法 |
+| LOG-02 | 复用WMS return及成本源；候选只读FBM发运/账单导入与订单行关联 | logistics.reconcile/data.import及订单/仓库范围；承运商、运单、订单行、实际出库、签收和费项行；仅按证据确认，不发起平台写入 |
+| ADS-01 | 保留/ads/marketplaces/{mp}/profiles、reports、reviewed-costs及独立授权候选；保留/finance/.../ads-spend/attributions | ads.read/import/sync/connect/revoke，字段与Profile scope；报表/收费行身份、版本、窗口、币种、来源；重复/重叠/撤权失败封闭，Ads与Finances同费仅一次 |
+| ADS-02 | 候选/ads/marketplaces/{mp}/analytics，扩展现有报表事实而非另造来源 | ads.read、成本/利润字段另验；日期、campaign、SKU、归因窗口、曝光点击、广告销售、总销售、覆盖及币种；ACOS/TACOS分母0/未知返回不可计算，不把缺报表当0 |
+
+付款、运输及Ads真实连接接口均需独立来源、权限和完整物理设计评审后再实现，不能把现有手工声明和内部批准升级为真实核证。具体外部API/供应商未确认，不预写虚构对接。错误、授权、分页与并发遵循前轮合同。
