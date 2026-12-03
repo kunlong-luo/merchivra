@@ -913,3 +913,25 @@ html:has(.next-workbench .workspace){scroll-padding-top:88px}
  .next-workbench .business-form > button{width:100%}
  .next-workbench .workspace-empty{padding:18px}
 }
+
+/* UI-QUALITY: short mobile task pages and readable table-local overflow. */
+.next-workbench .team-workspace .table-scroll table{min-width:680px}
+.next-workbench .team-workspace .table-scroll td:first-child{min-width:160px;overflow-wrap:normal;word-break:normal}
+.next-workbench .team-workspace .table-scroll .sandbox-actions{flex-wrap:nowrap}
+.next-workbench .team-workspace .table-scroll button{white-space:nowrap;flex-shrink:0}
+.next-workbench .workspace-empty h3{margin:0;font-size:16px;line-height:1.4}
+.next-workbench .workspace-empty .primary-button{align-self:flex-start}
+.next-workbench .core-onboarding .workspace-empty{margin:0}
+.next-workbench .setup-form input,.next-workbench .setup-form select{min-height:40px;font-size:14px}
+@media(max-width:760px){
+ .next-workbench .mv3-workflow-heading{padding:12px 14px 10px}
+ .next-workbench .mv3-workflow-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:6px}
+ .next-workbench .mv3-workflow-steps>a{min-height:44px;gap:4px;padding:7px 5px;align-items:center;text-align:center}
+ .next-workbench .mv3-workflow-steps>a>span{width:23px;height:23px}
+ .next-workbench .mv3-workflow-steps>a>small{display:none}
+ .next-workbench .mv3-workflow-steps>a::after{display:none!important}
+ .next-workbench .mv3-ops-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .next-workbench .mv3-ops-summary>div{padding:11px 9px}
+ .next-workbench .mv3-ops-summary>div span{font-size:11px}
+ .next-workbench .mv3-ops-summary>div strong{font-size:21px}
+}

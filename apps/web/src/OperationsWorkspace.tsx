@@ -48,7 +48,7 @@ export default function OperationsWorkspace({tenantId,onOpenFbaException}:{
   <span>已处理并不代表供应商纠纷、FBA 异常、Amazon 财务或仓储实收已经关闭；所有源单依然需要独立证据和审批。</span>
  </div>
  <section className="panel mv3-ops-queue" aria-label="运营巡检与待办">
- <div className="panel-heading"><div><h2>智能运营待办</h2><p>复用 V10 队列，识别 SKU 映射、库存、退款、FBA 货件复核、Ads 日报待审核及 V77 本地处理证据变化/超期；同一来源不重复生成待办。</p></div><span className="status-chip chip-muted">仅建议 · 不自动改动业务事实</span></div>
+ <div className="panel-heading"><div><h2>智能运营待办</h2><p>识别商品映射、库存、退款、货件、广告与采购待核对事项；同一来源不重复生成待办。</p></div><span className="status-chip chip-muted">仅建议 · 不自动改动业务事实</span></div>
  <div className="ops-toolbar">
   <div className="v105-ops-filter">
    <OpsFindingStatusFilter value={filter} onChange={next=>{
@@ -70,7 +70,7 @@ export default function OperationsWorkspace({tenantId,onOpenFbaException}:{
   busy={findings.isFetching}
   onPrev={()=>setCursors(v=>v.length>1?v.slice(0,-1):v)}
   onNext={v=>setCursors(h=>[...h,v])}/>}
- <div className="panel-caption">V85：采购/FBA 本地异常的领取、复核、完成和规则操作以 V84 站点授权为准；无权限的操作按钮会禁用，服务端仍独立核验。全租户手动巡检遇到任何相关站点禁止 VIEW 或 CONFIGURE 时会拒绝整次巡检。当前分页显示最多 50 条，筛选与翻页在服务端执行；采购/FBA 异常需回到 FBA 本地工作台确认原证据及重新确认处理，不可仅以运营队列 DONE 代替原单闭环。测试来源的待办不可直接用于自动补货、发货或财务结算。</div>
+ <div className="panel-caption">采购/FBA 本地异常的领取、复核、完成和规则操作以站点授权为准；无权限的操作按钮会禁用，服务端仍独立核验。全租户手动巡检遇到任何相关站点禁止 VIEW 或 CONFIGURE 时会拒绝整次巡检。当前分页显示最多 50 条，筛选与翻页在服务端执行；采购/FBA 异常需回到 FBA 本地工作台确认原证据及重新确认处理，不可仅以运营队列 DONE 代替原单闭环。测试来源的待办不可直接用于自动补货、发货或财务结算。</div>
  </section>
  <OpsExceptionInsightsPanel tenantId={tenantId} onOpenFbaException={onOpenFbaException}/>
  <OpsRulesPanel tenantId={tenantId}/>

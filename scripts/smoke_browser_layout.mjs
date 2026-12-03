@@ -245,7 +245,13 @@ const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css',
   '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.woff2':'font/woff2' }
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')
-  if(mode==='empty-tenant'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,[])
+  if(['empty-tenant','team-disabled'].includes(mode)&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,[])
+  if(mode==='market-error'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,{error:'fixture unavailable'},503)
+  if(mode==='market-denied'&&url.pathname==='/api/v1/seller-marketplaces')return respond(res,{error:'fixture forbidden'},403)
+  if(mode==='team-disabled'&&url.pathname.startsWith('/api/v1/team/'))return respond(res,{error:'fixture disabled'},404)
+  if(mode==='empty-tenant'&&url.pathname.startsWith('/api/v1/demo/'))return respond(res,{error:'fixture disabled'},404)
+  if(mode==='empty-tenant'&&url.pathname==='/api/v1/operations/summary')return respond(res,{open:0,acknowledged:0,done:0,cleared:0,snoozed:0})
+  if(mode==='empty-tenant'&&url.pathname==='/api/v1/operations/findings/page')return respond(res,{items:[],nextCursor:null,hasMore:false,pageSize:50})
   if(mode==='empty-tenant'&&url.pathname==='/api/v1/business-overview')return respond(res,{
     capturedAt:'2026-12-03T00:00:00Z',sourceSnapshotFrozen:false,financialSourceComplete:false,
     bankVerified:false,ledgerPosted:false,crossCurrencyTotalsAvailable:false,mixedCurrencies:false,marketplaces:[]
@@ -2086,6 +2092,54 @@ async function main() {
       await screenshot(send,'empty-finance-after-navigation-'+width+'.png')
     }
     console.log('PASS UI-QUALITY empty tenant, responsive business form, sticky navigation and committed route scroll')
+    // A viewport capture alone is not signoff: assert the expected route and state.
+    const routes=[
+      ['/', 'overview','.workspace-empty'],
+      ['/core','core','.core-onboarding .setup-panel'],
+      ['/orders','orders','.core-onboarding .setup-panel'],
+      ['/catalog','catalog','.core-onboarding .setup-panel'],
+      ['/inventory','inventory','.core-onboarding .setup-panel'],
+      ['/purchasing','purchasing','#purchase-warehouse .business-form'],
+      ['/ops','ops','.mv3-ops-queue .empty-state'],
+      ['/finance','finance','.workspace-empty'],
+      ['/connections','connections','.workspace-empty'],
+      ['/team','team','.team-workspace form.business-form'],
+      ['/sync','sync','.workspace-empty']
+    ]
+    for(const width of [360,768,1440,1920]){
+      await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768})
+      for(const [path,view,selector] of routes){
+        mode='empty-tenant'
+        await send('Page.navigate',{url:base+path+'?ui-matrix='+width})
+        await waitFor(send,`document.querySelector('.workspace')?.dataset.workbenchView===${JSON.stringify(view)}&&!!document.querySelector(${JSON.stringify(selector)})`,'UI matrix '+view+' '+width)
+        await layout(send,width,'ui-matrix-'+view+'-'+width)
+        assert.equal(await evaluate(send,"document.querySelectorAll('.workspace').length"),1,'one authenticated shell')
+        if(width>760)assert.equal(await evaluate(send,"document.querySelector('.next-ui-sidebar [aria-current=page]')?.getAttribute('href')"),path,'active navigation route')
+        if(view==='team'&&width===360){
+          const table=await evaluate(send,`(()=>{const t=document.querySelector('[aria-label="团队成员与角色"]');const first=t.querySelector('tbody td');return {width:t.clientWidth,scroll:t.scrollWidth,cell:first.getBoundingClientRect().width,wrap:getComputedStyle(first).overflowWrap}})()`)
+          assert.ok(table.scroll>table.width&&table.cell>=150&&table.wrap==='normal','team table must scroll locally without crushing login name')
+          await evaluate(send,"document.querySelector('[aria-label=\\\"团队成员与角色\\\"]').scrollIntoView({block:'center',behavior:'instant'})")
+          await screenshot(send,'ui-team-table-360.png')
+          await evaluate(send,"window.scrollTo({top:0,behavior:'instant'})")
+        }
+        await screenshot(send,'ui-matrix-'+view+'-'+width+'.png')
+      }
+    }
+    // Negative states must not be shown as empty or writable forms.
+    await send('Emulation.setDeviceMetricsOverride',{width:390,height:900,deviceScaleFactor:1,mobile:true})
+    for(const [fixture,copy] of [['market-error','HTTP 503'],['market-denied','没有读取权限']]){
+      mode=fixture
+      await send('Page.navigate',{url:base+'/core?ui-state='+fixture})
+      await waitFor(send,`document.querySelector('[role=alert].error-panel')?.textContent.includes(${JSON.stringify(copy)})`,'market negative '+fixture)
+      assert.equal(await evaluate(send,"!!document.querySelector('.setup-panel')"),false,'do not show setup for failed or forbidden read')
+      await screenshot(send,'ui-'+fixture+'-390.png')
+    }
+    mode='team-disabled'
+    await send('Page.navigate',{url:base+'/team?ui-state=disabled'})
+    await waitFor(send,"document.querySelector('.team-workspace')?.textContent.includes('邀请功能暂不可用')",'team unavailable')
+    assert.equal(await evaluate(send,"!!document.querySelector('#invite-login')"),false,'no invite form if feature unavailable')
+    await screenshot(send,'ui-team-disabled-390.png')
+    console.log('PASS UI-QUALITY-02 eleven-route viewport matrix, team table, setup guidance, unavailable/denied states')
   }
   console.log('Chromium responsive UI smoke PASS (synthetic backend only).')
 }

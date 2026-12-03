@@ -155,9 +155,9 @@ export default function CoreWorkspace({tenantId,isOwner=true,focusException,
  {focusException&&marketplaces.data&&
   !marketplaces.data.some(m=>m.id===focusException.marketplaceId)&&
   <p role="alert" className="setup-error">目标异常不在当前会话可访问的 Marketplace，无法跳转。</p>}
- {marketplaces.isPending?<div className="state-panel">正在加载可访问的 Marketplace…</div>:
+ {marketplaces.isPending?<div className="state-panel" role="status">正在加载可访问的 Marketplace…</div>:
  marketplaces.isError?<div className="state-panel error-panel" role="alert"><h2>Marketplace 读取失败</h2><p>{marketplaces.error instanceof Error?marketplaces.error.message:'请检查登录会话'}</p><button className="refresh-button" onClick={()=>void marketplaces.refetch()}>重试</button></div>:
- !marketplaces.data?.length?<div className="core-onboarding"><div className="state-panel core-empty"><h2>当前租户尚未配置 Marketplace</h2><p>本地配置不等于 Amazon 正式授权。</p><button className="refresh-button" onClick={()=>void marketplaces.refetch()}>重新检查站点</button></div>{isOwner&&<SellerSetup tenantId={tenantId}/>}</div>:
+ !marketplaces.data?.length?<div className="core-onboarding"><div className="panel workspace-empty core-empty"><h2>{isOwner?'当前租户尚未配置 Marketplace':'当前账号没有可访问的站点'}</h2><p>{isOwner?'请在下方创建本地店铺并添加站点。本地配置不等于 Amazon 正式授权。':'请联系管理员确认店铺访问权限；不会展示其他租户数据。'}</p><button className="refresh-button" onClick={()=>void marketplaces.refetch()}>重新检查站点</button></div>{isOwner&&<SellerSetup tenantId={tenantId}/>}</div>:
  <>
  <div className="core-controls"><label className="shop-filter"><span>Marketplace（服务端授权范围）</span>
  <select aria-label="切换受保护 Marketplace" value={marketplaceId} onChange={e=>{

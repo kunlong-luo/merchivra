@@ -24,8 +24,8 @@ function maskSeller(id: string | null) {
   if (!id) return '尚无 Seller ID'
   return id.length > 8 ? id.slice(0, 4) + '••••' + id.slice(-4) : '••••'
 }
-export default function SellerConnections({ tenantId, currentUserId }: {
-  tenantId: string; currentUserId: string
+export default function SellerConnections({ tenantId, currentUserId, onOpenSetup }: {
+  tenantId: string; currentUserId: string; onOpenSetup:()=>void
 }) {
   const client = useQueryClient()
   const [selection, setSelection] = useState('')
@@ -126,15 +126,16 @@ export default function SellerConnections({ tenantId, currentUserId }: {
     {returnFromOauth && <div className="panel-caption" role="status">
       已收到 Amazon OAuth 回调；这只表示凭证交换阶段可能完成。请刷新状态并执行独立的 Marketplace 核验，不能直接视为已连接。
     </div>}
-    <section className="panel full-panel">
+    <section className="panel">
       <div className="panel-heading"><div><h2>卖家连接</h2>
         <p>先创建本地店铺及站点，再由已授权的账号所有者在 Seller Central 同意授权。</p></div>
         <button className="refresh-button" type="button" onClick={refresh}>刷新状态</button>
       </div>
       {accounts.isPending ? <p className="empty-state">正在读取当前租户店铺…</p> :
         accounts.isError ? <p className="setup-error" role="alert">{errorText(accounts.error)}</p> :
-        !accounts.data?.length ? <div className="empty-state">
-          暂无 Seller Account。请到“核心业务数据 → 本地店铺配置与测试工具”创建占位店铺和 Marketplace。
+        !accounts.data?.length ? <div className="workspace-empty">
+          <h3>尚未配置店铺</h3><p>先创建本地店铺和站点，再核对授权状态。创建本地配置不会自动开启 Amazon 授权。</p>
+          <button className="primary-button" type="button" onClick={onOpenSetup}>配置店铺与站点</button>
         </div> : <>
           <div className="core-controls">
             <label className="shop-filter" htmlFor="oauth-account"><span>Seller Account</span>

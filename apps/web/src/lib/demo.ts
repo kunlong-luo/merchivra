@@ -79,6 +79,8 @@ export function parseDemoOverview(value: unknown): DemoOverview {
   return demoOverviewSchema.parse(value)
 }
 
+export class DemoUnavailableError extends Error {}
+
 export async function fetchDemoOverview(): Promise<DemoOverview> {
   const response = await fetch('/api/v1/demo/overview', {
     headers: { Accept: 'application/json' },
@@ -86,7 +88,7 @@ export async function fetchDemoOverview(): Promise<DemoOverview> {
   })
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error('Mock 演示未启用：请在本地设置 MERCHIVRA_DEMO_ENABLED=true。')
+      throw new DemoUnavailableError('当前部署未开放模拟数据接口')
     }
     throw new Error(`Mock API 返回 HTTP ${response.status}`)
   }

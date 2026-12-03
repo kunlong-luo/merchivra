@@ -12,7 +12,7 @@ import SellerConnections from './SellerConnections'
 import PurchasingWorkspace from './PurchasingWorkspace'
 import FinanceWorkspace from './FinanceWorkspace'
 import {fetchPing} from './lib/api'
-import {fetchDemoOverview,fetchDemoSyncRuns,startDemoSync,fetchDemoOrders,fetchDemoListings,fetchDemoInventory,fetchDemoCoreStatus} from './lib/demo'
+import {fetchDemoOverview,fetchDemoSyncRuns,startDemoSync,fetchDemoOrders,fetchDemoListings,fetchDemoInventory,fetchDemoCoreStatus,DemoUnavailableError} from './lib/demo'
 export type View=WorkbenchView
 const nav:{key:View;label:string;symbol:string}[]=[
  {key:'overview',label:'经营总览',symbol:'◫'},
@@ -72,8 +72,8 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
  const ping=useQuery({queryKey:['api','ping'],queryFn:fetchPing,staleTime:30000,retry:1})
  const overview=useQuery({queryKey:['api','demo','overview'],queryFn:fetchDemoOverview,enabled:demo,staleTime:60000,retry:1})
  useEffect(()=>{if(overview.data?.accounts.length&&!overview.data.accounts.some(a=>a.id===accountId))setAccountId(overview.data.accounts[0].id)},[overview.data,accountId])
- const coreStatus=useQuery({queryKey:['api','demo','core-status'],queryFn:fetchDemoCoreStatus,enabled:activeView==='sync',staleTime:15000})
- const syncRuns=useQuery({queryKey:['api','demo','sync-runs'],queryFn:fetchDemoSyncRuns,enabled:activeView==='sync',staleTime:15000})
+ const coreStatus=useQuery({queryKey:['api','demo','core-status'],queryFn:fetchDemoCoreStatus,enabled:activeView==='sync'&&overview.isSuccess,staleTime:15000})
+ const syncRuns=useQuery({queryKey:['api','demo','sync-runs'],queryFn:fetchDemoSyncRuns,enabled:activeView==='sync'&&overview.isSuccess,staleTime:15000})
  const run=useMutation({mutationFn:startDemoSync,onSuccess:r=>{setSyncMessage(r.status==='SUCCEEDED'?'模拟同步成功：快照和运行记录已保存':'模拟失败已记录：快照未覆盖，可重新创建任务');void client.invalidateQueries({queryKey:['api','demo']})},onError:(e:Error)=>setSyncMessage(e.message)})
  const orders=useQuery({queryKey:['api','demo','orders',accountId],queryFn:()=>fetchDemoOrders(accountId),enabled:!!accountId&&activeView==='orders',staleTime:30000})
  const listings=useQuery({queryKey:['api','demo','listings',accountId],queryFn:()=>fetchDemoListings(accountId),enabled:!!accountId&&activeView==='catalog',staleTime:30000})
@@ -138,13 +138,14 @@ export default function App({viewer,signingOut,onLogout,onPasswordChanged,initia
    focusException={fbaFocus}/>:
  activeView==='ops'&&viewer.isOwner?<OperationsWorkspace tenantId={viewer.activeTenantId} onOpenFbaException={openFbaException}/>:
  activeView==='team'&&viewer.isOwner?<TeamWorkspace tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
- activeView==='connections'&&viewer.isOwner?<SellerConnections tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
+ activeView==='connections'&&viewer.isOwner?<SellerConnections tenantId={viewer.activeTenantId} currentUserId={viewer.userId} onOpenSetup={()=>navigate('core')}/>:
  activeView==='purchasing'&&viewer.isOwner?<PurchasingWorkspace tenantId={viewer.activeTenantId} currentUserId={viewer.userId}/>:
  activeView==='finance'&&viewer.isOwner?<FinanceWorkspace tenantId={viewer.activeTenantId} onOpenSetup={()=>navigate('core')}/>:
  activeView==='overview'&&viewer.isOwner?
   <BusinessOverviewWorkspace tenantId={viewer.activeTenantId}
    onOpenFinance={()=>navigate('finance')} onOpenSetup={()=>navigate('core')}/>:
  overview.isPending?<div className="state-panel"><div className="loading-ring"/><strong>正在读取模拟数据…</strong><p>连接后端 Mock Marketplace Gateway</p></div>:
+ overview.error instanceof DemoUnavailableError?<section className="panel workspace-empty" aria-label="模拟同步未启用"><h2>模拟同步未启用</h2><p>当前部署未开放演示数据接口，不影响真实业务工作台。演示数据不能作为真实订单、库存或财务依据。</p><button type="button" className="primary-button" onClick={()=>navigate('core')}>返回核心业务数据</button></section>:
  overview.isError?<div className="state-panel error-panel" role="alert"><h2>暂时无法加载业务演示</h2><p>{overview.error instanceof Error?overview.error.message:'请检查服务状态及 Mock 配置。'}</p><button className="primary-button" onClick={()=>void overview.refetch()}>重新尝试</button></div>:
  overview.data&&account&&summary?<><div className="section-meta"><span><span className="data-dot"/> {account.name} · {account.marketplaceId} · {account.region}</span><span>模拟数据截止 {timestamp(overview.data.fixtureAsOf)}</span></div>
  {activeView==='overview'&&<>
