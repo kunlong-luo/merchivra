@@ -83,9 +83,9 @@ logging:
     com.zaxxer.hikari: INFO
     io.lettuce.core: WARN
     org.postgresql: WARN
-    org.apache.http.wire: OFF
-    org.apache.hc.client5.http.wire: OFF
-    okhttp3.logging: OFF
+    org.apache.http.wire: "OFF"
+    org.apache.hc.client5.http.wire: "OFF"
+    okhttp3.logging: "OFF"
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai} %-5level [%15.15thread] %-40.40logger{39} : %msg%n%ex"
     file: "%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai} %-5level [%thread] %logger{39} : %msg%n%ex"
