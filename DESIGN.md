@@ -138,3 +138,8 @@ of mock Gateway samples for Orders, Catalog and FBA. Selected route,
 browser navigation, keyboard focus, table-local scroll and mobile header
 must remain comprehensible. A+B CSS is scoped to `.next-workbench`;
 the legacy Vite and public static Pages visuals remain separate.
+
+
+### UI-QUALITY-01 第二批终态及平板追加修复
+
+第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) SUCCESS（attempt=1，job 144215626442 实际44组 `ui-matrix`、`PASS UI-QUALITY-02`，artifact 15713490628）。已下载并人工查看44张矩阵首屏及团队表格/404、Core 503/403重点图：团队列宽/移动采购和运营密度改善，768顶栏折行、禁用Demo残留空选择器/提示仍有缺陷。追加 `380dfdb0ec5af11c5854f187273e0d7dbc28977b` 修复平板壳及禁用Demo控件，新增单行/边界及无无效控件断言；[快 CI #47096174248](https://github.com/kunlong-luo/merchivra/actions/runs/47096174248)、[Chromium #47096174244](https://github.com/kunlong-luo/merchivra/actions/runs/47096174244) 待核。仅前端，权限/API/财务/依赖不变。唯一下一动作：核对追加精确CI及新截图，完成有数据/加载/权限矩阵、短桌面/200%缩放/键盘及维护者本机签收；仍非全量验收。

@@ -94,3 +94,8 @@ UI-QUALITY-01 已核实精确代码 ce0e2295f5396988d1f9db9e01c587769e2d2b23 的
 
 第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071)、[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) 待核终态。已实际下载人工检查[首批截图](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541#artifacts)（artifact 15712304518：经营总览/财务1440/390、采购1440/390、Core1280、团队360、运营360；桌面壳与引导正确，团队窄列折字/按钮拥挤、采购与运营首屏密度过低）。第二批修复团队局部滚动/邀请可用性、卖家配置入口、Core Owner/员工无站点分流、模拟同步404明确未启用、移动采购流程与运营卡片密度。新增360/768/1440/1920×11路由矩阵、Core 503/403与团队404负例，保留首批测试；采购/团队保留合成业务记录，非全空库。未改后端、权限、API、财务，未添加依赖。唯一下一动作：核对第二批精确快CI/Chromium实际 marker，下载并逐页人工检查新截图，按实证修复；补加载/有数据/权限与短桌面、200%缩放、键盘回归及本机签收。
 矩阵需确认每个路由 committed view、唯一工作台、桌面 active nav、页面无横向溢出及对应模块就绪；团队360实际列宽和局部滚动。单独负例检查 Core 503/403 不展示创建站点表单、团队404不展示邀请表单；仍不代表所有模块全部业务状态、人工可访问性或真实环境验收。
+
+
+### UI-QUALITY-01 第二批终态及平板追加修复
+
+第二批 `dcee14af41ba3603d295c5bd3f5f1b6fa2e58a63` [快 CI #47095608071](https://github.com/kunlong-luo/merchivra/actions/runs/47095608071) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED），[Chromium #47095608066](https://github.com/kunlong-luo/merchivra/actions/runs/47095608066) SUCCESS（attempt=1，job 144215626442 实际44组 `ui-matrix`、`PASS UI-QUALITY-02`，artifact 15713490628）。已下载并人工查看44张矩阵首屏及团队表格/404、Core 503/403重点图：团队列宽/移动采购和运营密度改善，768顶栏折行、禁用Demo残留空选择器/提示仍有缺陷。追加 `380dfdb0ec5af11c5854f187273e0d7dbc28977b` 修复平板壳及禁用Demo控件，新增单行/边界及无无效控件断言；[快 CI #47096174248](https://github.com/kunlong-luo/merchivra/actions/runs/47096174248)、[Chromium #47096174244](https://github.com/kunlong-luo/merchivra/actions/runs/47096174244) 待核。仅前端，权限/API/财务/依赖不变。唯一下一动作：核对追加精确CI及新截图，完成有数据/加载/权限矩阵、短桌面/200%缩放/键盘及维护者本机签收；仍非全量验收。
