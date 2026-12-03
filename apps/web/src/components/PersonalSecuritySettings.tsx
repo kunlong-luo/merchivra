@@ -10,6 +10,7 @@ import {personalPasswordSchema} from '../lib/personal-password-policy'
 export default function PersonalSecuritySettings({onChanged}:{onChanged:()=>Promise<void>}){
  const [open,setOpen]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState('')
  const busy=useRef(false)
+ const trigger=useRef<HTMLButtonElement>(null)
  const current=useRef<HTMLInputElement>(null),next=useRef<HTMLInputElement>(null),confirm=useRef<HTMLInputElement>(null)
  const wipe=()=>{for(const ref of [current,next,confirm])if(ref.current)ref.current.value=''}
  async function submit(event:FormEvent<HTMLFormElement>){
@@ -37,10 +38,11 @@ export default function PersonalSecuritySettings({onChanged}:{onChanged:()=>Prom
   if(busy.current)return
   wipe();setError('');setOpen(value)
  }}>
-  <Dialog.Trigger className="logout-control personal-security-trigger">安全设置</Dialog.Trigger>
+  <Dialog.Trigger ref={trigger} className="logout-control personal-security-trigger">安全设置</Dialog.Trigger>
   <Dialog.Portal>
    <Dialog.Backdrop className="personal-security-backdrop"/>
-   <Dialog.Popup className="personal-security-dialog">
+   <Dialog.Popup className="personal-security-dialog"
+    initialFocus={interaction=>interaction==='touch'?true:current.current} finalFocus={trigger}>
     <Dialog.Title>个人安全设置</Dialog.Title>
     <Dialog.Description>修改当前账号密码后，所有设备及当前会话都需要重新登录。</Dialog.Description>
     <form onSubmit={submit} className="personal-security-form" autoComplete="off">
