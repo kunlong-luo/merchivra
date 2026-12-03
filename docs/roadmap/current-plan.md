@@ -18,6 +18,7 @@ V291 财务任务仍 BLOCKED，R0 本机验收及外部材料依赖不变。本�
 | CFG-05 | Dockerfile、Compose 与健康检查 | 两套基础模式、canary/TLS、数据库健康及会话边界回归 | VERIFIED (synthetic) |
 | LOG-01 | 后端原生日志集中配置（维护者临时优先项） | 实际 YAML 配置、默认 stdout、可选滚动文件、敏感日志级别 | VERIFIED (synthetic) |
 | SEC-PASSWORD-01 | 原生交互式 CLI 密码恢复与网页个人安全设置 | JAR/Docker TTY、密码策略、旧会话失效、审计及完整安全回归 | IMPLEMENTED_PENDING_VERIFICATION |
+| UI-QUALITY-01 | 实际本机 UI/布局专项（维护者临时优先） | 全局壳、空租户、11 路由/表单/错误状态/响应式/截图签收 | IMPLEMENTED_PENDING_VERIFICATION |
 | CFG-06 | Git Ignore 与 Docker Ignore | 干净 checkout 生成、秘密/构建产物排除 | PLANNED |
 | CFG-07 | scripts 分类 | 先查引用，迁移调用者，保留所有有效验收 | PLANNED |
 | CFG-08 | README、AGENTS、规范与集中回归 | 目录与命令索引一致、精确 SHA 快 CI/适用 A3，不冒充真实验收 | PLANNED |
@@ -37,6 +38,11 @@ CFG-02 VERIFIED (synthetic)：精确代码 `b7ca9ae815acc68bd18983d2922a393bef85
 - 网页：现有 Next.js 个人设置增加修改密码；复用 Spring Security、Session/CSRF、OpenAPI/Orval、Base UI、TanStack；当前密码验证、最少16字符，核实 BCrypt UTF-8 72字节边界并防止截断；目标 BCrypt strength=12，先核对现行编码器和兼容性，不另建认证体系。修改成功后的当前会话策略需明确，所有旧凭证会话必须失效；本地与 Redis 模式均覆盖，阻断并发旧密码登录及已建立会话继续访问。密码与审计事务一致，跨 Redis 失败须 fail-closed，不宣称分布式原子事务。
 - 验收：隔离 disposable PG18，验证 JAR/TTY Docker 正反例、没有 Web/Flyway/调度/出站、密码边界、错误当前密码/CSRF/租户、会话并发及失效、Redis 不可用、事务回滚、审计脱敏、真实 HTTP/浏览器及移动端键盘；使用精确 SHA 快 CI、Redis、适用完整 A3，真实本机由维护者确认。持久库先审计备份，不在其上运行合成或破坏性测试。
 - 不做员工管理员重置、邮箱找回、YAML 启动覆盖、手动 SQL 作为正常入口，不增加依赖或数据库/Redis 实例；保留真实授权 OFF、财务及生产门禁。VERIFIED 后唯一维护下一动作 CFG-06。
+
+### UI-QUALITY-01 · 真实本机 UI 质量专项（2026-12-03）
+
+- 精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532)、[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) 待核终态；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：核实精确快 CI、Chromium 实际 marker 和截图；按 [DESIGN](../../DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
+- 顺序：先复核首批修复及真实截图，然后逐页验收经营总览、核心数据、订单、商品、库存、采购、运营、财务、授权、团队、模拟同步；空/加载/错误/权限/有数据状态分别记录。360/390/768/1280/1440/1920px、短桌面、200% 缩放、键盘、可访问性及实际交互不得用溢出断言代替。重用现有 Base UI/TanStack，不重新设计 API 或改业务数据。全局 CSS 合并须单独验证，不能盲删样式。用户本机前端验收回执与自动化证据独立；任务未关闭前不领取 CFG-06；SEC-PASSWORD-01 仍待本机完整回执。真实授权 OFF，R0 BLOCKED、R1 NOT_RUN、NO-GO 不变。
 
 ### 官方配置规范专项（2026-12-03，维护者要求后端优先、再前端）
 

@@ -4,6 +4,12 @@
 
 Status: 2026-10-31 manual implementation of public design-review methods (Impeccable-inspired). **Impeccable is not installed or executed.** Reference: https://impeccable.style/docs/audit/ and https://impeccable.style/docs/polish/.
 
+## UI-QUALITY-01 · 2026-12-03 真实本机反馈（当前优先验收）
+
+精确 UI 候选 `ce0e2295f5396988d1f9db9e01c587769e2d2b23` [快 CI #47094348532](https://github.com/kunlong-luo/merchivra/actions/runs/47094348532)、[Chromium #47094348541](https://github.com/kunlong-luo/merchivra/actions/runs/47094348541) 待核终态；实际本机截图：经营总览无站点空状态、财务无站点仍展示不可用表单、采购表单全宽、导航/顶栏离开当前视口。源码核对确认 scroll:false、非固定顶栏、full-panel 固定最小高度、团队表单复用及财务无站点挂载；截图不足以证明侧栏消失的唯一根因。第一批修复 sticky shell、提交路由滚动归零、空状态 CTA、采购/财务响应式表单、实际 empty tenant Chromium 正反例；未更改后端/API/财务。下一动作：核实精确快 CI、Chromium 实际 marker 和截图；按 [DESIGN](DESIGN.md) 完成11路由状态/视觉验收，不宣称已全量修复。
+
+不再把仅编译/无横向溢出/操作流程通过视为视觉通过。每个已认证模块必须验证导航固定、当前项可见、路由切换滚动归零、空状态有行动且无不可用表单、标签与控件统一、表单列宽合理、按钮不无谓全宽、表格局部滚动、可读字号和间距、加载/错误/权限状态区分。逐页截图签收（桌面1440/1920、平板768、移动360/390、短视口与200%缩放），明确自动化/人工范围；保留业务来源、未核验、币种、权限和财务边界。版本号、内部工程术语移入帮助或可展开证据，不删必要业务状态。当前仅第一批提交，剩余页面未逐一视觉验收。
+
 ## Product and users
 
 An open-source, self-hosted Amazon Seller ERP for operations staff. Prioritize operator comprehension, predictable decisions and traceability over decorative visuals. The current product has an authenticated tenant-scoped **Core** workbench plus separate fictional **Demo/Mock** pages. Never imply that mocked metrics are real, that connected API means connected Amazon, or that an unavailable finance metric equals zero.
