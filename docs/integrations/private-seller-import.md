@@ -19,7 +19,7 @@
 
 ### A. 现有 merchivra 库认证、审计与备份（待核验）
 
-2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
+2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（dev 未设置时为空），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
 
 停止旧 Merchivra 进程及同步任务，不停止其他项目。宿主机交互验证现有角色及库，不重置密码：
 
@@ -31,13 +31,15 @@ psql -X -h 127.0.0.1 -p 5432 -U merchivra -d merchivra -W -c 'SELECT current_dat
 
 ### B. 复用现有 Redis（当前下一动作）
 
-2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；dev 默认 Redis DB0（需确认索引未被其他项目使用，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD 或兼容 LOCAL_REDIS_PASSWORD）。PostgreSQL 只使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
+2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；dev 默认 Redis DB0（需确认索引未被其他项目使用，可用 REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD）。PostgreSQL 只使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
 
 在本机用 `docker ps --filter name=spark-redis` 确认宿主端口；使用 `redis-cli -h 127.0.0.1 -p 6379 --askpass` 进行 PING 与只读 `INFO keyspace` / `CONFIG GET databases`（若获授权）。核对选用 DB 索引是否已分配给其他项目；空库不代表未预留。不清空、迁移、轮换或修改共享实例。只有无真实数据/无出站的 R0 检查可以继续；真实接入仍需独立安全审查，不能以逻辑库替代权限隔离。
 
 ### C. 项目内私有配置（IDEA 直接启动）
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，填现有库的 `DB_PASSWORD` 和 `REDIS_PASSWORD`（兼容 LOCAL_DB_PASSWORD/LOCAL_REDIS_PASSWORD）。Redis 默认 DB0，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖，先核对索引归属。空库首次登录才设置 `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD`（兼容 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。若使用私有 YAML，显式设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/dev.yml`，文件600/目录700，Git/Docker 排除。旧 local/r1 私有文件不自动加载、不删除；核对连接目标后人工迁移必要秘密，删除旧 Active profiles=local/r1 和旧外部配置路径。真实密码不得进入 Git、聊天或命令行参数。
+2026-12-03 维护者确认：dev 的 DB_PASSWORD、REDIS_PASSWORD、BOOTSTRAP_USERNAME/PASSWORD 默认空，REDIS_DATABASE 默认0；取消 LOCAL_ 兼容变量，不修改服务认证或提交真实密码。已有密码仍须显式注入。test 保留隔离地址及合成默认值，prod 保留无默认密码及安全门禁。
+
+本机凭据：IDEA Run → Edit Configurations → Environment variables，填现有库的 `DB_PASSWORD` 和 `REDIS_PASSWORD`（dev 未设置时为空；有认证的现有服务仍须提供正确私有密码）。Redis 默认 DB0，可用 REDIS_DATABASE 覆盖，先核对索引归属。空库首次登录才设置 `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD`，密码至少16位，登录后清除两项；已有 OWNER 不重置。若使用私有 YAML，显式设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/dev.yml`，文件600/目录700，Git/Docker 排除。旧 local/r1 私有文件不自动加载、不删除；核对连接目标后人工迁移必要秘密，删除旧 Active profiles=local/r1 和旧外部配置路径。真实密码不得进入 Git、聊天或命令行参数。
 
 R0 不需要 LWA/Vault；批准后通过 `LWA_CLIENT_ID`、`LWA_CLIENT_SECRET`、`SPAPI_OAUTH_ENCRYPTION_KEY_BASE64` 或显式外部 YAML 注入，Vault Key 固定安全备份。不填写 refresh token 或一次性 import 四项。R1 不继承公开测试密码，真实出站 OFF；Redis 当前密码仅限无真实数据 R0，正式接入前须满足原有独立未披露凭据及隔离安全门禁。不自动加载旧 home YAML/us-r1.env。
 

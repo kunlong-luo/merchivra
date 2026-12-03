@@ -22,7 +22,8 @@ from uuid import UUID, uuid4
 REQUIRED = {
     "MERCHIVRA_V223_DISPOSABLE_ONLY": "true",
     "MERCHIVRA_V222_DISPOSABLE_ONLY": "true",
-    "SPRING_PROFILES_ACTIVE": "ci-v222",
+    "SPRING_PROFILES_ACTIVE": "test",
+    "TEST_DB_URL": "jdbc:postgresql://127.0.0.1:5432/merchivra",
     "MERCHIVRA_CI_V222_READ_BOUNDARY": "true",
     "GITHUB_ACTIONS": "true",
     "GITHUB_REPOSITORY": "kunlong-luo/merchivra",

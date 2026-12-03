@@ -4,7 +4,7 @@
 
 ## 维护者长期本机环境（最新用户回执）
 
-个人自用、US 单店、FBA+FBM、100 SKU/日100单以内为设计参考，不是硬上限或实测 SLO。2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（兼容 `LOCAL_DB_PASSWORD`），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
+个人自用、US 单店、FBA+FBM、100 SKU/日100单以内为设计参考，不是硬上限或实测 SLO。2026-12-03 维护者最新决定：本机仅使用现有 `merchivra` PostgreSQL 库及同名低权限角色（5432），唯一日常本机 Profile 为 dev（local/r1 已退役），不再要求 `merchivra_us_r1`。统一使用 `DB_PASSWORD`（dev 未设置时为空），不再读取旧 R1_DB_PASSWORD；既有库、角色和数据不删除、不合并、不迁移。真实接入前须先审计现有库及凭证、验证安全备份、确认无合成污染；真实数据进入后不在持久库执行合成/破坏性测试，CI 使用 disposable 库。真实开关保持 OFF、R0 BLOCKED、R1 NOT_RUN。
 
 | 项目 | 维护者报告的实际环境 / 约定 |
 | --- | --- |
@@ -53,7 +53,7 @@ docker compose --env-file .env -f deploy/compose.yaml ps
 | Amazon | `SPAPI_*`、`LWA_*` |
 | 自动化与核证 | `OPS_*`、`ORDERS_SYNC_*`、`CATALOG_SYNC_*`、`FINANCES_SYNC_*`、`PROFIT_REPORT_*`、`EXTERNAL_ISSUER_*`、`TEAM_ENABLED`、`CONTRACT_EXPORT_ENABLED` |
 
-后端 `application.yml` 与 `application-dev.yml` 只使用短名，不再有旧环境变量占位符；原有 IDEA/宿主机环境变量应改成上表短名，删除旧项（Spring relaxed binding 可能仍识别部分旧名，不依赖该行为）。现有 `.env.example` 是 Docker Compose 输入模板，保持已有输入名；Compose 在 server 环境中显式映射为短名，生产门禁校验实际容器环境。Next 的 `MERCHIVRA_API_INTERNAL_URL` 和隔离测试脚本自身环境变量不在本次范围。扫描 HOST 继续使用 `EVIDENCE_AV_HOST`；生产强制扫描，空主机拒绝启动，非 Demo 未启用扫描仍拒绝原件传输。所有真实 Amazon 开关保持关闭，公共配置仍保留历史合成测试默认值；只通过明确 dev/test/prod Profile 启动，dev profile 必须显式注入现有库密码和 Redis 密码，不继承公开测试值；Compose 显式注入密码；主配置另有公开的一次性本机管理员测试默认值，Amazon 密钥仍无默认值。宿主机默认只监听 loopback；Compose 容器内部显式监听全部接口，但宿主机发布端口保持 loopback。不得将公开测试密码用于非一次性环境。
+后端 `application.yml` 与 `application-dev.yml` 只使用短名，不再有旧环境变量占位符；原有 IDEA/宿主机环境变量应改成上表短名，删除旧项（Spring relaxed binding 可能仍识别部分旧名，不依赖该行为）。现有 `.env.example` 是 Docker Compose 输入模板，保持已有输入名；Compose 在 server 环境中显式映射为短名，生产门禁校验实际容器环境。Next 的 `MERCHIVRA_API_INTERNAL_URL` 和隔离测试脚本自身环境变量不在本次范围。扫描 HOST 继续使用 `EVIDENCE_AV_HOST`；生产强制扫描，空主机拒绝启动，非 Demo 未启用扫描仍拒绝原件传输。所有真实 Amazon 开关保持关闭，公共配置仍保留历史合成测试默认值；只通过明确 dev/test/prod Profile 启动，dev 的 DB_PASSWORD/REDIS_PASSWORD 默认空，不继承公开测试值；已有密码的服务仍必须提供正确私有密码；Compose 显式注入密码；主配置另有公开的一次性本机管理员测试默认值，Amazon 密钥仍无默认值。宿主机默认只监听 loopback；Compose 容器内部显式监听全部接口，但宿主机发布端口保持 loopback。不得将公开测试密码用于非一次性环境。
 
 ## 3. 分别启动开发进程
 
@@ -83,13 +83,15 @@ PORT=3000 MERCHIVRA_API_INTERNAL_URL=http://127.0.0.1:8080 pnpm dev
 
 ### 与 spark-iot-farm 共存：项目内 dev profile（推荐 Pop!_OS）
 
-2026-12-03 维护者批准 dev/test/prod：dev 为本机默认（8081/3001，现有 merchivra PostgreSQL 5432、Redis6379）；test 隔离合成测试必须显式 TEST_DB_URL（否则127.0.0.1:1/merchivra_test），TEST_REDIS_HOST/PORT 默认不可用端口1；prod 为正式运行候选（8080/3000，私有凭据、Secure Cookie、非 Demo、AV 必需、写入关闭）。内置合成 Compose test、共享 spark-db Compose dev（8080）、生产覆盖 prod。V222 用 test+显式开关及原精确 CI 身份核验。Profile 不新增服务、不代表生产许可；真实授权默认 OFF，R0/R1 为业务验收阶段。 私有凭据优先 DB_PASSWORD/REDIS_PASSWORD；旧 LOCAL_ 变量仅兼容。共享 Compose dev 保留安全关闭值，不将普通环境变量视作真实授权。
+2026-12-03 维护者批准 dev/test/prod：dev 为本机默认（8081/3001，现有 merchivra PostgreSQL 5432、Redis6379）；test 隔离合成测试必须显式 TEST_DB_URL（否则127.0.0.1:1/merchivra_test），TEST_REDIS_HOST/PORT 默认不可用端口1；prod 为正式运行候选（8080/3000，私有凭据、Secure Cookie、非 Demo、AV 必需、写入关闭）。内置合成 Compose test、共享 spark-db Compose dev（8080）、生产覆盖 prod。V222 用 test+显式开关及原精确 CI 身份核验。Profile 不新增服务、不代表生产许可；真实授权默认 OFF，R0/R1 为业务验收阶段。 统一 DB_PASSWORD/REDIS_PASSWORD；旧 LOCAL_ 变量已退役。共享 Compose dev 保留安全关闭值，不将普通环境变量视作真实授权。
 
-本机凭据：IDEA Run → Edit Configurations → Environment variables，填现有库的 `DB_PASSWORD` 和 `REDIS_PASSWORD`（兼容 LOCAL_DB_PASSWORD/LOCAL_REDIS_PASSWORD）。Redis 默认 DB0，可用 REDIS_DATABASE 或 LOCAL_REDIS_DATABASE 覆盖，先核对索引归属。空库首次登录才设置 `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD`（兼容 LOCAL_ 前缀），密码至少16位，登录后清除两项；已有 OWNER 不重置。若使用私有 YAML，显式设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/dev.yml`，文件600/目录700，Git/Docker 排除。旧 local/r1 私有文件不自动加载、不删除；核对连接目标后人工迁移必要秘密，删除旧 Active profiles=local/r1 和旧外部配置路径。真实密码不得进入 Git、聊天或命令行参数。
+2026-12-03 维护者确认：dev 的 DB_PASSWORD、REDIS_PASSWORD、BOOTSTRAP_USERNAME/PASSWORD 默认空，REDIS_DATABASE 默认0；取消 LOCAL_ 兼容变量，不修改服务认证或提交真实密码。已有密码仍须显式注入。test 保留隔离地址及合成默认值，prod 保留无默认密码及安全门禁。
+
+本机凭据：IDEA Run → Edit Configurations → Environment variables，填现有库的 `DB_PASSWORD` 和 `REDIS_PASSWORD`（dev 未设置时为空；有认证的现有服务仍须提供正确私有密码）。Redis 默认 DB0，可用 REDIS_DATABASE 覆盖，先核对索引归属。空库首次登录才设置 `BOOTSTRAP_USERNAME` / `BOOTSTRAP_PASSWORD`，密码至少16位，登录后清除两项；已有 OWNER 不重置。若使用私有 YAML，显式设置 `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/绝对路径/apps/server/config/private/dev.yml`，文件600/目录700，Git/Docker 排除。旧 local/r1 私有文件不自动加载、不删除；核对连接目标后人工迁移必要秘密，删除旧 Active profiles=local/r1 和旧外部配置路径。真实密码不得进入 Git、聊天或命令行参数。
 
 仅保留共享 Gradle 运行配置 `Merchivra Dev (spark-db)`；也可直接运行 Spring Boot 启动类，Active profiles 留空或填 dev。终端 `./apps/server/gradlew -p apps/server --no-daemon bootRun`。旧 local/r1 启动配置已退役。R0 尚未验收，不开启真实验证。详见 [INT-005](integrations/private-seller-import.md)。
 
-dev/prod 可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（test 公开测试值仅限 disposable 库；原生 dev 必须显式注入现有库的私有密码）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
+dev/prod 可通过完整 `DB_URL` 或原有 `DB_HOST/DB_PORT/DB_NAME` 配置 JDBC；完整 URL 优先，用户名仍为 `DB_USER`，密码仍为 `DB_PASSWORD`（test 公开测试值仅限 disposable 库；dev 默认空，仅在服务允许空密码时可连接；已有认证必须注入正确私有密码）。Compose 与 CI 的默认 8080/3000 不变。不要将连接凭据写入共享 YAML 或 Git。
 
 如已有其他应用占用 8080/3000，可在项目内的 `apps/server/config/private/dev.yml` 设置以下本地覆盖（真实密码自行填入；仅文件所有者可读写）：
 

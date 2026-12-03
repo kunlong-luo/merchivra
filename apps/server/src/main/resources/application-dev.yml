@@ -5,13 +5,13 @@ spring:
   datasource:
     url: "${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:merchivra}}"
     username: ${DB_USER:merchivra}
-    password: ${DB_PASSWORD:${LOCAL_DB_PASSWORD}}
+    password: ${DB_PASSWORD:}
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      database: ${LOCAL_REDIS_DATABASE:${REDIS_DATABASE:0}}
-      password: ${REDIS_PASSWORD:${LOCAL_REDIS_PASSWORD}}
+      database: ${REDIS_DATABASE:0}
+      password: ${REDIS_PASSWORD:}
 
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
@@ -22,8 +22,8 @@ management:
       enabled: ${REDIS_HEALTH_ENABLED:true}
 merchivra:
   bootstrap:
-    username: ${LOCAL_BOOTSTRAP_USERNAME:${BOOTSTRAP_USERNAME:}}
-    password: ${LOCAL_BOOTSTRAP_PASSWORD:${BOOTSTRAP_PASSWORD:}}
+    username: ${BOOTSTRAP_USERNAME:}
+    password: ${BOOTSTRAP_PASSWORD:}
     tenant-name: Merchivra
   demo:
     enabled: false

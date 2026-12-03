@@ -40,14 +40,14 @@ class LocalConnectionConfigTest {
         for (var source : loader.load("base", new ClassPathResource("application.yml"))) {
             sources.addLast(source);
         }
-        sources.addFirst(new MapPropertySource("localSecrets", Map.of("LOCAL_DB_PASSWORD", "synthetic-local", "LOCAL_REDIS_PASSWORD", "synthetic-local-redis")));
+        sources.addFirst(new MapPropertySource("localSecrets", Map.of("LOCAL_DB_PASSWORD", "synthetic-local", "LOCAL_REDIS_PASSWORD", "synthetic-dev-redis")));
         var config = new PropertySourcesPropertyResolver(sources);
         assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", config.getProperty("spring.datasource.url"));
         assertEquals("merchivra", config.getProperty("spring.datasource.username"));
         assertEquals("synthetic-local", config.getProperty("spring.datasource.password"));
         assertEquals("127.0.0.1", config.getProperty("spring.data.redis.host"));
         assertEquals("6379", config.getProperty("spring.data.redis.port"));
-        assertEquals("synthetic-local-redis", config.getProperty("spring.data.redis.password"));
+        assertEquals("synthetic-dev-redis", config.getProperty("spring.data.redis.password"));
         assertEquals("127.0.0.1", config.getProperty("server.address"));
         assertEquals("8081", config.getProperty("server.port"));
         assertEquals("false", config.getProperty("merchivra.redis.sessions-enabled"));
@@ -182,11 +182,11 @@ class LocalConnectionConfigTest {
     void explicitProfilesOverrideActiveDev(@TempDir Path module) {
         try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                 "--spring.profiles.active=dev", "--user.dir=" + module,
-                "--LOCAL_DB_PASSWORD=synthetic-local-only", "--LOCAL_REDIS_PASSWORD=synthetic-local-redis")) {
+                "--DB_PASSWORD=synthetic-dev-only", "--REDIS_PASSWORD=synthetic-dev-redis")) {
             var env = ctx.getEnvironment();
             assertEquals("merchivra", env.getProperty("spring.datasource.username"));
-            assertEquals("synthetic-local-only", env.getProperty("spring.datasource.password"));
-            assertEquals("synthetic-local-redis", env.getProperty("spring.data.redis.password"));
+            assertEquals("synthetic-dev-only", env.getProperty("spring.datasource.password"));
+            assertEquals("synthetic-dev-redis", env.getProperty("spring.data.redis.password"));
             assertEquals("6379", env.getProperty("spring.data.redis.port"));
             assertEquals("0", env.getProperty("spring.data.redis.database"));
         }
@@ -231,14 +231,13 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void localUsesRedisPasswordAndAllowsReservedDatabaseOverride() {
+    void devUsesRedisPasswordAndAllowsReservedDatabaseOverride() {
         for (String profile : new String[]{"dev"}) {
-            String prefix = "LOCAL";
             try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                     "--spring.profiles.active=" + profile,
                     "--DB_PASSWORD=synthetic-db",
                     "--REDIS_PASSWORD=synthetic-shared",
-                    "--" + prefix + "_REDIS_DATABASE=4")) {
+                    "--REDIS_DATABASE=4")) {
                 var env = ctx.getEnvironment();
                 assertEquals("6379", env.getProperty("spring.data.redis.port"));
                 assertEquals("4", env.getProperty("spring.data.redis.database"));
@@ -253,17 +252,23 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void localAcceptsExistingLocalPasswordButIgnoresRetiredR1Password() {
+    void devIgnoresRetiredLocalAndR1Variables() {
         for (String profile : new String[]{"dev"}) {
             try (var ctx = configApp().run("--spring.config.location=classpath:/application.yml",
                     "--spring.profiles.active=" + profile,
-                    "--LOCAL_DB_PASSWORD=synthetic-existing-db",
-                    "--R1_DB_PASSWORD=synthetic-retired-db",
-                    "--REDIS_PASSWORD=synthetic-redis")) {
+                    "--LOCAL_DB_PASSWORD=synthetic-retired-local-db",
+                    "--LOCAL_REDIS_PASSWORD=synthetic-retired-redis",
+                    "--LOCAL_REDIS_DATABASE=4", "--LOCAL_BOOTSTRAP_USERNAME=retired-user",
+                    "--LOCAL_BOOTSTRAP_PASSWORD=synthetic-retired-bootstrap",
+                    "--R1_DB_PASSWORD=synthetic-retired-db")) {
                 var env = ctx.getEnvironment();
                 assertEquals("jdbc:postgresql://127.0.0.1:5432/merchivra", env.getProperty("spring.datasource.url"));
                 assertEquals("merchivra", env.getProperty("spring.datasource.username"));
-                assertEquals("synthetic-existing-db", env.getProperty("spring.datasource.password"));
+                assertEquals("", env.getProperty("spring.datasource.password"));
+                assertEquals("", env.getProperty("spring.data.redis.password"));
+                assertEquals("0", env.getProperty("spring.data.redis.database"));
+                assertEquals("", env.getProperty("merchivra.bootstrap.username"));
+                assertEquals("", env.getProperty("merchivra.bootstrap.password"));
                 assertEquals("false", env.getProperty("merchivra.demo.enabled"));
                 assertEquals("false", env.getProperty("merchivra.spapi.enabled"));
                 assertEquals("false", env.getProperty("merchivra.spapi.oauth.enabled"));
@@ -273,7 +278,7 @@ class LocalConnectionConfigTest {
 
     @Test
     void explicitExternalYamlCanSupplyExistingPrivateSecrets(@TempDir Path module) throws IOException {
-        var file = module.resolve("local.yml");
+        var file = module.resolve("dev.yml");
         Files.writeString(file, """
                 spring:
                   datasource:
@@ -292,7 +297,7 @@ class LocalConnectionConfigTest {
     }
 
     @Test
-    void devAndProdNeverResolveToPublicTestPasswordsWithoutSecrets() throws IOException {
+    void devUsesEmptyDefaultsAndProdRequiresExplicitSecrets() throws IOException {
         var loader = new YamlPropertySourceLoader();
         for (String profile : new String[]{"dev", "prod"}) {
             var sources = new MutablePropertySources();
@@ -303,8 +308,13 @@ class LocalConnectionConfigTest {
                 sources.addLast(source);
             }
             var config = new PropertySourcesPropertyResolver(sources);
-            assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.datasource.password"));
-            assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.data.redis.password"));
+            if (profile.equals("dev")) {
+                assertEquals("", config.getProperty("spring.datasource.password"));
+                assertEquals("", config.getProperty("spring.data.redis.password"));
+            } else {
+                assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.datasource.password"));
+                assertThrows(IllegalArgumentException.class, () -> config.getProperty("spring.data.redis.password"));
+            }
         }
     }
 }

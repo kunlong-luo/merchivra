@@ -32,7 +32,9 @@ assert "github.head_ref" not in ci
 assert "visual-refresh-browser:" not in ci
 assert "if: inputs.full_suite == true" in ci
 assert "Next 16 App Router TS gate" in ci
-assert ci.count("run: pnpm run typecheck") == 1
+assert sum(line.strip() in ("run: pnpm run typecheck", "pnpm run typecheck")
+           for line in ci.splitlines()) == 1
+assert "test -f next-env.d.ts" in ci and "git check-ignore -q next-env.d.ts" in ci
 assert "typecheck:next" not in ci
 assert "Build primary Next.js 16" in ci
 assert "build:vite" not in ci and "build:vite" not in browser
