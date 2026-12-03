@@ -191,8 +191,7 @@ public class LocalTeamService {
     /** Anonymous CSRF-protected activation; user chooses their own password. */
     public void accept(String token,String password) {
         if(token==null || !token.matches("[A-Za-z0-9_-]{43}")
-           || password==null || password.length()<16 || password.length()>128
-           || password.isBlank())
+           || !LocalPasswordPolicy.isValid(password))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid invitation or password");
         String digest=hash(token);
         tx.executeWithoutResult(transaction->{

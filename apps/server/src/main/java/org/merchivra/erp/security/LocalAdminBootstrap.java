@@ -45,9 +45,9 @@ public class LocalAdminBootstrap implements ApplicationRunner {
                 log.warn("No local admin configured. Set both BOOTSTRAP_USERNAME and BOOTSTRAP_PASSWORD on first start (Compose maps its deployment inputs automatically).");
                 return;
             }
-            if (!username.matches("[A-Za-z0-9._-]{3,64}") || password.length() < 16
-                || password.isBlank() || tenantName.isBlank() || tenantName.length() > 200) {
-                throw new IllegalStateException("Bootstrap requires login 3-64 chars, nonempty tenant name and password >=16 chars");
+            if (!username.matches("[A-Za-z0-9._-]{3,64}") || !LocalPasswordPolicy.isValid(password)
+                 || tenantName.isBlank() || tenantName.length() > 200) {
+                throw new IllegalStateException("Bootstrap requires login 3-64 chars, nonempty tenant name and password >=16 characters and <=72 UTF-8 bytes");
             }
             UUID tenant = UUID.randomUUID();
             UUID user = UUID.randomUUID();
