@@ -129,3 +129,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 [API-003](api-endpoint-inventory.md)按475个显式method/path定位现行鉴权调用：425个直接currentTenant（Owner）；4个直接currentReadTenant；其余46个归为私有helper间接调用、协议/个人身份/租户选择、Demo等。FbaPurchaseExceptionController及OperationsExceptionInsightsController的permitted调用Owner gate与FbaExceptionPermissionService.require；已有VIEW、ASSIGN、REVIEW、RESOLVE、CONFIGURE能力不能降级为普通角色。OperationsController同样使用域能力，状态DONE需RESOLVE，其他状态/认领/暂缓按原能力区分；POST bulk-resolve/preflight是只读预检但保留现行RESOLVE能力。WMS QC decision和Seller角色decide保留独立审核；MarketplaceReadController authorizedMarketplace及SQL保持显式站点范围。没有直接helper调用不是越权证据；现行Owner也不等于目标细粒度授权。
 
 83项权限目录本轮不新增。API-003的69个方法候选仅作为后续审核输入，406个待逐method；不自动发放任何权限。Ads review、密钥轮换、Seller角色双审等独立资格需专门评审，不把connect/import等普通权限自动扩为review。对每个接口补明确AND/OR、同grant资源及字段、独立审批、动态动作分支、拒绝与审计；复合业务分别完整验证资源，不把一个grant的scope和另一个grant动作拼接。后续迁移先进行旧授权对照并验证不扩权。实例、用户、租户和服务身份仍分开。AC-ARCH-03未通过运行验证。
+
+## 10. 第十一轮高风险财务权限
+
+[API-003](api-endpoint-inventory.md)29个原待核method补候选（累计98/475），均使用现有83码。独立审核主体：来源≠maker，分摊≠source maker及proposer，碰撞≠claim maker及case opener，结算行≠source maker及link recorder，银行≠requester及importer。不同角色不代替不同主体。cost.review/finance.review不隐含读取、字段、跨资源或审计资格。资金账户与共享费用/期间scope未定；覆盖不足拒绝或标不可判断。不授予任何现有用户，新候选默认拒绝。

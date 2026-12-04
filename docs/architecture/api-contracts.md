@@ -232,3 +232,7 @@
 实际权限：425个方法直接调用Owner gate currentTenant，4个直接调用currentReadTenant，46个未直接调用这两者；已分类为间接helper、协议、租户切换、Demo等，不能断言无鉴权。FbaPurchaseExceptionController/OperationsExceptionInsightsController为Owner加域能力检查；MarketplaceReadController使用authorizedMarketplace与站点SQL；WMS QC及Seller角色review调用decision/decide；保留独立审核。详见[API-003](api-endpoint-inventory.md)。Spring Security Session/CSRF、CredentialVersionFilter与ReadOnlyStaffGuardFilter仍是现行基础，不改真实授权。
 
 本轮69个方法提出初步权限/协议控制候选，406个方法明确待逐method核定（默认拒绝），不是已授权。特别保留POST preflight只读语义、文件下载与审计、审批不同主体、旧授权版本/任务/并发栅栏。逐method的DTO嵌套字段/类型/错误语义、Service深层调用/事务/物理表、字段scope、前端调用点、测试及实际HTTP/运行时OpenAPI仍待核；不按HTTP动词自动生成权限或全部重构。下一轮按高风险权限/财务/库存域批次补齐，逐项留真实证据。隔离PG18实库验证仍缺，不能用静态API或schema字典关闭AC-ARCH-01–05。
+
+## PRODUCT-DESIGN-01 · 第十一轮高风险财务合同
+
+[API-003](api-endpoint-inventory.md)原29个待核method补候选AND、资源/字段、独立资格及Service/表/前端/测试证据；累计98/475候选、377待核（原69为第十轮历史）。83码不变；写返回金额仍须read/field、跨域覆盖不足不得误称无重复。保留V91原币、V92/V112互斥、V94/V95/V102关联和银行同币人工匹配门禁。不以候选解除Owner或独立审核；DEC/G1未签不确认实际利润或到账。完整DTO/运行时合同及AC-ARCH-03/05未验证。

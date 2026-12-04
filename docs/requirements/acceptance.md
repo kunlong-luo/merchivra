@@ -216,3 +216,16 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 ### AC-ARCH-03/04/05 · 第十轮验收证据进度
 
 [API-003](../architecture/api-endpoint-inventory.md)覆盖110个Controller命名文件、111类、475个唯一显式method/path，七份生成输入185个operation逐路径/动词匹配；非运行时或schema验证。69个方法初步目标权限候选，406待细化，83码字典未改变。需补齐域能力、精确scope/field、独立审核、Service/SQL事务、表/FR/页面真实调用、错误/幂等/游标及独立测试。必须通过运行时mapping与OpenAPI导出对照、实际HTTP/浏览器和隔离PG18正反例；当前AC-ARCH-01–05仍NOT_VERIFIED。不能以路径存在或现行Owner gate证明目标RBAC、页面行为或真实财务验收。
+
+### 第十一轮 · 财务授权补充验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-F01 | 同tenant不同店铺source/SKU/order/期间/report/line/payout错配；读写审核及返回金额分别完整授权，拒绝grant拼接 |
+| AC-ARCH-F02 | maker/proposer/opener/recorder/requester/importer以另一角色自审；拒绝，独立主体仍须scope/field/状态/版本 |
+| AC-ARCH-F03 | 批次重放变更、混币、超额、V92/V112重复归属；原币/幂等/守恒，不确认真实费用 |
+| AC-ARCH-F04 | 重复扫描部分覆盖、报告行漂移；明确不足/拒绝，不假报无重复，不将SHA视为外证 |
+| AC-ARCH-F05 | 银行batch/entry跨scope、report/payout错配、指纹漂移、FX未知或不同币；拒绝approve，不默认1，不确认到账 |
+| AC-ARCH-F06 | 审计分页/POST返回敏感金额、撤权、旧cursor；字段/底层读写独立、审计脱敏、无跨scope回显 |
+
+[API-003](../architecture/api-endpoint-inventory.md)29方法对应源码测试入口仅静态读取。新测试未执行；AC-ARCH-01～05仍NOT_VERIFIED，真实门禁不变。
