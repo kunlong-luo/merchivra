@@ -280,69 +280,69 @@
 
 ## PD30-G01 · 系统设置精确动作引用
 
-本轮细化的唯一逐动作合同见[页面规格](../design/navigation-and-page-states.md) PD31-M/R/S/P/C/A/E。复用本文件SYS-01/02/04/05/08候选路径；现有Owner/Session/CSRF不变。特别注意现currentTenant回退与readable currentReadTenant分离，候选写入固定tenant context及版本，禁止旧上下文自动改归；默认Owner邀请、跨租户已有账号、角色/字段授权、会话列表、参数和统一审计均为未实现候选，不加入现行OpenAPI或Orval。新增候选接口待维护者/G2签收后才实现。精确方法/状态、字段及证据七命令/容量阈值以PD31各组为准，不复制第二套合同。
+本轮细化的唯一逐动作合同见[页面规格](../design/pages-01-system.md) PD31-M/R/S/P/C/A/E。复用本文件SYS-01/02/04/05/08候选路径；现有Owner/Session/CSRF不变。特别注意现currentTenant回退与readable currentReadTenant分离，候选写入固定tenant context及版本，禁止旧上下文自动改归；默认Owner邀请、跨租户已有账号、角色/字段授权、会话列表、参数和统一审计均为未实现候选，不加入现行OpenAPI或Orval。新增候选接口待维护者/G2签收后才实现。精确方法/状态、字段及证据七命令/容量阈值以PD31各组为准，不复制第二套合同。
 
 
 ## PD30-G02 · 实例管理精确动作引用
 
-唯一逐动作候选见[页面规格](../design/navigation-and-page-states.md) PD32-T/H/B。GET /instance/tenants及详情缺独立读取资格，默认拒绝；POST创建/暂停/恢复仅相应实例权限、固定版本/上下文及审计，首Owner引导不能冒用现Owner邀请。候选GET /instance/health为最小观测投影，不等于私有Actuator/公开ping，不提供任意诊断代理。备份/恢复采用受控运维合同，暂不确定HTTP形态，不提供网页下载/在线覆盖/删除；备份元数据读与独立恢复审批待批准，V68仅disposable，V141不证明真实备份/PITR或生产批准。90码及477现端点不变，未新增OpenAPI/Orval输入。
+唯一逐动作候选见[页面规格](../design/pages-02-instance.md) PD32-T/H/B。GET /instance/tenants及详情缺独立读取资格，默认拒绝；POST创建/暂停/恢复仅相应实例权限、固定版本/上下文及审计，首Owner引导不能冒用现Owner邀请。候选GET /instance/health为最小观测投影，不等于私有Actuator/公开ping，不提供任意诊断代理。备份/恢复采用受控运维合同，暂不确定HTTP形态，不提供网页下载/在线覆盖/删除；备份元数据读与独立恢复审批待批准，V68仅disposable，V141不证明真实备份/PITR或生产批准。90码及477现端点不变，未新增OpenAPI/Orval输入。
 
 
 ## PD30-G03 · 成本核算精确动作引用
 
-唯一逐动作候选见[页面规格](../design/navigation-and-page-states.md) PD33-H/E/A/G/C；现V19参考单价非实际COGS、V91八类正数站点原币/批量1–20、V92每源一个活动方案且与V112互斥、V252候选成本及退款风险只读。统一更正路径为N，不新增公开端点或Orval。V91冲突/结算行审查枚举分离、原币/独审/范围门禁与V113/冻结证据不降级；DEC-06/07/08/G1未签，不选会计政策。实际端点仍以API-003，90码/477端点不变。
+唯一逐动作候选见[页面规格](../design/pages-03-cost.md) PD33-H/E/A/G/C；现V19参考单价非实际COGS、V91八类正数站点原币/批量1–20、V92每源一个活动方案且与V112互斥、V252候选成本及退款风险只读。统一更正路径为N，不新增公开端点或Orval。V91冲突/结算行审查枚举分离、原币/独审/范围门禁与V113/冻结证据不降级；DEC-06/07/08/G1未签，不选会计政策。实际端点仍以API-003，90码/477端点不变。
 
 
 ## PD30-G04 · 财务管理精确动作引用
 
-唯一逐动作合同见[页面规格](../design/navigation-and-page-states.md) PD34-T/R/P/B/X/C/L。现交易sourceType必填、键集1–100；报告展示100行非全量、V273精确tuple五类别1–200、双SHA独审非激活；本地结算92日与链接写入期间复验缺口；银行CSV 64KiB/50行/7列、唯一同币人工复核、FX声明非政策。应收应付、PingPong拆并、获批历史FX及正式关账均N/X，FIN-L P2排除；不新增公开端点/Orval/权限码。既有接口索引477及IAM90码不变；DEC/G1/外证前不确认真实利润或到账。
+唯一逐动作合同见[页面规格](../design/pages-04-finance.md) PD34-T/R/P/B/X/C/L。现交易sourceType必填、键集1–100；报告展示100行非全量、V273精确tuple五类别1–200、双SHA独审非激活；本地结算92日与链接写入期间复验缺口；银行CSV 64KiB/50行/7列、唯一同币人工复核、FX声明非政策。应收应付、PingPong拆并、获批历史FX及正式关账均N/X，FIN-L P2排除；不新增公开端点/Orval/权限码。既有接口索引477及IAM90码不变；DEC/G1/外证前不确认真实利润或到账。
 
 
 ## PD30-G05 · 利润报表精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD35-O/D/P/I/E。V91 readiness 366日/50源与V64 92日/5000订单区分；V33签名贡献与V188未核敏感度非实际利润；即时SKU页30订单、CSV为重新计算ORDER行；V64冻结cohort不冻结全源，最终1000 SKU、V194完整非空无阻断才出整期金额和CSV。step无操作/重试及并发3活跃限制待运行核验，旧worker委托授权待建。统一年度/跨店/库存估值及历史导出清单X/N，不新增API/Orval/权限，477端点/90码不变；DEC/G1/外证未齐，实际利润null。
+唯一逐动作见[页面规格](../design/pages-05-profit.md) PD35-O/D/P/I/E。V91 readiness 366日/50源与V64 92日/5000订单区分；V33签名贡献与V188未核敏感度非实际利润；即时SKU页30订单、CSV为重新计算ORDER行；V64冻结cohort不冻结全源，最终1000 SKU、V194完整非空无阻断才出整期金额和CSV。step无操作/重试及并发3活跃限制待运行核验，旧worker委托授权待建。统一年度/跨店/库存估值及历史导出清单X/N，不新增API/Orval/权限，477端点/90码不变；DEC/G1/外证未齐，实际利润null。
 
 
 ## PD30-G06 · 店铺管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD36-S/M/C/A。店铺现Owner全租户、站点读100条、仅UNCONFIGURED可添加；Seller唯一性tenant内，跨租户归属政策未定。OAuth/私有/验证开关分开，claim/verify后最终提交授权重验及public method隔离缺口，V116报告双revision与全stream fence区别；角色独立、24h参与/7日角色资格，Ads仅本地NOT_AUTHORIZED。候选生命周期/目录/真实Ads均X/N，不新增API/Orval/权限/DDL，477端点/90码不变，真实门禁OFF。
+唯一逐动作见[页面规格](../design/pages-06-shops.md) PD36-S/M/C/A。店铺现Owner全租户、站点读100条、仅UNCONFIGURED可添加；Seller唯一性tenant内，跨租户归属政策未定。OAuth/私有/验证开关分开，claim/verify后最终提交授权重验及public method隔离缺口，V116报告双revision与全stream fence区别；角色独立、24h参与/7日角色资格，Ads仅本地NOT_AUTHORIZED。候选生命周期/目录/真实Ads均X/N，不新增API/Orval/权限/DDL，477端点/90码不变，真实门禁OFF。
 
 
 ## PD30-G07 · 商品管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD37-P/L/M/C/I。SKU裸after/100条与Listing绑定筛选键集不同；归档仅检查活动映射、无CAS；V2单当前映射不保证历史区间排斥，OrderCost按时间及唯一候选阻断。Catalog同步未知时间更新及同Seller重授revision/worker风险待验。分类单位与C/imports均N，候选PREVIEW_READY与原子提交统一、不循环单行写入；数量精度/文件约束待批。不新增API/Orval/DDL/权限，477端点/90码不变，真实门禁OFF。
+唯一逐动作见[页面规格](../design/pages-07-catalog.md) PD37-P/L/M/C/I。SKU裸after/100条与Listing绑定筛选键集不同；归档仅检查活动映射、无CAS；V2单当前映射不保证历史区间排斥，OrderCost按时间及唯一候选阻断。Catalog同步未知时间更新及同Seller重授revision/worker风险待验。分类单位与C/imports均N，候选PREVIEW_READY与原子提交统一、不循环单行写入；数量精度/文件约束待批。不新增API/Orval/DDL/权限，477端点/90码不变，真实门禁OFF。
 
 
 ## PD30-G08 · 订单管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD38-O/R。订单键集及1000行/三状态、现金额字段无独立门禁、24h初窗/末页watermark/PAUSED无恢复、观察旧值和旧授权ABA；V34数量/V35金额/V63复核/V171声明/V172包裹/V173–175签名及QC分别核证，note必填，V121非重用revision与V99去重。完整退款队列/实收及成本回转均X/N，保留DEC/G1与实际利润NULL；不新增API/Orval/DDL/权限，477端点/90码不变。
+唯一逐动作见[页面规格](../design/pages-08-orders.md) PD38-O/R。订单键集及1000行/三状态、现金额字段无独立门禁、24h初窗/末页watermark/PAUSED无恢复、观察旧值和旧授权ABA；V34数量/V35金额/V63复核/V171声明/V172包裹/V173–175签名及QC分别核证，note必填，V121非重用revision与V99去重。完整退款队列/实收及成本回转均X/N，保留DEC/G1与实际利润NULL；不新增API/Orval/DDL/权限，477端点/90码不变。
 
 
 ## PD30-G09 · 采购管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD39-S/P/O/R/T/PAY。供应商90日局部绩效与MOQ/pack、FBA报价成对字段、PO直接创建/收货无幂等、审批/取消/ASN承诺风险；V46新批次QC-HOLD至独立放行与legacy V44负向调整不同；退货reference可空、差异review/close无body、索赔唯一及供应商回执不记款。付款/发票复用PD34-P唯一财务领域，N未实施，DEC/G1未核。477端点/90码不变，不新增API/DDL/权限。
+唯一逐动作见[页面规格](../design/pages-09-purchasing.md) PD39-S/P/O/R/T/PAY。供应商90日局部绩效与MOQ/pack、FBA报价成对字段、PO直接创建/收货无幂等、审批/取消/ASN承诺风险；V46新批次QC-HOLD至独立放行与legacy V44负向调整不同；退货reference可空、差异review/close无body、索赔唯一及供应商回执不记款。付款/发票复用PD34-P唯一财务领域，N未实施，DEC/G1未核。477端点/90码不变，不新增API/DDL/权限。
 
 
 ## PD30-G10 · 库存管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD40-F/W/B/L/M/A/S/3。FBA先选最新再筛origin/quality；本地账簿0非实物核证、SKU搜索限制；分件/上架不重复增库存、拣货非会计计价；V40直接COUNT与V50独审分离，V49即时双腿与V50回执非在途闭环，V51盘盈须原receipt；预警target严格大于阈值。V203/V204与WMS公钥只证局部完整，3PL统一连接N。477端点/90码不变，不新增API/DDL/权限，DEC/G1和真实门禁未核。
+唯一逐动作见[页面规格](../design/pages-10-inventory.md) PD40-F/W/B/L/M/A/S/3。FBA先选最新再筛origin/quality；本地账簿0非实物核证、SKU搜索限制；分件/上架不重复增库存、拣货非会计计价；V40直接COUNT与V50独审分离，V49即时双腿与V50回执非在途闭环，V51盘盈须原receipt；预警target严格大于阈值。V203/V204与WMS公钥只证局部完整，3PL统一连接N。477端点/90码不变，不新增API/DDL/权限，DEC/G1和真实门禁未核。
 
 ## PD30-G11 · 物流管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD41-F/H/B/C。现FBA本地MOCK/MANUAL_UNVERIFIED、发运仅拦PROPOSED而非要求每行CONFIRMED，100/500/1000有界查询；PO/ASN容量非实物批次；异常workbench版本+fingerprint与Owner专项capability；V92只SKU/ORDER/PERIOD，不等于按航段落地成本，与V112排他。V204及WMS签名不证实际履约；承运商目录/航段/完整3PL尾程N。477端点/90码不变，无新API、DDL或权限，DEC/G1及真实门禁未关闭。
+唯一逐动作见[页面规格](../design/pages-11-logistics.md) PD41-F/H/B/C。现FBA本地MOCK/MANUAL_UNVERIFIED、发运仅拦PROPOSED而非要求每行CONFIRMED，100/500/1000有界查询；PO/ASN容量非实物批次；异常workbench版本+fingerprint与Owner专项capability；V92只SKU/ORDER/PERIOD，不等于按航段落地成本，与V112排他。V204及WMS签名不证实际履约；承运商目录/航段/完整3PL尾程N。477端点/90码不变，无新API、DDL或权限，DEC/G1及真实门禁未关闭。
 
 ## PD30-G12 · 广告管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD42-R/A。V64本地SP_CAMPAIGN_DAILY、50/100/500有限查询、规范化SHA非原件、独审重叠主键；V36手工source独立key、租户SKU候选、basisPoints≤10000、逐行舍入差异、缺独审/CAS及重建ABA。绩效、实际收费、分配、订单收入独立；跨V64/V36/V91及结算行统一收费身份尚未核，不可重复扣费，真实OAuth/外证/DEC/G1不关闭。477端点/90码不变，无新API/DDL/权限。
+唯一逐动作见[页面规格](../design/pages-12-ads.md) PD42-R/A。V64本地SP_CAMPAIGN_DAILY、50/100/500有限查询、规范化SHA非原件、独审重叠主键；V36手工source独立key、租户SKU候选、basisPoints≤10000、逐行舍入差异、缺独审/CAS及重建ABA。绩效、实际收费、分配、订单收入独立；跨V64/V36/V91及结算行统一收费身份尚未核，不可重复扣费，真实OAuth/外证/DEC/G1不关闭。477端点/90码不变，无新API/DDL/权限。
 
 ## PD30-G13 · 经营总览精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD43-D/T。V89质量概览全租户无日期/店铺参数、101站点拒绝、最新任务非选期成功报告、RR非持久快照，质量CSV另取；V95实时队列ACTIVE/ACTIONABLE/ALL及tenant/actor/filter游标、V85专项FBA过滤、snoozed交集非独立计数。统一多店期间指标及跨域待办X/N，现状态动作未绑责任人/版本，禁止替代独审；477端点/90码不变，无新API/DDL/权限。
+唯一逐动作见[页面规格](../design/pages-13-dashboard.md) PD43-D/T。V89质量概览全租户无日期/店铺参数、101站点拒绝、最新任务非选期成功报告、RR非持久快照，质量CSV另取；V95实时队列ACTIVE/ACTIONABLE/ALL及tenant/actor/filter游标、V85专项FBA过滤、snoozed交集非独立计数。统一多店期间指标及跨域待办X/N，现状态动作未绑责任人/版本，禁止替代独审；477端点/90码不变，无新API/DDL/权限。
 
 ## PD30-G14 · 运营管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD44-R/E/C/A/N。V22严格target>point、48h/5min、V70需求非净销量、V71报价上限/空值编码、V74本地PO非全承诺，V37/V38同观测防重非跨来源防重；scan禁用/缺来源CLEARED非解决、DONE抑制、FBA截断保留、通用规则与优先级版本差异、调度默认OFF。财务异常有限只读；审批/通知统一投影N，原域授权及独审不变。477端点/90码不变，无新API/DDL/权限。
+唯一逐动作见[页面规格](../design/pages-14-operations.md) PD44-R/E/C/A/N。V22严格target>point、48h/5min、V70需求非净销量、V71报价上限/空值编码、V74本地PO非全承诺，V37/V38同观测防重非跨来源防重；scan禁用/缺来源CLEARED非解决、DONE抑制、FBA截断保留、通用规则与优先级版本差异、调度默认OFF。财务异常有限只读；审批/通知统一投影N，原域授权及独审不变。477端点/90码不变，无新API/DDL/权限。
 
 ## PD30-G15 · 数据管理精确动作引用
 
-唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD45-S/T/B/I/L/M。轮询非持久周期、Orders PAUSED无resume及Catalog/Finances start重开generation、Reports双revision与部分页checkpoint、监控summary未随筛选及无cursor；历史回补N、银行严格CSV与原字节SHA非认证、通用导入/日志N、全局Demo及LOCAL-逻辑scope非物理隔离。477端点/90码不变，无新API/DDL/权限。
+唯一逐动作见[页面规格](../design/pages-15-data.md) PD45-S/T/B/I/L/M。轮询非持久周期、Orders PAUSED无resume及Catalog/Finances start重开generation、Reports双revision与部分页checkpoint、监控summary未随筛选及无cursor；历史回补N、银行严格CSV与原字节SHA非认证、通用导入/日志N、全局Demo及LOCAL-逻辑scope非物理隔离。477端点/90码不变，无新API/DDL/权限。

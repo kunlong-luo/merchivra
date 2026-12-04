@@ -41,7 +41,7 @@
 | `purchasing/`, `inventory/`, `catalog/` | 供应商/采购、实物入库、批次、Listing/SKU 的实现与历史合成证据 | [正式供应商退货 V120](purchasing/supplier-followup-return-traces-v120.md) |
 | `operations/`, `analytics/` | 经营来源质量、异常工单、运维手册与运营证据 | [运维手册](operations/operations.md) · [V89 经营来源质量](analytics/business-source-quality-v89.md) |
 | `security/`, `integrations/` | Session/CSRF/tenant、Seller OAuth、SP-API/Ads 限流与访问边界 | [授权设计](security/seller-oauth.md) · [SP-API](integrations/amazon-sp-api.md) |
-| `design/` | Next16 页面设计、导航与页面状态参考（旧 UX 目录已合并） | [导航与状态](design/navigation-and-page-states.md) |
+| `design/` | 唯一导航字典、通用状态、15组页面精确合同、前序补充及Next视觉参考 | [导航总纲与模块索引](design/navigation-and-page-states.md) |
 
 不存在单纯为了“目录看起来少”而删除活动代码、测试、历史迁移、回退资产或可核查的版本证据的理由。详见根 [README 中文版](../README.zh-CN.md) 和 [英文版](../README.md) 的**仓库目录用途表**。
 

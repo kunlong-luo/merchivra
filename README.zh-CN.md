@@ -54,7 +54,7 @@
 | `docs/requirements/`、`docs/product/` | 需求验收、[核心业务流程](docs/product/core-flows.md)、业务场景与尚待批准的财务政策 |
 | `docs/purchasing/`、`docs/inventory/`、`docs/catalog/`、`docs/operations/`、`docs/analytics/` | 采购、供应商、FBA、货位、Listing、异常/经营质量的分领域技术、运维手册与历史证据 |
 | `docs/security/`、`docs/integrations/` | 租户权限、Session、Amazon SP-API/Ads 安全与授权流程合同 |
-| `docs/design/` | Next 页面设计、导航与页面状态参考 |
+| `docs/design/` | [导航总纲与15组精确合同](docs/design/navigation-and-page-states.md)；前序补充及视觉参考，不重复维护菜单 |
 
 **本次清理原则**：真正重复、没有现行用途的文件直接删除；前向 Flyway 迁移、真实 CI 失败历史、版本评分、源账目证明、回退机制与尚未签署的 G1/DEC 文件保留。已删除早期 V120“PR 还在等 CI”的重复短稿，正式[供应商退货历史 V120 文档](docs/purchasing/supplier-followup-return-traces-v120.md) 保留。删除历史仍可从 Git commit 查看。完整文档入口/分类见 [docs/README.md](docs/README.md)，判定依据见 [文档控制规范](docs/governance/document-control.md)。
 

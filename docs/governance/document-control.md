@@ -77,3 +77,19 @@ V240 起同一功能的补充规范归入原领域契约，不另建只重复验
 - 每个任务包含 ID、优先级、状态、基线、目标、范围/非目标、依赖、可执行验收、阻塞、下一动作。READY 可领取；IN_PROGRESS 正实施；IMPLEMENTED_PENDING_VERIFICATION 已提交待验收；FAILED 已知失败需续办；BLOCKED 缺外部前置；VERIFIED 该精确代码 SHA 的规定验收全部成功；QUEUED 未满足顺序。状态不等于生产批准。
 - 新会话必须核对 main HEAD、任务提交及 GitHub Actions，优先复用已有实现；一个会话只办理当前任务，验收未完成可交接关闭会话但任务不关闭。所有新 CI 成败都应回填事实；提交自身 SHA 无法写入自身内容时用唯一任务提交标题与 parent/差异定位，后续事实更新写精确 SHA，不伪造。
 - 完成条件：代码/测试/必要文档已提交，精确 SHA 验收通过，无未处置范围内阻塞，队列及状态一致，唯一下一动作明确。外部签署不能由代理替代。无需要更新的规范不修改；旧事实压缩时先以不可变 Git 链接保全，不删除代码、迁移、原始证据。
+
+### PRODUCT-DESIGN-01 · 第四十六轮文件删留与合同治理
+
+基线 [9870f63cfdb1](https://github.com/kunlong-luo/merchivra/tree/9870f63cfdb17555dc3b27c053dbe2b310885e57) [CI #47303492393](https://github.com/kunlong-luo/merchivra/actions/runs/47303492393) SUCCESS；Java/Next/Compose PASS、完整PG18 SKIPPED。递归树未截断，1501 blob、apps 1058（后端/前端）、docs 285、scripts 132、.github 8、deploy 5、ops 2、.run 1、根文件10；17 docs领域，0同blob重复。此为远程已跟踪快照，不含本机未跟踪/ignored或运行时动态依赖。上一轮REPO-HYGIENE-01已核Git忽略策略，本轮未发现足以修改忽略或删除独立文件的证据，保留原规则与全部运行、历史、迁移、测试、合成Pages文件。
+
+| 对象 | 判定/唯一用途 |
+|---|---|
+| navigation-and-page-states.md | 保留唯一71页字典、通用状态/路由/布局及模块索引；旧轮次标题作为迁移导航，不复制正文 |
+| page-contract-baseline.md | 新的同目录前序补充：PD24–29正文原文保留，历史非现行操作合同；独有候选及差异待复核 |
+| pages-01-system.md ～ pages-15-data.md | 15个按模块精确合同，逐组原文迁移，无新目录或页面、同目录相对链接不变；维护时只更新本组 |
+| RTM/QA/API contracts | 保持唯一追踪、验收与接口职责，链接直达模块；RTM旧逐轮总结移至不可变原文 |
+| current-status/current-plan | 事实/任务唯一入口，压缩重复历史并纠正历史78分、dev默认及试点/目标措辞；V291仍BLOCKED |
+| 根中英文README/docs中心 | 导航及目录用途；不复制评分/CI流水账 |
+| .gitignore/Dockerignore/代码/DDL/测试及证据 | 保留；不因缺乏字节重复而断言全语义审计完成，不删除本机文件 |
+
+拆分前完整[页面原文](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/design/navigation-and-page-states.md)、[RTM](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/requirements/traceability.md)、[计划](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/roadmap/current-plan.md)、[事实](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/current-status.md)均以完整SHA保全。15个精确区块及PD24–29正文迁移时逐字比较；71 ID/路径/四字名、组数与模块标题匹配（成本5/财务7含P2，不按早期答复错计）。导航总纲由432910字节降至52775字节。现有文档守卫扩展检查全部16拆分文件的本地链接、唯一菜单与组ID、路径/名称/PD/FIN-L P2一致、索引可达，不放宽历史规则。未独立运行本地Python守卫或验证所有外部历史锚点；精确CI待核。仅治理文档及只读守卫，未改运行代码或真实授权。下一动作按现行计划做合同内容一致性复核及签收，不将拆分视为运行验收。

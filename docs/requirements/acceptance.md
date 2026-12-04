@@ -425,7 +425,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD31-A | 审计只读、源权限及字段、全局密码audit不虚构租户、脱敏、游标和导出撤权 |
 | PD31-E | 文件4字节至2MiB/类型/AV/SHA、审计失败不出字节、保留>now+1day、七命令独审、容量SET/DISABLE及REVIEWED_NO_DELETE |
 
-详细现有测试方法及候选动作见[页面规格](../design/navigation-and-page-states.md) PD31各组。以上仅设计验收定义，未运行；不改AC-ARCH或SEC-PASSWORD验收状态。
+详细现有测试方法及候选动作见[页面规格](../design/pages-01-system.md) PD31各组。以上仅设计验收定义，未运行；不改AC-ARCH或SEC-PASSWORD验收状态。
 
 
 ### 第三十二轮 · 实例管理专项验收（候选，未执行）
@@ -436,7 +436,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD32-H | 实际DB断连、错误服务身份、HTTP200但DOWN、超时/媒体/跳转、Redis未配置与故障、过期采集UNKNOWN、私有Actuator外部拒绝、健康UP不等于生产许可 |
 | PD32-B | V68仅独立disposable；真实归属/加密/SHA/PG版本/独立目标及审批、恢复后旧session/worker不复活、跨项目/错误库拒绝、完整数据/权限/证据复核、真实RPO/RTO和PITR独立签收、无在线覆盖/删除 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD32-T/H/B及[V141](../operations/v141-pg18-physical-capacity-wal-backup-restore.md)。未执行新脚本/真实库，不改变AC-ARCH-DM08或G2/G3状态。
+见[页面规格](../design/pages-02-instance.md) PD32-T/H/B及[V141](../operations/v141-pg18-physical-capacity-wal-backup-restore.md)。未执行新脚本/真实库，不改变AC-ARCH-DM08或G2/G3状态。
 
 
 ### 第三十三轮 · 成本核算专项验收（候选，未执行）
@@ -449,7 +449,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD33-G | V252选定只读租户不可回退、原批次范围与全局容量、跨期退款/金额/实收处置，旧证据及不完整授权阻断；敏感度不等于COGS，实际值NULL |
 | PD33-C | 源不可变、版本/证据/权限重验、独审、重复冲销拒绝、冻结报告/会计期间及G1政策门禁，V123批准不等于通用更正或过账 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD33-H/E/A/G/C与[财务规则](../product/finance-rulebook.md)。既有测试方法仅静态定位，本轮未执行，AC-ARCH-DM04/06/07、G1/G2/G3未关闭。
+见[页面规格](../design/pages-03-cost.md) PD33-H/E/A/G/C与[财务规则](../product/finance-rulebook.md)。既有测试方法仅静态定位，本轮未执行，AC-ARCH-DM04/06/07、G1/G2/G3未关闭。
 
 
 ### 第三十四轮 · 财务管理专项验收（候选，未执行）
@@ -464,7 +464,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD34-C | 完整scope/源清单、时区/期间重叠/后到事件/撤权、独立关账及重开，G1未签不启按钮 |
 | PD34-L | P2首发无菜单或可用API；不由内部匹配/报表推导总账 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD34各组。既有测试仅静态定位，本轮未执行；AC-PD-08/09、AC-ARCH-DM06、G1/G2/G3不关闭。
+见[页面规格](../design/pages-04-finance.md) PD34各组。既有测试仅静态定位，本轮未执行；AC-PD-08/09、AC-ARCH-DM06、G1/G2/G3不关闭。
 
 
 ### 第三十五轮 · 利润报表专项验收（候选，未执行）
@@ -477,7 +477,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD35-I | 当前数量非历史金额、转移/在途/批次守恒、跨币及范围授权、无获批计价不展示实际库存价值 |
 | PD35-E | 92日/5000订单/1000SKU、并发3活跃、10单批、5次暂停/step无操作、worker撤权、V194 legacy/blocked/空cohort阻断整期及CSV、双粒度不合计、冻结复算/下载权限 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD35各组及[财务规则](../product/finance-rulebook.md)。既有测试方法只静态定位，本轮未执行；AC-PD-08/11/12及G1/G2/G3不关闭。
+见[页面规格](../design/pages-05-profit.md) PD35各组及[财务规则](../product/finance-rulebook.md)。既有测试方法只静态定位，本轮未执行；AC-PD-08/11/12及G1/G2/G3不关闭。
 
 
 ### 第三十六轮 · 店铺管理专项验收（候选，未执行）
@@ -489,7 +489,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD36-C | 独立开关、cookie/state/allowlist/一次性code、外部交换及验证间撤权/暂停/轮换、method隔离、24h参与/7日角色/独审、V116双revision与全stream旧任务、不回显secret |
 | PD36-A | Seller CONNECTED不推Ads、3–80 profile及同scope重放/错scope拒绝、MOCK/MANUAL不升级、独立撤销/旧任务和秘密隔离 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD36各组。仅静态定位源码及测试文件，未执行实际HTTP/PG18或真实授权；AC-PD-01/05、G2/G3不关闭。
+见[页面规格](../design/pages-06-shops.md) PD36各组。仅静态定位源码及测试文件，未执行实际HTTP/PG18或真实授权；AC-PD-01/05、G2/G3不关闭。
 
 
 ### 第三十七轮 · 商品管理专项验收（候选，未执行）
@@ -502,7 +502,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD37-C | 分类循环及并发、同tenant父/单位、在用引用、正倍率与维度/包装版本、历史数量守恒；政策未签不启用 |
 | PD37-I | 文件/模板/行级范围、预检不写、原子commit与旧摘要/撤权/并发、重复key、恶意文件/公式/跨租户下载及过期 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD37各组。既有测试方法仅静态定位，未执行新测试；AC-PD-01/11、AC-ARCH-DM04及G2/G3不关闭。
+见[页面规格](../design/pages-07-catalog.md) PD37各组。既有测试方法仅静态定位，未执行新测试；AC-PD-01/11、AC-ARCH-DM04及G2/G3不关闭。
 
 
 ### 第三十八轮 · 订单管理专项验收（候选，未执行）
@@ -512,7 +512,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD38-O | 三维状态并存、跨站键集/80字符/1000行上限、未知/空/旧观察、金额字段/PII隔离、24h初窗/末页水位/PAUSED/重复页、授权重授ABA及旧worker；不冒称历史全量或实际利润 |
 | PD38-R | 退款未匹配保留、V34跨事件数量/V35签名原币金额/撤回顺序、V63旧revision、V171/V172独审与数量/包裹唯一、note必填/分仓及处置差异、V99跨版本去重/签名和QC hold、全局原批次容量和真实COGS NULL；无实际库存或会计写入 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD38-O/R。既有测试仅静态定位，未执行；AC-PD-07/11及G1/G2/G3不关闭。
+见[页面规格](../design/pages-08-orders.md) PD38-O/R。既有测试仅静态定位，未执行；AC-PD-07/11及G1/G2/G3不关闭。
 
 
 ### 第三十九轮 · 采购管理专项验收（候选，未执行）
@@ -526,7 +526,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD39-T | 退货可空reference、拒收容量、差异无body/旧快照、索赔永久唯一/独审/关闭不记款、0回执与差异、无二次扣库存 |
 | PD39-PAY | 发票多PO及贷项/部分预付/多发票核销、跨币/超分/重复凭证/撤权/独审、同FIN-P唯一事实、不从PO或CLOSED推已付 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD39各组；现测试仅静态定位，未执行。AC-PD-06、AC-ARCH-DM05及G1/G2/G3不关闭。
+见[页面规格](../design/pages-09-purchasing.md) PD39各组；现测试仅静态定位，未执行。AC-PD-06、AC-ARCH-DM05及G1/G2/G3不关闭。
 
 
 ### 第四十轮 · 库存管理专项验收（候选，未执行）
@@ -542,7 +542,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD40-S | V203唯一历史关联/全局容量、V204签名绑定与重复、旧版本及缺外证实际COGS NULL |
 | PD40-3 | 无配置/公钥不证身份、错仓/重放/乱序、期初期末守恒、外部连接/撤销与独立证据 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD40各组；现测试仅静态定位，未执行。AC-PD-06/07、AC-ARCH-DM04/05及G1/G2/G3不关闭。
+见[页面规格](../design/pages-10-inventory.md) PD40各组；现测试仅静态定位，未执行。AC-PD-06/07、AC-ARCH-DM04/05及G1/G2/G3不关闭。
 
 ### 第四十一轮 · 物流管理专项验收（候选，未执行）
 
@@ -553,7 +553,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD41-B | FBA/FBM混单、拆包和多订单共享费用、错仓/claim/旧密钥、重复签名、失效来源、无真实承运商交付不得标实发；退货与出库及退款分离，不重复扣费；缺PII/金额权限不泄露；无3PL配置禁真实动作 |
 | PD41-C | 同租户重复编码、跨租户不可见、编辑版本冲突、在途引用及停用/恢复、无服务能力不自动选择、连接秘密不得进入DTO/日志、历史不可硬删；N接口未实现前禁操作 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD41；现测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-06/07/08及G1/G2/G3不关闭。
+见[页面规格](../design/pages-11-logistics.md) PD41；现测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-06/07/08及G1/G2/G3不关闭。
 
 ### 第四十二轮 · 广告管理专项验收（候选，未执行）
 
@@ -562,7 +562,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD42-R | Seller已授权/Ads OFF及Profile错scope；同reference规范化重放、变payload409、31/32日期及200/201行、字符/精度/原币/来源/重复行；50/100/500非全集、空与明确0；导入者自审批准/拒绝均403，独审并发重叠整批原子回滚、审核后不可覆盖、撤权/旧预览/报告更正版；本地摘要不证原件，已审仍未验证/未过账 |
 | PD42-A | V36相同key同事实重放、不同key同收费不得自动合并、错站SKU及归因、1/10000/超100%、200/201行、微单位尾差（0.000001及两个50%）、无独审/CAS、撤回重建ABA、历史截断；广告指标零分母/未知/跨币/重叠粒度/延迟归因、先聚合后计算；Ads与Finances同收费只归一次，贷项/税费/期间/未分配余额独立，归因销售不重复计收入，未获证不确认利润，无权字段/导出拒绝 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD42；现测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-05/08及G1/G2/G3不关闭。
+见[页面规格](../design/pages-12-ads.md) PD42；现测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-05/08及G1/G2/G3不关闭。
 
 ### 第四十三轮 · 经营总览专项验收（候选，未执行）
 
@@ -571,7 +571,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD43-D | 0/未知/部分/过期及无观测SKU、最新NULL时间与质量时效；100/101站点，两个店铺同站点码独立、部分授权不泄露计数/金额/CSV；旧报告成功后新失败/不同期间、无ELIGIBLE贡献NULL、历史总订单不作今日销量；RR与跨请求/CSV另取区别；日界/DST、同币/跨币、退款/广告收费排重、期间及增长率零分母、聚合与排行/回钻同scope，未核净利润NULL；空/失败及键盘/移动视图 |
 | PD43-T | ACTIVE含暂缓、ACTIONABLE到期恢复、ALL终态，snoozed交集不重复计；101+完整队列分页、错tenant/actor/filter游标、状态/时间/授权变化后重置；FBA VIEW过滤在分页/统计前，其他源权限不泄露；并发认领、非本人状态变更现风险、15/60/240/1440、DONE/CLEARED边界、重复/撤权/版本ABA，手工scan全租户门禁；统一source去重、审批/原单失效、到期不批准、DONE不解除财务阻断；无统一投影前不称全部我的任务 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD43；测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-01/11及G1/G2/G3不关闭。
+见[页面规格](../design/pages-13-dashboard.md) PD43；测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-01/11及G1/G2/G3不关闭。
 
 ### 第四十四轮 · 运营管理专项验收（候选，未执行）
 
@@ -583,7 +583,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD44-A | 各原域独立maker/checker、全行scope/双仓/字段与专属角色AND、旧digest、重放/拒绝、单Owner等待、投影源漂移、通用DONE与批量批准禁止、无权原单深链及失败不确认利润 |
 | PD44-N | 本人/跨人篡改、接收者有效授权、同源版本重复投递/新版本再开、批量已读范围、撤权后历史和排队抑制、通知失败不回滚业务、时区/免打扰及外部OFF、未读计数同scope、已读不关闭待办 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD44；未执行专项HTTP/PG18/浏览器或并发复现。AC-PD-04/06/11及G1/G2/G3不关闭。
+见[页面规格](../design/pages-14-operations.md) PD44；未执行专项HTTP/PG18/浏览器或并发复现。AC-PD-04/06/11及G1/G2/G3不关闭。
 
 ### 第四十五轮 · 数据管理专项验收（候选，未执行）
 
@@ -596,4 +596,4 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD45-L | 错误码与HTTP分类分离、历史缺失、限流/耗时不伪造、脱敏及跨租户字段授权、同scope导出、保留及重试原任务，不重播请求 |
 | PD45-M | Demo默认OFF/真实库拒seed及LOCAL-非隔离、跨租户/非LOCAL、同key同body/冲突、失败不导入、NOWAIT单页fence、真实/合成分离、公共Pages无认证数据，不自动删污染 |
 
-见[页面规格](../design/navigation-and-page-states.md) PD45；未执行专项HTTP/PG18/多worker/浏览器。AC-PD-05/10/11及G1/G2/G3不关闭。15/15设计覆盖非功能完成或运行验收。
+见[页面规格](../design/pages-15-data.md) PD45；未执行专项HTTP/PG18/多worker/浏览器。AC-PD-05/10/11及G1/G2/G3不关闭。15/15设计覆盖非功能完成或运行验收。

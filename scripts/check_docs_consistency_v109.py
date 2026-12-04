@@ -14,6 +14,23 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGE_CONTRACTS = (
+    ("G01", "系统设置", "pages-01-system.md", 7, 31),
+    ("G02", "实例管理", "pages-02-instance.md", 3, 32),
+    ("G03", "成本核算", "pages-03-cost.md", 5, 33),
+    ("G04", "财务管理", "pages-04-finance.md", 7, 34),
+    ("G05", "利润报表", "pages-05-profit.md", 5, 35),
+    ("G06", "店铺管理", "pages-06-shops.md", 4, 36),
+    ("G07", "商品管理", "pages-07-catalog.md", 5, 37),
+    ("G08", "订单管理", "pages-08-orders.md", 2, 38),
+    ("G09", "采购管理", "pages-09-purchasing.md", 6, 39),
+    ("G10", "库存管理", "pages-10-inventory.md", 8, 40),
+    ("G11", "物流管理", "pages-11-logistics.md", 4, 41),
+    ("G12", "广告管理", "pages-12-ads.md", 2, 42),
+    ("G13", "经营总览", "pages-13-dashboard.md", 2, 43),
+    ("G14", "运营管理", "pages-14-operations.md", 5, 44),
+    ("G15", "数据管理", "pages-15-data.md", 6, 45),
+)
 ACTIVE_FILES = (
     "AGENTS.md",
     "README.md",
@@ -49,7 +66,8 @@ ACTIVE_FILES = (
     "docs/requirements/traceability.md",
     "docs/testing/ci-policy.md",
     "docs/testing/release-readiness-v68.md",
-)
+    "docs/design/page-contract-baseline.md",
+) + tuple("docs/design/" + entry[2] for entry in PAGE_CONTRACTS)
 
 # Markdown's basic inline-link form. We explicitly do not scan code/HTML
 # or remote anchors; on-disk existence is the intended quick gate.
@@ -309,6 +327,42 @@ for folder in sorted((ROOT / "docs").iterdir()):
         rows = "\n".join(line for line in content.splitlines() if line.startswith("|"))
         if f"`{folder.name}/`" not in rows and f"`docs/{folder.name}/`" not in rows:
             errors.append(f"{name}: missing documentation directory role: {folder.name}/")
+
+# PD46: one menu dictionary and exactly one precise contract per candidate page.
+# Counts and title checks are static document consistency, not feature acceptance.
+page_index = load("docs/design/navigation-and-page-states.md")
+menu_rows = re.findall(
+    r"^\| ([A-Z0-9-]+) (/\S+) ([^|\n]+) \| ([^|\n]+)／([^|\n]+) \|",
+    page_index, re.M,
+)
+menu_ids = [row[0] for row in menu_rows]
+if (len(menu_rows) != 71 or len(set(menu_ids)) != 71
+        or len({row[1] for row in menu_rows}) != 71
+        or len({row[4] for row in menu_rows}) != 71
+        or any(not re.fullmatch(r"[\u4e00-\u9fff]{4}", row[4]) for row in menu_rows)
+        or len({row[3] for row in menu_rows}) != 15):
+    errors.append("PD46: candidate page dictionary must contain 71 unique IDs/routes/four-character names and 15 groups")
+if [row[0] for row in menu_rows if "P2" in row[2].split()] != ["FIN-L"]:
+    errors.append("PD46: FIN-L must remain the only P2 exclusion")
+precise_ids = []
+for group, name, filename, count, pd in PAGE_CONTRACTS:
+    path = ROOT / "docs/design" / filename
+    if not path.is_file():
+        errors.append(f"PD46: missing module contract {filename}")
+        continue
+    content = path.read_text(encoding="utf-8")
+    actual = re.findall(r"^### ([A-Z0-9-]+) ([^\n（]+)（(PD\d+-[^）]+)）\s*$", content, re.M)
+    expected = {(row[0], row[4]) for row in menu_rows if row[3] == name}
+    if (len(actual) != count or len(expected) != count
+            or {(pid, label.strip()) for pid, label, _ in actual} != expected
+            or any(not code.startswith(f"PD{pd}-") for _, _, code in actual)
+            or f"[{name}]({filename})" not in page_index):
+        errors.append(f"PD46: {group} menu/contract/index mismatch")
+    precise_ids.extend(pid for pid, _, _ in actual)
+if sorted(precise_ids) != sorted(menu_ids):
+    errors.append("PD46: precise contracts must cover each candidate page exactly once")
+if re.search(r"^### [A-Z0-9-]+ [^\n（]+（PD(?:3[1-9]|4[0-5])-[^）]+）", page_index, re.M):
+    errors.append("PD46: do not duplicate precise page bodies in the index")
 
 if errors:
     for error in errors:

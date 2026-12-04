@@ -477,60 +477,22 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 
 | 缺口ID | 范围（唯一pageId） | 优先/约束 | 核心待核与待建 | 最小验收重点 |
 |---|---|---|---|---|
-| PD30-G01 | 系统设置：SYS-M、SYS-R、SYS-S、SYS-P、SYS-C、SYS-A、SYS-E | DESIGN_DRAFTED；运行/签收OPEN；P0身份授权优先 | 旧Owner/单店邀请；已有账号加入、多店grant、自定义RBAC、字段/用途、版本及撤权、审计/证据目录、个人会话 | 逐授权正反例、旧grant迁移不扩权、最后Owner/独审/文件下载；AC-PD-01～04、AC-ARCH-M03～08 |
-| PD30-G02 | 实例管理：INST-T、INST-H、INST-B | DESIGN_DRAFTED；运行/签收OPEN；P0安全与部署 | 目录缺独立read码、实例身份及首Owner/暂停/恢复、最小健康投影、隔离备份恢复；未批准不增加权限 | 实例无业务权、Owner无实例权、停用竞态、错误恢复目标；AC-PD-01、AC-ARCH-DM08 |
-| PD30-G03 | 成本核算：COST-H、COST-E、COST-A、COST-G、COST-C | DESIGN_DRAFTED；运行/签收OPEN；P0财务 | 真实原币费用/归属、分摊守恒、批次与退款COGS、通用更正；DEC-06/07/08未签 | 重叠费用、缺失证据、错币、分摊/回转/审计不可重复；AC-PD-07/08、AC-ARCH-DM04/06/07 |
-| PD30-G04 | 财务管理：FIN-T、FIN-R、FIN-P、FIN-B、FIN-X、FIN-C、FIN-L | DESIGN_DRAFTED；运行/签收OPEN；P0/P1；P2 FIN-L排除 | 结算/真实收付/PingPong/FX、应收应付及关账；会计总账不进入首发 | 资金归属、跨站错币、未签政策不确认利润/关账；AC-PD-08/09、AC-ARCH-DM06 |
-| PD30-G05 | 利润报表：PROF、PROF-D、PROF-P、PROF-I、PROF-E | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 全期冻结/覆盖、订单SKU维度、库存计价及导出授权；actual profit null | 原币、完整cohort、未知/遮罩、导出重验；AC-PD-08/11/12 |
-| PD30-G06 | 店铺管理：SHOP、SHOP-M、SHOP-C、SHOP-A | DESIGN_DRAFTED；运行/签收OPEN；P0 | 店铺/站点生命周期、多店分页、Seller/Ads独立授权版本和完整合法站点 | 撤权及旧job、错误scope、Seller成功≠Ads成功；AC-PD-01/05 |
-| PD30-G07 | 商品管理：CAT-P、CAT-L、CAT-M、CAT-C、CAT-I | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 共享SKU/映射有效期、全量分页、分类单位、通用导入 | 同SKU跨店、历史区间重叠、未知字段、导入冲突；AC-PD-01/11、AC-ARCH-DM04 |
-| PD30-G08 | 订单管理：ORD、ORD-R | DESIGN_DRAFTED；运行/签收OPEN；P0 | 三维状态/金额字段投影、全量订单/退款行、真实履约与退款成本证据 | 已发货且部分退款、PII拒绝、退货不自动回转；AC-PD-07/11 |
-| PD30-G09 | 采购管理：PO-S、PO-P、PO-O、PO-R、PO-T、PO-PAY | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 跨仓/供应商授权、草稿审批、分批质检及争议/付款、发票实体 | 收货数量、独审、重复付款/超收及退货；AC-PD-06、AC-ARCH-DM05 |
-| PD30-G10 | 库存管理：INV-F、INV-W、INV-B、INV-L、INV-M、INV-A、INV-S、INV-3 | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | FBA观测与3PL实物分离，批次/仓复合约束、可售/调拨/盘点及3PL合同 | 旧NULL仓不回填、重复计量、并发超扣、错仓；AC-PD-06/07、AC-ARCH-DM04/05 |
-| PD30-G11 | 物流管理：LOG-F、LOG-H、LOG-B、LOG-C | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 货件与采购/仓关联、海运费用/尾程配送及承运商生命周期，3PL未定 | 在途与实收区别、签名不等于实物、FBA/FBM费用不串；AC-PD-06/07 |
-| PD30-G12 | 广告管理：ADS-R、ADS-A | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 独立Ads授权、实际收费/归因、完整绩效和版本，现本地观察非账单 | 重叠报告、零分母、来源与扣费不双计；AC-PD-05/08 |
-| PD30-G13 | 经营总览：DASH、DASH-T | DESIGN_DRAFTED；运行/签收OPEN；P0 | 授权多店/时段汇总、趋势及待办投影，不以有限列表求和 | 未知与0、未授权统计、同scope回钻；AC-PD-01/11 |
-| PD30-G14 | 运营管理：OPS-R、OPS-E、OPS-C、OPS-A、OPS-N | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 补货承诺防重、全租户scan与局部权限、版本/专项审批、通知投影 | 旧规则/部分scope不清除全局finding、独审、通知撤权；AC-PD-04/06/11 |
-| PD30-G15 | 数据管理：DATA-S、DATA-T、DATA-B、DATA-I、DATA-L、DEMO | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 30分钟持久调度、独立历史水位、retry/cancel、导入/日志与合成隔离 | 重启/429/旧授权/末页水位、文件扫描、真实库拒绝seed；AC-PD-05/10/11 |
+| [PD30-G01](../design/pages-01-system.md) | 系统设置：SYS-M、SYS-R、SYS-S、SYS-P、SYS-C、SYS-A、SYS-E | DESIGN_DRAFTED；运行/签收OPEN；P0身份授权优先 | 旧Owner/单店邀请；已有账号加入、多店grant、自定义RBAC、字段/用途、版本及撤权、审计/证据目录、个人会话 | 逐授权正反例、旧grant迁移不扩权、最后Owner/独审/文件下载；AC-PD-01～04、AC-ARCH-M03～08 |
+| [PD30-G02](../design/pages-02-instance.md) | 实例管理：INST-T、INST-H、INST-B | DESIGN_DRAFTED；运行/签收OPEN；P0安全与部署 | 目录缺独立read码、实例身份及首Owner/暂停/恢复、最小健康投影、隔离备份恢复；未批准不增加权限 | 实例无业务权、Owner无实例权、停用竞态、错误恢复目标；AC-PD-01、AC-ARCH-DM08 |
+| [PD30-G03](../design/pages-03-cost.md) | 成本核算：COST-H、COST-E、COST-A、COST-G、COST-C | DESIGN_DRAFTED；运行/签收OPEN；P0财务 | 真实原币费用/归属、分摊守恒、批次与退款COGS、通用更正；DEC-06/07/08未签 | 重叠费用、缺失证据、错币、分摊/回转/审计不可重复；AC-PD-07/08、AC-ARCH-DM04/06/07 |
+| [PD30-G04](../design/pages-04-finance.md) | 财务管理：FIN-T、FIN-R、FIN-P、FIN-B、FIN-X、FIN-C、FIN-L | DESIGN_DRAFTED；运行/签收OPEN；P0/P1；P2 FIN-L排除 | 结算/真实收付/PingPong/FX、应收应付及关账；会计总账不进入首发 | 资金归属、跨站错币、未签政策不确认利润/关账；AC-PD-08/09、AC-ARCH-DM06 |
+| [PD30-G05](../design/pages-05-profit.md) | 利润报表：PROF、PROF-D、PROF-P、PROF-I、PROF-E | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 全期冻结/覆盖、订单SKU维度、库存计价及导出授权；actual profit null | 原币、完整cohort、未知/遮罩、导出重验；AC-PD-08/11/12 |
+| [PD30-G06](../design/pages-06-shops.md) | 店铺管理：SHOP、SHOP-M、SHOP-C、SHOP-A | DESIGN_DRAFTED；运行/签收OPEN；P0 | 店铺/站点生命周期、多店分页、Seller/Ads独立授权版本和完整合法站点 | 撤权及旧job、错误scope、Seller成功≠Ads成功；AC-PD-01/05 |
+| [PD30-G07](../design/pages-07-catalog.md) | 商品管理：CAT-P、CAT-L、CAT-M、CAT-C、CAT-I | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 共享SKU/映射有效期、全量分页、分类单位、通用导入 | 同SKU跨店、历史区间重叠、未知字段、导入冲突；AC-PD-01/11、AC-ARCH-DM04 |
+| [PD30-G08](../design/pages-08-orders.md) | 订单管理：ORD、ORD-R | DESIGN_DRAFTED；运行/签收OPEN；P0 | 三维状态/金额字段投影、全量订单/退款行、真实履约与退款成本证据 | 已发货且部分退款、PII拒绝、退货不自动回转；AC-PD-07/11 |
+| [PD30-G09](../design/pages-09-purchasing.md) | 采购管理：PO-S、PO-P、PO-O、PO-R、PO-T、PO-PAY | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 跨仓/供应商授权、草稿审批、分批质检及争议/付款、发票实体 | 收货数量、独审、重复付款/超收及退货；AC-PD-06、AC-ARCH-DM05 |
+| [PD30-G10](../design/pages-10-inventory.md) | 库存管理：INV-F、INV-W、INV-B、INV-L、INV-M、INV-A、INV-S、INV-3 | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | FBA观测与3PL实物分离，批次/仓复合约束、可售/调拨/盘点及3PL合同 | 旧NULL仓不回填、重复计量、并发超扣、错仓；AC-PD-06/07、AC-ARCH-DM04/05 |
+| [PD30-G11](../design/pages-11-logistics.md) | 物流管理：LOG-F、LOG-H、LOG-B、LOG-C | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 货件与采购/仓关联、海运费用/尾程配送及承运商生命周期，3PL未定 | 在途与实收区别、签名不等于实物、FBA/FBM费用不串；AC-PD-06/07 |
+| [PD30-G12](../design/pages-12-ads.md) | 广告管理：ADS-R、ADS-A | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 独立Ads授权、实际收费/归因、完整绩效和版本，现本地观察非账单 | 重叠报告、零分母、来源与扣费不双计；AC-PD-05/08 |
+| [PD30-G13](../design/pages-13-dashboard.md) | 经营总览：DASH、DASH-T | DESIGN_DRAFTED；运行/签收OPEN；P0 | 授权多店/时段汇总、趋势及待办投影，不以有限列表求和 | 未知与0、未授权统计、同scope回钻；AC-PD-01/11 |
+| [PD30-G14](../design/pages-14-operations.md) | 运营管理：OPS-R、OPS-E、OPS-C、OPS-A、OPS-N | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 补货承诺防重、全租户scan与局部权限、版本/专项审批、通知投影 | 旧规则/部分scope不清除全局finding、独审、通知撤权；AC-PD-04/06/11 |
+| [PD30-G15](../design/pages-15-data.md) | 数据管理：DATA-S、DATA-T、DATA-B、DATA-I、DATA-L、DEMO | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 30分钟持久调度、独立历史水位、retry/cancel、导入/日志与合成隔离 | 重启/429/旧授权/末页水位、文件扫描、真实库拒绝seed；AC-PD-05/10/11 |
 
 状态：G01～G15精确候选合同已细化（DESIGN_DRAFTED，运行/签收OPEN），71/71候选页含P2排除；C01～05仅静态子项通过。后续按现行计划执行文档治理及一致性复核，不直接原型/重构。用户未批准实例目录新增权限，不默认授instance.tenant_read；库存计价/FX/分摊、3PL/PingPong、独立审核和真实授权仍由决策/外部证据关闭。文档治理先保留既有规范与历史不可变快照，不盲删代码、迁移或证据；原型前必须完成矛盾复核与维护者签收。真实OAuth/出站/写入OFF、R0 BLOCKED/R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
 
-
-第三十一轮 PD30-G01：7页逐动作合同及实际Service/关键迁移/既有测试锚点见[页面规格](../design/navigation-and-page-states.md) PD31-M/R/S/P/C/A/E。设计细化1/15组，运行关闭0/15；明确现有Owner回退与候选上下文拒绝、默认Owner邀请、单店投影/已有账号加入、角色与会话注册、配置/审计/证据目录，证据保留期实际>now+1day、容量阈值及无删除状态。待G2/维护者批准、精确HTTP/SQL/FK/运行正反例，不扩大现权限。G02为下一组。
-
-
-第三十二轮 PD30-G02：3页逐动作候选、现有bootstrap/健康/V68/V141边界见[页面规格](../design/navigation-and-page-states.md) PD32-T/H/B；累计设计2/15、运行关闭0/15。首Owner现有邀请不能由无membership实例操作者直接复用；实例目录及备份读取/恢复独立审批待批；私有Actuator非实例API，合成restore非真实PITR。恢复旧版本凭据/worker需隔离与撤销；实际本机及共享数据库、备份、监控、权限/DDL未验证。G03下一组。
-
-
-第三十三轮 PD30-G03：5页逐动作候选见[页面规格](../design/navigation-and-page-states.md) PD33-H/E/A/G/C；累计设计3/15（15/71页）、运行关闭0/15。V19历史500、V91八类正数站点原币/批量20、V92每源单活动方案及V112互斥、V252局部防租户回退、V246六位累计前缀算术、退款COGS和通用更正未核/未实施边界，修正活动多批次与费用范围歧义。不选择DEC-06/07/08，实际HTTP/PG18及真实第三方财务证据/独审待核；G04下一组。
-
-
-第三十四轮 PD30-G04：7页规格（含FIN-L P2排除）见[页面规格](../design/navigation-and-page-states.md) PD34-T/R/P/B/X/C/L；累计设计4/15（22/71页含P2）、运行关闭0/15。V21 sourceType必填/来源分离、V273五类tuple/双SHA及独审、V30结算92日及直接link期间复验缺口、V57/58 CSV/同币人工审核、FX parser/DB精度差异；应收、PingPong、历史FX及正式关账未实施，真实资金/政策/HTTP/PG18待核。G05下一组。
-
-
-第三十五轮 PD30-G05：五页精确合同见[页面规格](../design/navigation-and-page-states.md) PD35-O/D/P/I/E，累计设计5/15（27/71页含P2）、运行关闭0/15；V33贡献、V188实时未核成本叠层、30订单即时页/ORDER CSV、V64冻结5000订单/1000 SKU、V194非空完整才出整期与CSV、step/重试实际及并发活跃/worker撤权风险，年度/库存估值待实现。真实财务/HTTP/PG18及政策待核，G06下一组。
-
-
-第三十六轮 PD30-G06：四页见[页面规格](../design/navigation-and-page-states.md) PD36-S/M/C/A，累计设计6/15（31/71页含P2）、运行关闭0/15。Owner店铺目录/站点100及UNCONFIGURED添加、tenant内Seller唯一、OAuth claim/verify后最终提交重验及public method缺口、V116报告双revision/旧worker、角色独立、Ads NOT_AUTHORIZED；实际并发/HTTP/PG18与外部能力、跨租户归属待核。G07下一组。
-
-
-第三十七轮 PD30-G07：五页见[页面规格](../design/navigation-and-page-states.md) PD37-P/L/M/C/I，累计设计7/15（36/71页含P2）、运行关闭0/15。SKU/Listing分页差异、归档仅active mapping/无CAS、V2历史区间与OrderCost唯一候选、ASIN NULL/未知源时间更新/同Seller重授fence、分类单位及原子导入候选；运行HTTP/PG18、外部授权、单位精度及文件政策未核。G08下一组。
-
-
-第三十八轮 PD30-G08：两页见[页面规格](../design/navigation-and-page-states.md) PD38-O/R，累计设计8/15（38/71页含P2）、运行关闭0/15。订单三状态、金额投影、初窗/水位/观察与授权ABA、V34/V35/V63/V171/V172/V173–175证据链、V121/V99防重、退货仓/处置差异及实际COGS未核；HTTP/PG18与外部证据仍待验证。G09下一组。
-
-
-第三十九轮 PD30-G09：六页见[页面规格](../design/navigation-and-page-states.md) PD39-S/P/O/R/T/PAY，累计设计9/15（44/71页含P2）、运行关闭0/15。供应商绩效/报价与补货、PO及收货幂等/审批取消/ASN承诺风险、V46与legacy QC分离、退货及索赔、付款发票复用FIN-P；HTTP/PG18、实际外证与政策仍待核。G10下一组。
-
-
-第四十轮 PD30-G10：八页见[页面规格](../design/navigation-and-page-states.md) PD40-F/W/B/L/M/A/S/3，累计设计10/15（52/71页含P2）、运行关闭0/15。FBA最新行/来源，仓/货位/分件、库存账簿0/搜索、拣货/直接COUNT与独审/即时转移及回执、预警、V203/204及3PL候选；真实外证、计价/在途政策及HTTP/PG18待核。G11下一组。
-
-第四十一轮 PD30-G11：四页见[页面规格](../design/navigation-and-page-states.md) PD41-F/H/B/C；累计设计11/15（56/71页含P2），运行关闭0/15。发运未强制全行确认、有限收货/在途/差异查询、V75整体行关联、异常工作台并发、V92非航段计价、V204非实发证明及真实3PL/承运目录缺口；PD41专项运行及维护者签收OPEN，下一组G12广告管理。
-
-第四十二轮 PD30-G12：两页见[页面规格](../design/navigation-and-page-states.md) PD42-R/A，累计设计12/15（58/71页含P2），运行关闭0/15。V64有限查询/规范化SHA/重叠及版本；V36 sourceKey、租户SKU、舍入、独审/CAS/ABA；绩效窗口/同口径比率及跨来源实际收费排重未核。PD42专项与维护者签收OPEN，下一组G13经营总览。
-
-第四十三轮 PD30-G13：两页见[页面规格](../design/navigation-and-page-states.md) PD43-D/T，累计设计13/15（60/71页含P2），运行关闭0/15。V89全租户质量/时段与店铺缺口、最新报告/固定质量/CSV另取；V95实时队列、snoozed交集、责任人/版本及统一待办未建；PD43专项与维护者签收OPEN，下一组G14运营管理。
-
-第四十四轮 PD30-G14：五页见[页面规格](../design/navigation-and-page-states.md) PD44-R/E/C/A/N，累计设计14/15（65/71页含P2），运行关闭0/15。补货跨观测/人工PO承诺防重、需求/报价覆盖、scan CLEARED与DONE抑制/截断、规则版本与调度、原域审批/通知投影缺口；PD44专项与维护者签收OPEN，下一组G15数据管理。
-
-第四十五轮 PD30-G15：六页见[页面规格](../design/navigation-and-page-states.md) PD45-S/T/B/I/L/M，累计设计15/15（71/71页含P2），运行关闭0/15。轮询非周期、start/retry差异、Reports双revision与部分提交、监控摘要/截断、回补/通用导入/安全日志、Demo同库隔离缺口；专项与维护者签收OPEN，下一动作核精确CI后文档治理及一致性复核。
+第四十六轮治理：上表15组直接链接精确合同；原第31–45轮逐轮总结及历史阶段进度见[不可变RTM原文](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/requirements/traceability.md)，不在现行矩阵重复。71/71候选覆盖含FIN-L P2排除、运行关闭0/15、签收OPEN；不改变任何FR/权限/验收ID。下一动作见现行计划。
