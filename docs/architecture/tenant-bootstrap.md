@@ -162,3 +162,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 17. 第十八轮财务权限候选
 
 [API-003](api-endpoint-inventory.md)424/477候选，90码不变；索引补录2个真实POST，非新功能。finance.read不隐含field.funds_read、cost.read/field.cost_read、evidence.read或order.read/field.pii_read；聚合/分配/链接需完整同grant范围或批准投影，未知敏感字段默认拒绝。finance.import/reconcile/submit/review/reopen与cost.write/allocate/submit/review/correct及settings.configure分离，分类草稿与政策激活分开；独立reviewer约束按源review、分类review（不同申请人/草稿创建者）、item allocation（不同maker）保留，事件匹配/账单关联/广告分配独立审核为候选缺口。Reports真实Seller授权及role/grant revision、用户任务委托另核，不由数据权限推导；任何内部审批不授银行核证、实际付款或过账。未实施。
+
+## 18. 第十九轮证据链与角色审核候选
+
+[API-003](api-endpoint-inventory.md)477/477已索引候选，90码不变，仍需全量校验及维护者批准。证据.read/upload/manage/review/approve/download按独立动作及完整源集合、仓/站点/签发主体/公钥/文件用途授权，evidence.download不隐含且本轮托管无下载端点，无删除权限；容量tenant全范围、metadata持久审计。费用诊断同时检查finance/cost字段与全部冲突集合。退货checker不同maker及V34/V35作者，QC checker不同QC maker/importer，托管checker不同submitter/importer/registrar，retention reviewer不同uploader/proposer，key verifier不同issuer/registrar。保留现SECURITY_REVIEWER+Owner及Seller账户范围，role.grant/revoke仅候选额外门禁，独立role证据请求及审核、紧急撤销不受旧grant有效期限制；不得凭新IAM授Amazon角色或启用真实OAuth。未实施。

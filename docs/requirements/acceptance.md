@@ -337,3 +337,20 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-F10 | Reports凭证/角色版本撤销/旧lease/重启主体变更、partialScan空异常、无字段权限聚合；失败封闭，不解锁G1/实际净利润 |
 
 [API-003](../architecture/api-endpoint-inventory.md)57项候选及代表测试入口静态审查；旧索引漏录已补2条，全量重新扫描及Spring mapping待核；新增验收未执行，AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十九轮 · 费用证据、退款与外部角色验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-X01 | 费用冲突集合部分无权、同结算行/跨源同键、V102历史捕获缺失、审计重复；拒绝或HOLD，未匹配非无重复 |
+| AC-ARCH-X02 | 期间/币/归属维度重复扣减、样本截断、缺费用类别或外部原件；原币及唯一来源、UNKNOWN非0，无实际费用确认 |
+| AC-ARCH-X03 | V171旧claim、包裹跨仓/重复/超总数量、maker或V34/V35作者自审；拒绝，不写库存/COGS |
+| AC-ARCH-X04 | V1/V2跨协议重复回执、旧key/错scope/签名内容改变、差异与QC三主体冲突；拒绝或quarantine hold，不认物理收货 |
+| AC-ARCH-X05 | key possession过期/重复/限频/自证/撤销；不通过或KEY_POSSESSION_ONLY，不授机构身份 |
+| AC-ARCH-X06 | 托管dossier旧出库/自审，原件错SHA/类型/AV/重复，scope前置及提交撤权；拒绝或仅本地一致，无COGS |
+| AC-ARCH-X07 | metadata未授权、容量局部范围、保留提案/审核冲突、到期或legal hold释放请求；拒绝或审计保留，不删不下载 |
+| AC-ARCH-X08 | issuer key撤销/签名漂移、离线PKIX/CRL过期及非授权信任锚；技术就绪不等于外部身份/接货/平台履约 |
+| AC-ARCH-X09 | Orders/Finances请求人与审核人相同、缺SECURITY_REVIEWER、grant变更/7日过期、紧急revoke并发；拒绝/STALE/撤销，不自动授权 |
+| AC-ARCH-X10 | 全量索引含全限定映射、同文件多类、隐式/过滤器入口边界，候选词典/同grant/字段/独审复查；静态完成不冒称运行时授权 |
+
+[API-003](../architecture/api-endpoint-inventory.md)53项静态核查，新增候选未执行；AC-ARCH-01–05仍NOT_VERIFIED。 

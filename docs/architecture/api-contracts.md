@@ -264,3 +264,7 @@
 ## PRODUCT-DESIGN-01 · 第十八轮财务核心合同
 
 [API-003](api-endpoint-inventory.md)57项候选（55原待核+2全限定@PostMapping漏录），现424/477、53原索引待核，477为已知下限。源交易/原始报告/本地账单/银行核证分层，不把三者相加；分类仅完整同币叶子守恒预览，未知非0；订单分配按版本独立审核，广告basisPoints≤10000但仍UNVERIFIED。报告三源净额一致不足以证明订单引用、方向、叶子、唯一归属；分类映射草稿/审批回执非激活。账单link只LIVE同币唯一，候选期间/真实结算归属及独立更正。Reports job保留grant/role revision及lease栅栏，补执行人委托。90码不变，G1/DEC、realizedNetProfit=null、NO-GO不变；候选未运行验证。
+
+## PRODUCT-DESIGN-01 · 第十九轮证据与角色合同
+
+[API-003](api-endpoint-inventory.md)53项补候选，现静态索引477/477、原待核标记0（全量重新扫描待办）。费用源/结算行身份、唯一独审和V102原始捕获仅本地支持；缺历史捕获不补造，潜在冲突不等于实扣重复。退货claim/包裹/签名V1/V2/QC/一次性key possession分层，不能据签名写库存或COGS。托管dossier→私有原件SHA/AV→公钥签名→部署离线PKIX/CRL均不认证真实外部身份；legal hold不删不导出。Orders/Finances角色申请、独审及紧急撤销分开，7日角色证据不授Amazon角色，保留现SECURITY_REVIEWER。90码不变，候选未实施，真实净利润null。
