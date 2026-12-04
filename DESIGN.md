@@ -165,9 +165,9 @@ the legacy Vite and public static Pages visuals remain separate.
 维护者反馈 `/core`、`/catalog`、`/orders` 内容相同。源码确认 Owner core/catalog 默认 listings，同一 CoreWorkspace 在无站点时重复挂载 SellerSetup。`c53cf8f726311011b56e5e3a13909e50d26aad87` 独立 Owner CoreSetupWorkspace（站点目录/店铺配置/审计/隔离Mock工具），专属 catalog/orders/inventory 不再挂载配置/跨模块tab，按需加载原有表与业务工具，正式订单同步仅订单页，空站点独立标题和配置CTA，Staff原受限core本地tab保留。后端/API/权限/依赖/财务门禁未变。`511f686e69be476fe590722af8e6e2c438fc682d` 补prod/dev同一会话空库菜单真实点击、内容互斥、配置CTA；原有测试迁到相应业务路由、保留实际表格/来源/同步等正反例。前序 [#47212179277](https://github.com/kunlong-luo/merchivra/actions/runs/47212179277)、[#47212346702](https://github.com/kunlong-luo/merchivra/actions/runs/47212346702) 均在inventory断言失败，核对FbaInboundPanel/ReplenishmentWorkspace仍合法使用core-tools CSS类，非配置区重复；修复专属data-setup-tools选择器。最新精确 `bb59da1104e839d52db9cb76f39daf68df72d27e` [快CI #47212497269](https://github.com/kunlong-luo/merchivra/actions/runs/47212497269) in_progress（终态待核）（完整PG18按快CI跳过），[Chromium #47212496705](https://github.com/kunlong-luo/merchivra/actions/runs/47212496705) in_progress（终态待核）。前轮导航精确 1082885880f5c74ab418993663ffbc2d77085a94 [Chromium #47125399850](https://github.com/kunlong-luo/merchivra/actions/runs/47125399850) SUCCESS、纯文档 #47125800400 SUCCESS。新页面仍需精确回归和维护者本机核对，不提前VERIFIED；下一动作核实CI，处理实际失败，再继续采购草稿/财务按需录入。
 Owner 的核心业务数据负责基础资料，不再复制商品目录；独立订单、商品、FBA页面只展示本模块专有业务及来源提示。无站点仅展示本模块引导和跳转，不复制配置表单。公共CSS类不能作为业务模块唯一识别标记。Staff权限及本地tab保持。
 
-## UI-PROTOTYPE-01 · 设计系统与高保真原型工作基线（候选，尚未出图/签收）
+## UI-PROTOTYPE-01 · 设计系统与高保真原型工作基线（DS-01 初稿待评审）
 
-本节定义首批实际设计交付的约束，不声称已制作原型、已修改运行CSS或视觉已验收。以已批准产品范围及既有A+B方向作为起点，首批必须产出可查看的实际设计稿/可交互合成原型，禁止只用另一轮长文档冒充设计交付。
+首批设计成果见 [DS-01 v0.1 高保真原型](docs/design/prototypes/ds-01/merchivra-ds-01.html)和[评审证据](docs/design/prototypes/ds-01/evidence.md)。统一 token 候选采用冷灰画布 #F2F5F9、白色表面、深蓝导航 #14283F、主操作蓝 #224FC3，系统 CJK 字体与等宽数字，间距 4/8/12/16/24/32 px，圆角 6/10/16 px，桌面表格行高 56 px。以桌面 Web 为主，在同一页面复核窄屏布局。生产 CSS 迁移以视觉签收为前提。
 
 ### 现有组件与token审查
 

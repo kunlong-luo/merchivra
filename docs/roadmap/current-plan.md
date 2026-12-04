@@ -8,19 +8,19 @@
 
 ## PRODUCT-DESIGN-01 · 产品与架构文档优先（维护者 2026-12-04）
 
-当前优先项 **IMPLEMENTED_PENDING_VERIFICATION（维护者范围签收已取得，批准记录待精确CI）**。正式多租户、多用户、多店铺和权限；高保真原型准入已批准，原型未签收。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
+产品范围与原型准入文档 **VERIFIED（仅该文档子任务）**。正式多租户、多用户、多店铺和权限；高保真原型准入已批准，原型未签收。暂停新增业务及UI局部补丁；UI-QUALITY-01、SEC-PASSWORD-01保留原状态，CFG-06未领取；V291财务主任务仍BLOCKED，真实门禁不变。
 
 交付：[PRD](../requirements/mvp.md)、[FR](../requirements/functional.md) 14经营模块/74项唯一需求、[架构](../architecture/overview.md)、[模块](../architecture/modules.md)、[概念数据模型](../architecture/data-model.md)、[物理数据约束](../architecture/physical-data-design.md)、[IAM](../architecture/tenant-bootstrap.md)、[权限执行](../security/tenant-enforcement.md)、[流程](../product/core-flows.md)、[非功能](../requirements/nonfunctional.md)、[QA](../requirements/acceptance.md)、[RTM](../requirements/traceability.md)、[页面总纲及模块精确合同](../design/navigation-and-page-states.md)、[API-003](../architecture/api-endpoint-inventory.md)。当前候选71页（含FIN-L P2排除）、15组、90权限、477静态端点；非实现或签收。AC-ARCH-01～05及DM02～08未验、AC-PD未运行。历史第1～45轮的精确CI、原始阶段进度及各项缺口见[治理前计划快照](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/roadmap/current-plan.md)；不复制流水账。第四十五轮精确 `9870f63cfdb17555dc3b27c053dbe2b310885e57` [CI #47303492393](https://github.com/kunlong-luo/merchivra/actions/runs/47303492393) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED）。
 
-第四十七轮[精确产品范围基线 50e991d04311](https://github.com/kunlong-luo/merchivra/tree/50e991d043112a0b5c2644cee6c851efc1d03091)、[CI #47306933342](https://github.com/kunlong-luo/merchivra/actions/runs/47306933342) SUCCESS（Java/Next/Compose PASS、完整PG18 SKIPPED）。第四十八轮维护者已明确签收产品功能范围及统一设计系统、高保真原型准入（DEC-PD-02，64/9/1 FR、62/8/1页）；PD47-C04部分、运行0/15、全部未签财务/安全/外部政策保持OPEN。精确提交 `docs: record product scope approval and prototype entry` 待CI。唯一下一动作：核本提交精确CI后关闭PRODUCT-DESIGN-01的产品范围/原型准入文档子任务，领取UI-PROTOTYPE-01/DS-01实际视觉规范板、App shell/组件样板及DASH/ORD/PO-O/PROF四页高保真初稿；不是继续增加功能规格轮次。原型另签前不正式重构，不解除真实门禁。 详见[RTM PD47](../requirements/traceability.md)与[DEC-PD-02](../governance/decision-register.md)。
+DEC-PD-02 准入文档精确提交 `acf3dece201f7caf3896a6328b77ab5045c958a5` [CI #47308356315](https://github.com/kunlong-luo/merchivra/actions/runs/47308356315) SUCCESS（Java/Next/Compose PASS、完整 PG18 SKIPPED）。范围签收 64/9/1 FR、62/8/1 页；PD47-C04 部分、运行 0/15、未签财务/安全/外部政策保持 OPEN。详见[RTM PD47](../requirements/traceability.md)与[DEC-PD-02](../governance/decision-register.md)。
 
-## UI-PROTOTYPE-01 · 统一设计系统与高保真原型（范围已批准，待上轮精确CI领取）
+## UI-PROTOTYPE-01 · 统一设计系统与高保真原型（DS-01 原型待评审）
 
 以[DESIGN](../../DESIGN.md)首批设计产物约束及[15组页面合同](../design/navigation-and-page-states.md)为输入。实际交付可打开、可审查设计稿/隔离合成交互原型及评审证据，不另建无实际产物的设计报告；不强制使用付费原型工具。不修改认证ERP、生产路由/CSS、业务API、DDL、权限或开关。单任务闭环，以下依次领取：
 
 | ID | 任务与验收出口 | 当前状态 |
 |---|---|---|
-| DS-01 | 统一视觉规范板与经营/实例壳、组件样板；DASH/ORD/PO-O/PROF四个代表页实际高保真初稿，明确合成数据、权限与未知状态，桌面/移动样例；可查看产物和评审反馈，不以新文档代替出图 | QUEUED（先核本轮精确CI） |
+| DS-01 | 统一视觉规范板与经营/实例壳、组件样板；DASH/ORD/PO-O/PROF四个代表页实际高保真初稿，明确合成数据、权限与未知状态，桌面/移动样例；可查看产物和评审反馈，不以新文档代替出图 | IMPLEMENTED_PENDING_VERIFICATION，见[原型与评审证据](../design/prototypes/ds-01/evidence.md) |
 | DS-02 | 按DS-01实际评审统一tokens/组件及交互；维护者确认设计方向、导航/密度/状态/可达性，再批量扩展 | QUEUED |
 | DS-03 | P0核心页面原型全量62页（含DS-01四页，逐页按PD/FR验证），权限/状态/回钻/流程、桌面窄屏及中英样例；分组交付，每页一次，非真实API | QUEUED |
 | DS-04 | P1八独立页及混合页P1子功能的设计、正式实施顺序后于P0；P2 FIN-L隐藏不制作可用会计过账；整体验收与重复页面检查 | QUEUED |

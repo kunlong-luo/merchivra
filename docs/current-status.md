@@ -1,12 +1,13 @@
 # Merchivra · 当前事实与验收状态
 
-**CURRENT · 2026-12-04 · PRODUCT-DESIGN-01 文档治理；V291 R0 真实库认证及外部材料阻塞。** 这是当前快照，不是版本流水账。每次开工先核对实际 main HEAD 与 Actions；本页可能滞后于正在运行的 CI。任务顺序仅看 [current-plan.md](roadmap/current-plan.md)。
+**CURRENT · 2026-12-04 · UI-PROTOTYPE-01 / DS-01 原型评审；V291 R0 真实库认证及外部材料阻塞。** 这是当前快照，不是版本流水账。每次开工先核对实际 main HEAD 与 Actions；本页可能滞后于正在运行的 CI。任务顺序仅看 [current-plan.md](roadmap/current-plan.md)。
 
 ## 配置维护交接
 
 - REPO-HYGIENE-01 VERIFIED (synthetic)：精确 `61af03c8296938f69d5e8abe9b3480bc1e0eb455` [CI #47257606930](https://github.com/kunlong-luo/merchivra/actions/runs/47257606930) SUCCESS，Java/Next/Compose PASS，PG18 SKIPPED；原日志34文档/765链接、36忽略/23必留/0错误跟踪、V122/CFG-04C/V68/V137及两套Compose检查通过。旧失败及边界见[GOV-001](governance/document-control.md)；未独立验实际Docker上下文或本机文件。恢复PRODUCT-DESIGN-01。
 
-- PRODUCT-DESIGN-01 IMPLEMENTED_PENDING_VERIFICATION（范围签收已取得，仅待本轮文档CI）：第四十七轮[精确产品范围基线 50e991d04311](https://github.com/kunlong-luo/merchivra/tree/50e991d043112a0b5c2644cee6c851efc1d03091)、[CI #47306933342](https://github.com/kunlong-luo/merchivra/actions/runs/47306933342) SUCCESS（Java/Next/Compose PASS、完整PG18 SKIPPED）。第四十八轮维护者已明确签收产品功能范围及统一设计系统、高保真原型准入（DEC-PD-02，64/9/1 FR、62/8/1页）；PD47-C04部分、运行0/15、全部未签财务/安全/外部政策保持OPEN。精确提交 `docs: record product scope approval and prototype entry` 待CI。唯一下一动作：核本提交精确CI后关闭PRODUCT-DESIGN-01的产品范围/原型准入文档子任务，领取UI-PROTOTYPE-01/DS-01实际视觉规范板、App shell/组件样板及DASH/ORD/PO-O/PROF四页高保真初稿；不是继续增加功能规格轮次。原型另签前不正式重构，不解除真实门禁。 详见[决策签收](governance/decision-register.md)、[设计规范](../DESIGN.md)与[现行计划](roadmap/current-plan.md)。76/100，R0 BLOCKED/R1 NOT_RUN/#104 NO-GO不变。
+- PRODUCT-DESIGN-01 范围/原型准入文档子任务 VERIFIED：精确 `acf3dece201f7caf3896a6328b77ab5045c958a5` [CI #47308356315](https://github.com/kunlong-luo/merchivra/actions/runs/47308356315) SUCCESS，Java/Next/Compose PASS，完整 PG18 SKIPPED。
+- DS-01 IMPLEMENTED_PENDING_VERIFICATION：[v0.1 Web 高保真原型与评审证据](design/prototypes/ds-01/evidence.md)包含统一视觉规范、经营/实例壳及 DASH/ORD/PO-O/PROF。唯一下一动作是维护者评审 DS-01；DESIGN 与[现行计划](roadmap/current-plan.md)记录范围和准入。评分维持 [76/100](governance/project-scorecard-v231-2026-11-24.md)，R0 BLOCKED、R1 NOT_RUN、#104 NO-GO。
 - UI-QUALITY-01 IMPLEMENTED_PENDING_VERIFICATION（暂缓）：[前序快照](https://github.com/kunlong-luo/merchivra/blob/d4ac0323cef7620b82dad543602a95a6b95ed017/docs/current-status.md)；精确代码 bb59da1104e839d52db9cb76f39daf68df72d27e [Chromium #47212496705](https://github.com/kunlong-luo/merchivra/actions/runs/47212496705) SUCCESS，[快CI #47212497269](https://github.com/kunlong-luo/merchivra/actions/runs/47212497269) CANCELLED，本机未签收；SEC-PASSWORD-01与财务主任务原状态。
 - SEC-PASSWORD-01 自动化验收已通过，完整证据见[前序精确快照](https://github.com/kunlong-luo/merchivra/blob/1a8460ca62c2f907dffe547338f7d0cff235a837/docs/current-status.md)。维护者已实际报告 CLI 识别 dev/现有库/管理员及登录成功；拒绝测试得到 mismatch/invalid，未取得完整备份、改密/恢复成功、旧会话、审计回执，仍 IMPLEMENTED_PENDING_VERIFICATION。dev 默认值调整 `1a8460ca62c2f907dffe547338f7d0cff235a837` [快 CI #47092444313](https://github.com/kunlong-luo/merchivra/actions/runs/47092444313) SUCCESS、完整 PG18 SKIPPED，不继承旧 SHA 的完整验收。CFG-06 未领取。
 - 历史配置修复中的文档守卫超限及当时评分见[治理前不可变快照](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/current-status.md)，不降低24000字节守卫、不继承旧SHA结果。
