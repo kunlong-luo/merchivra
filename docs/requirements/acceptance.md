@@ -229,3 +229,17 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-F06 | 审计分页/POST返回敏感金额、撤权、旧cursor；字段/底层读写独立、审计脱敏、无跨scope回显 |
 
 [API-003](../architecture/api-endpoint-inventory.md)29方法对应源码测试入口仅静态读取。新测试未执行；AC-ARCH-01～05仍NOT_VERIFIED，真实门禁不变。
+
+### 第十二轮 · 利润/退款/批次授权与一致性验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-P01 | 只有report.read无report.run，创建/step/resume拒绝；有run但cohort或字段缺权仍拒绝；撤权/切租户/重放任务不得改归新scope，执行身份审计 |
+| AC-ARCH-P02 | 半开窗口超92天、超过5000 LIVE订单、并发/重放、暂停恢复；原限制/幂等，跨批捕获非全局源快照；不完整不展示整期利润 |
+| AC-ARCH-P03 | 未完成/legacy/指纹篡改/撤权后CSV、公式型SKU；冻结导出仅COMPLETED及授权原范围，null保留；实时预览不同合同 |
+| AC-ARCH-P04 | 数量/金额证据保存/撤回、重建相同值但V121 revision不同、自审/来源作者审核、旧复核；拒绝复用或明确STALE，保留原事件及审计 |
+| AC-ARCH-P05 | 同一退款重复跨事件/订单/期间、未匹配事件、共享receipt容量不足或无权；不重复扣收入、不超量/漏算，未知不当0，actual COGS仍阻断 |
+| AC-ARCH-P06 | 签名正确但无真实WMS/实收、批次成本源混币或V92/V112冲突、epoch漂移/原basis区间重复；拒绝或未验证，不确认实际批次COGS/库存实收 |
+| AC-ARCH-P07 | GET候选成本不授内部写/退款预留；角色重叠不能自审，所有必要仓库/订单/源及字段grant独立，未签DEC/G1仍null |
+
+新增45方法的授权与证据静态复核见[API-003](../architecture/api-endpoint-inventory.md)，并非已运行测试。AC-ARCH-01–05仍NOT_VERIFIED；实库与外证未完成。

@@ -236,3 +236,7 @@
 ## PRODUCT-DESIGN-01 · 第十一轮高风险财务合同
 
 [API-003](api-endpoint-inventory.md)原29个待核method补候选AND、资源/字段、独立资格及Service/表/前端/测试证据；累计98/475候选、377待核（原69为第十轮历史）。83码不变；写返回金额仍须read/field、跨域覆盖不足不得误称无重复。保留V91原币、V92/V112互斥、V94/V95/V102关联和银行同币人工匹配门禁。不以候选解除Owner或独立审核；DEC/G1未签不确认实际利润或到账。完整DTO/运行时合同及AC-ARCH-03/05未验证。
+
+## PRODUCT-DESIGN-01 · 第十二轮利润/退款/实际批次合同
+
+[API-003](api-endpoint-inventory.md)原45个method补候选，累计143/475、332待核；新增report.run为独立计算任务候选（84码），不自动授予既有角色，不等于finance.close/reopen或实际过账。报表create/step/resume必须核冻结cohort及所有源范围、执行主体、授权版本与审计；现行step/resume service无actor参数，候选须补而非冒称已实施。读取/导出不得返回未授权金额、订单、批次或不完整总额，冻结CSV仅完成快照，实时预览另列。V197/V210–214/V216/V249内部证据不得升级真实回转、外证或actualBatchCogs；原币、V121 revision、V113 epoch、V92/V112互斥及独立审核保持。GET候选成本不赋内部写入权限。完整DTO/错误/HTTP/实库未验证，真实门禁不变。

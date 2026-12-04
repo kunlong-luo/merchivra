@@ -84,7 +84,7 @@ erDiagram
 | profit | read | 店铺/站点/报表版本 |
 | operations | read/configure/resolve | 关联业务资源及动作 |
 | data | read/import/sync/retry/cancel | 任务来源资源，不授底层动作 |
-| report | read/export/download | 报表与底层查询权及字段资格 |
+| report | read/run/export/download | 报表与底层查询权及字段资格；run为任务创建/推进/恢复候选，非关账/过账 |
 | settings | read/configure | 租户参数/字典；不含关键政策审批、实例运维或秘密 |
 | member | read/invite/update/revoke | 本租户可委派范围 |
 | role | read/create/update/grant/revoke | 本租户可委派范围 |
@@ -133,3 +133,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 10. 第十一轮高风险财务权限
 
 [API-003](api-endpoint-inventory.md)29个原待核method补候选（累计98/475），均使用现有83码。独立审核主体：来源≠maker，分摊≠source maker及proposer，碰撞≠claim maker及case opener，结算行≠source maker及link recorder，银行≠requester及importer。不同角色不代替不同主体。cost.review/finance.review不隐含读取、字段、跨资源或审计资格。资金账户与共享费用/期间scope未定；覆盖不足拒绝或标不可判断。不授予任何现有用户，新候选默认拒绝。
+
+## 11. 第十二轮报表运行与退款/批次候选
+
+权限目录本轮由83补为84码：report.run只用于创建/推进/恢复计算任务，不能由report.read/export推导，不能用于关账、过账、重写快照或实际利润确认。现有默认角色模板不自动添加此码。报表运行/读取需report.read、profit.read、相应field、底层订单/成本/财务权限及完整cohort，每个动作与其资源/字段同grant；无覆盖则拒绝或明确非整期。step/resume实际无actor参数，后续要引入可审计执行身份/授权版本及提交重验，禁止转移原任务scope。退款本地数量/金额修订、撤回用finance.reconcile候选；独立申请/审核分开，拒绝亦遵循原资格及证据版本；实收声明非库存receive，签名证据非外部实发。退款和原批次/仓库/费用范围需分别授权；禁止用过滤未授权退款/共享容量造成错误利润。其余字段、资金/PII、审批资质和专用动作仍待逐DTO审核。[API-003](api-endpoint-inventory.md)累计143候选，默认拒绝，未实施。
