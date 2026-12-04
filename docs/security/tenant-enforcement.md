@@ -90,3 +90,7 @@ Svc --> Audit["审计操作与拒绝（脱敏）"]
 ## PRODUCT-DESIGN-01 · 第二十轮全局授权复核
 
 [API-003](../architecture/api-endpoint-inventory.md)477个显式注解行与索引吻合，非HTTP运行验证；[IAM](../architecture/tenant-bootstrap.md)§19明确条件字段及审查候选。所有入口均执行同一grant动作/资源/字段/用途匹配，协议/健康例外仅限原协议。订单行原币金额需候选field.funds_read或批准投影；PII仅合法确需及field.pii_read，不新增采集，未知引用类型拒绝，任何角色不读取原始秘密。聚合、导出、作业结果、异常及缓存不旁路；ops全租户scan现会清除缺席finding，局部权限不得调用或模拟完整；后台服务身份独立授权及版本复验。Ads review必须不同importer并独立finance.review及原始范围，不授普通导入者。候选未实施，不降低现有Owner/OPERATOR_READ、FBA及安全独审门禁；完整角色矩阵及运行验证待办。
+
+## PRODUCT-DESIGN-01 · 第二十一轮角色、委派及投影
+
+[IAM-001 §20](../architecture/tenant-bootstrap.md)90码×10模板B/E/默认拒绝矩阵；B仍需确认和scope，E单独显式授权，模板不直接授grant。实例身份与租户业务隔离，Owner不是万能权限，Q独审按域及真实不同actor；role.grant/revoke须显式purpose及可委派scope，不以Seller角色证据审核授成员权限；旧Owner/SECURITY_REVIEWER及FBA能力保留。首个安全审核者受控引导不依赖已存在审核者，紧急撤销不受旧grant有效期限制。菜单/按钮只是能力投影，服务端提交和任务/下载复验；REDACTED与UNKNOWN/0区分，数量DTO须批准、PII最小用途，缓存/导出无旁路。矩阵及动态分支尚未运行验证，AC-ARCH-M01–M08待执行。

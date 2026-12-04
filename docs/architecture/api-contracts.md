@@ -272,3 +272,7 @@
 ## PRODUCT-DESIGN-01 · 第二十轮静态接口合同复核
 
 精确基线 [5fc39919e528bc46568f1a798083dae8ae0885db](https://github.com/kunlong-luo/merchivra/tree/5fc39919e528bc46568f1a798083dae8ae0885db)：全部331主Java源文件、110命名Controller/111类，477个显式映射注解与API-003源码行双向一致；七份生成输入185唯一method/path全匹配（38.78%，292未定位）。详见[API-003](api-endpoint-inventory.md)，非运行时mapping/完整schema验证。90权限码、75种末列词法引用、15未直接引用、0未登记，8协议/健康入口非业务域码。Ads独立review、全租户ops scan完整源与旧capability、OrderItemView原币金额与reference PII用途修正为候选，字段通用门禁见[IAM](tenant-bootstrap.md)。保持现行授权及真实门禁；全量角色矩阵、字段DTO投影、动态分支、运行时Spring mapping/PG18仍待验收。
+
+## PRODUCT-DESIGN-01 · 第二十一轮角色/候选操作一致性
+
+[IAM-001 §20](tenant-bootstrap.md)90×10候选矩阵及15项FR追踪为唯一细权限合同；[API-003](api-endpoint-inventory.md)477条静态端点不变。成员reviewer enabled、FBA权限差量、同步stream、异常动作、仓库及文件治理按分支校验，未知拒绝。role.grant/revoke用途区分成员委派/FBA能力/外部角色证据，不能互通；旧独立资格保留。正式finance.close另独立权限、G1/外证，不启用；settings.read仅业务配置；实例租户目录GET独立读取码缺失待决策（不以instance.health替代），备份/恢复候选部署运维而非公共API。所有新增候选操作未实施，不新增OpenAPI/Orval输入。

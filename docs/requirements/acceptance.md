@@ -367,3 +367,18 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-G06 | OrderItemView金额无field、reference未知/PII用途不符、搜索/缓存/导出泄漏、金额缺失伪0；拒绝或批准最小投影，旧staff兼容性须验 |
 
 AC-ARCH-G01–03仅上述静态子项已核，其余未执行，AC-ARCH-01–05仍NOT_VERIFIED。[API-003](../architecture/api-endpoint-inventory.md)记录基线和限制。
+
+### 第二十一轮 · 角色、授权用途与投影验收（候选）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-M01 | 90唯一字典码×10模板全部900格为B/E/—，实例无业务、Owner/只读无默认敏感权限；本轮静态计数核对通过，实际授权未执行 |
+| AC-ARCH-M02 | 15未直接引用码全部对应已存在FR及候选操作，实例目录缺专用读权限保持拒绝；本轮静态追踪通过，待决策未签署 |
+| AC-ARCH-M03 | 复合grant、共享SKU、调拨双仓、未来新增店铺、空scope、旧context；任一必要动作或范围不足拒绝，不拼接扩权 |
+| AC-ARCH-M04 | role.grant/revoke不同purpose、Q外部角色审核冒用成员委派、自授审核者、撤销最后Owner及紧急撤销；拒绝或受控恢复，不产生隐形授权 |
+| AC-ARCH-M05 | 同一actor通过多角色/任务身份自审，批量审批证据/版本变化；拒绝，保留原独立主体/资质 |
+| AC-ARCH-M06 | 动态action/stream/type未知、混合权限差量只具单侧资格、全局scan部分scope；拒绝，不写其他范围 |
+| AC-ARCH-M07 | 菜单可见但按钮缺权、无金额字段、PII用途不符、直接API/导出/缓存/下载泄漏；拒绝或批准最小投影，REDACTED非UNKNOWN/0 |
+| AC-ARCH-M08 | 实例管理员业务访问、未批准目录GET、备份恢复目标错配、恢复后自动OAuth、未签关账；拒绝，真实门禁保持 |
+
+M01–02仅静态设计子项已核，M03–08及全部运行验证未执行；AC-ARCH-01–05仍NOT_VERIFIED。见[IAM](../architecture/tenant-bootstrap.md)。

@@ -525,3 +525,7 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 ## 第二十轮全局静态索引一致性复核
 
 基线 [5fc39919e528bc46568f1a798083dae8ae0885db](https://github.com/kunlong-luo/merchivra/tree/5fc39919e528bc46568f1a798083dae8ae0885db)；[API-003](../architecture/api-endpoint-inventory.md)已逐blob扫描331个主Java文件，110命名Controller/111类，477显式注解行与索引无差异（含两个全限定POST），185个生成输入method/path全匹配；非运行时映射，不改变74 FR实现状态。候选90码，75种末列词法出现、15未直接出现、0未登记，8协议/健康入口无域码。Ads独审、全租户ops scan完整scope、订单行资金字段和reference用途修正；15码逐FR/候选API/角色追踪、完整角色权限及页面挂载/功能清单下一轮，物理PG18 catalog未验，所有候选未签收。
+
+## 第二十一轮 · 角色权限追踪
+
+精确基线 [21926aa4086e7c5674b3e96fa71480217f98dce3](https://github.com/kunlong-luo/merchivra/tree/21926aa4086e7c5674b3e96fa71480217f98dce3)，[IAM-001 §20](../architecture/tenant-bootstrap.md)90唯一权限码×10角色模板=900明确设计格、15个未直接引用权限全部关联既有FR与候选操作；未新增FR（仍74）或业务端点（477静态）。实例租户目录独立读取码待审批、备份/恢复形式待确定，所有E需显式授权，B非已授权。动态分支及字段投影交接规则已补；页面级追踪、概念/物理模型、运行时权限及PG18仍待验证。
