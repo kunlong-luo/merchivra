@@ -134,3 +134,7 @@ Ads：独立授权与Profile→原始活动/广告商品报表、归因窗口→
 候选：Orders及订单项→来源交易/退款→采购批次/实际实发及退货→费用原始行（平台、海运、3PL、Ads等）→分类/权属/重复来源检查→独立外证→同币金额及数量守恒分摊→获批成本/FX/期间政策→订单/SKU/ASIN/店铺管理利润→按版本冻结/复算与导出。异常、缺项、待分摊必须保留，不能用总计隐藏；未授权字段不展示，未核实利润保持null。
 
 平行资金链：Amazon结算/释放→PingPong入账及reserve/fee→实际FX→提现→银行凭证→拆并/差异核销；资金转移非收入，净到账非利润。供应商应付/实际付款及退款独立。期间报表分别以订单发生、平台入账和资金日展示，不相加。原始币种和规则版本不可覆盖；更正追加、冻结原结果保留、新版本重算及审计。V64按批捕获不能冒充全局一致性，V188敏感度不能冒充实际净利润，V194本地指纹不能冒充外部证明。详细候选见[财务口径](finance-rulebook.md)及[API](../architecture/api-contracts.md)；未签G1及真实门禁不变。
+
+## PRODUCT-DESIGN-01 · 第十三轮采购收货与库存状态细化
+
+现行PO DRAFT→SUBMITTED→APPROVED→RECEIVING→RECEIVED；无收货时允许取消限定状态。批准人与创建人不同。采购收货同步创建QC-HOLD批次与ROOT piece，不是可售库存；后续质检/放行、货位及实发另有流程，下批复核。PO/ASN余量、目标仓及SKU同事务核对。仓库通用OUTBOUND、TRANSFER、COUNT不能替代批次拣货；TRANSFER两仓等量流水，COUNT现行直接调整，目标为盘点申请→独立审批→余额版本重验→调整流水（未实施）。FBA DRAFT→IN_TRANSIT→RECEIVING/REVIEWING→RECONCILED，未审采购链接阻断发运，所有差异独立审核；均为本地观测，非实际发运、Amazon核证或库存入账。供应商实际付款、海运、FBM外仓实发与费用仍独立证据，未补齐不确认COGS。参见[API-003](../architecture/api-endpoint-inventory.md)。

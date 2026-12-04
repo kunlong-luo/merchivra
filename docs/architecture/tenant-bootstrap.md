@@ -137,3 +137,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 11. 第十二轮报表运行与退款/批次候选
 
 权限目录本轮由83补为84码：report.run只用于创建/推进/恢复计算任务，不能由report.read/export推导，不能用于关账、过账、重写快照或实际利润确认。现有默认角色模板不自动添加此码。报表运行/读取需report.read、profit.read、相应field、底层订单/成本/财务权限及完整cohort，每个动作与其资源/字段同grant；无覆盖则拒绝或明确非整期。step/resume实际无actor参数，后续要引入可审计执行身份/授权版本及提交重验，禁止转移原任务scope。退款本地数量/金额修订、撤回用finance.reconcile候选；独立申请/审核分开，拒绝亦遵循原资格及证据版本；实收声明非库存receive，签名证据非外部实发。退款和原批次/仓库/费用范围需分别授权；禁止用过滤未授权退款/共享容量造成错误利润。其余字段、资金/PII、审批资质和专用动作仍待逐DTO审核。[API-003](api-endpoint-inventory.md)累计143候选，默认拒绝，未实施。
+
+## 12. 第十三轮采购/库存/FBA基础权限候选
+
+[API-003](api-endpoint-inventory.md)累计178/475候选，84码不变。采购单读与金额字段分离，现有Detail/PendingReceipt含unitCost，无成本权限须拒绝或经批准的新投影；采购approve独立于creator，已批准取消另需独立批准为候选。收货分别满足purchase.receive(PO/ASN)与inventory.receive(目标仓)，共享SKU不继承店铺资格。库存OUTBOUND需issue；TRANSFER需源transfer+issue、目的transfer+receive（每一动作完整grant）；COUNT需count及adjust且独立approve前置，现行普通COUNT直接写，必须先实现审批才能给非Owner开放。recent/ledger返回跨仓引用不得泄漏另一端。FBA本地货件按logistics.create/update/reconcile与read区分，差异审核独立于creator及该行收货作者；dispatch/startReview/finalizeReview现无actor参数，候选补主体、授权版本和审计。所有回包、游标、重试需重新授权，不借用旧Owner资格或扩展至Amazon写/实际库存认证。未实施。

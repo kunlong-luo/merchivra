@@ -240,3 +240,7 @@
 ## PRODUCT-DESIGN-01 · 第十二轮利润/退款/实际批次合同
 
 [API-003](api-endpoint-inventory.md)原45个method补候选，累计143/475、332待核；新增report.run为独立计算任务候选（84码），不自动授予既有角色，不等于finance.close/reopen或实际过账。报表create/step/resume必须核冻结cohort及所有源范围、执行主体、授权版本与审计；现行step/resume service无actor参数，候选须补而非冒称已实施。读取/导出不得返回未授权金额、订单、批次或不完整总额，冻结CSV仅完成快照，实时预览另列。V197/V210–214/V216/V249内部证据不得升级真实回转、外证或actualBatchCogs；原币、V121 revision、V113 epoch、V92/V112互斥及独立审核保持。GET候选成本不赋内部写入权限。完整DTO/错误/HTTP/实库未验证，真实门禁不变。
+
+## PRODUCT-DESIGN-01 · 第十三轮采购、收货与库存/FBA基础合同
+
+[API-003](api-endpoint-inventory.md)补35个原待核method（178/475，297待核），84码不变。采购Detail及PendingReceipt含unitCost，返回金额需field.cost_read和底层读授权；缺权不能伪造0，待批准数量专用DTO。收货PO/ASN/目标仓双边授权，QC-HOLD与PO更新同事务，非可售；Receive现无requestKey，幂等合同待实现。通用库存POST按OUTBOUND/TRANSFER/COUNT分支，调拨两端授权，COUNT直接调整现状与候选独立批准明确区分。FBA dispatch/review/reconcile缺执行人参数，补身份、版本及审计为设计要求，手工/MOCK不确认平台实收。游标与重放须重验授权。现行Owner及原400/403/404/409边界不放宽，尚未运行验证。

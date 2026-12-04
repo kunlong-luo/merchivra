@@ -243,3 +243,17 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-P07 | GET候选成本不授内部写/退款预留；角色重叠不能自审，所有必要仓库/订单/源及字段grant独立，未签DEC/G1仍null |
 
 新增45方法的授权与证据静态复核见[API-003](../architecture/api-endpoint-inventory.md)，并非已运行测试。AC-ARCH-01–05仍NOT_VERIFIED；实库与外证未完成。
+
+### 第十三轮 · 采购、库存与FBA基础授权验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-W01 | 无成本字段权限访问Detail/PendingReceipt或写返回unitCost；拒绝或批准的数量专用DTO；不补0；目录/label/游标只在有效授权范围 |
+| AC-ARCH-W02 | PO创建人以多角色approve；已批准取消无独立资格；错供应商/SKU；状态锁及原有冲突保留，候选审批不得绕过 |
+| AC-ARCH-W03 | PO/ASN/仓库一端无权、外站/外租户、超余量/缺QC-HOLD或并发重放；拒绝且PO/receipt/QC批次/审计原子；补幂等契约，不直接成为可售 |
+| AC-ARCH-W04 | TRANSFER仅源或目的授权、SKU越权、余额漂移、重放换actor/授权、已定位批次；无部分流水，双向守恒；recent双端字段不越权 |
+| AC-ARCH-W05 | COUNT只有count或adjust、无独立审批、审批人等于盘点人；候选拒绝执行，批准后重验余额/版本；现行直接调整不得冒称已过 |
+| AC-ARCH-W06 | FBA跨Marketplace/SKU、pending PO链接、收货键变更、creator/receipt作者自审、未核差异；拒绝，状态有序，Amazon核证和入库false |
+| AC-ARCH-W07 | FBA dispatch/review/reconcile撤权、旧授权重放及缺执行主体；补actor/授权版本/审计；分页、证据引用与聚合不泄漏，非真实远程写 |
+
+[API-003](../architecture/api-endpoint-inventory.md)本批35项源码及测试入口静态核查，未执行新候选验收。AC-ARCH-01–05仍NOT_VERIFIED。
