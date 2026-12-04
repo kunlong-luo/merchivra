@@ -77,8 +77,44 @@ assert not any(secret in overlay for secret in (
     "MERCHIVRA_SPAPI_OAUTH_ENCRYPTION_KEY_BASE64",
     "MERCHIVRA_DB_PASSWORD=",
 ))
-for private in ("node_modules",".next",".env",".env.*","*.pem","*.key"):
-    assert private in ignore, f"Next build context missing private-file guard: {private}"
+# Docker ignores trailing slashes when matching directory patterns. For sensitive
+# files, require the stronger recursive rule, including the context root.
+# This is a static policy check, not a general Docker pattern interpreter.
+web_rules = {line.strip().rstrip("/") for line in ignore
+             if line.strip() and not line.lstrip().startswith("#")}
+for private in (
+    "node_modules", ".next", ".pnpm-store", ".vercel",
+    "**/.env", "**/.env.*", "**/.envrc", "**/*.pem", "**/*.key",
+    "**/*.p12", "**/*.pfx", "**/*.jks", "**/*.keystore",
+    "**/*.local.yml", "**/*.local.yaml", "**/*.local.properties",
+    "src/generated/purchasing-v114.ts", "src/generated/purchasing-models",
+    "src/generated/.purchasing-v114-hash",
+    "src/generated/manual-cost-v228.ts", "src/generated/manual-cost-models",
+    "src/generated/.manual-cost-v228-hash",
+    "src/generated/personal-security.ts", "src/generated/personal-security-models",
+    "src/generated/.personal-security-hash",
+):
+    assert private in web_rules, f"Next build context missing private/generated-file guard: {private}"
+# No web exceptions are needed; a later negation could reinclude a private file.
+assert not any(rule.startswith("!") for rule in web_rules), "Unexpected Next build context exception"
+server_rules = {
+    line.strip().rstrip("/")
+    for line in (ROOT / "apps/server/.dockerignore").read_text().splitlines()
+    if line.strip() and not line.lstrip().startswith("#")
+}
+for private in ("config/private", "bin", ".serena", ".gradle", "build",
+                "**/.env", "**/.env.*", "**/*.pem", "**/*.key",
+                "**/*.p12", "**/*.pfx", "**/*.jks", "**/*.keystore"):
+    assert private in server_rules, f"Server build context missing private-file guard: {private}"
+assert {rule for rule in server_rules if rule.startswith("!")} == {
+    "!src/test/resources/v209/synthetic-current.crl.pem",
+    "!src/test/resources/v209/synthetic-leaf.pem",
+    "!src/test/resources/v209/synthetic-revoked.crl.pem",
+    "!src/test/resources/v209/synthetic-root.pem",
+}, "Only the four reviewed public synthetic certificate fixtures may be re-included"
+# Reviewed inputs and tracked generated clients must remain in the build context.
+assert web_rules.isdisjoint({"src", "src/generated", "openapi", "pnpm-lock.yaml", "*.ts", "**/*.ts"})
+assert server_rules.isdisjoint({"src", "gradle", "gradlew", "*.jar", "**/*.jar"})
 assert "127.0.0.1:" in overlay
 assert "http://server:8080" in overlay
 

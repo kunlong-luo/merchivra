@@ -41,6 +41,8 @@ V240 起同一功能的补充规范归入原领域契约，不另建只重复验
 
 补充复核：首轮 [CI #47255888285](https://github.com/kunlong-luo/merchivra/actions/runs/47255888285) 因current-status超过24000 UTF-8字节失败（Java/Next通过、PG18与新增守卫跳过）；合并 ef205ff03cb50afbcb44a9514c818fc90af183fd 保留首轮树但未保留维护者 c6a7bbdda456d7aa2e6c3e70975b3c2ae50d3768 的bin/.serena规则。本轮恢复 `apps/server/bin/`（IDE编译复制资源）及 `.serena/`（本地Agent配置与缓存），后端Docker排除同步，新增正例和跨平台空设备；不取消跟踪或删除本机文件。旧事实原文见[精确快照](https://github.com/kunlong-luo/merchivra/blob/ef205ff03cb50afbcb44a9514c818fc90af183fd/docs/current-status.md)；压缩入口而非放宽守卫，新的精确CI仍待核。
 
+验收补记：精确 `7d74392f602bea8b3136d5b67836b8b9b96a2c37` [CI #47257136956](https://github.com/kunlong-luo/merchivra/actions/runs/47257136956) FAILURE，Compose [job #144787154274](https://github.com/kunlong-luo/merchivra/actions/runs/47257136956/job/144787154274) 原始日志确认 DOC-196 34入口/765链接 PASS，Git hygiene 36忽略/23必留/0错误跟踪 PASS，V122 `node_modules` 精确文本断言与目录末斜线不兼容；Java/Next PASS、完整PG18 SKIPPED。V122修订静态策略守卫：目录末斜线规范化；递归私密文件规则必需；禁止前端负向例外，后端仅4个精确合成证书例外；校验三组可再生Orval产物与后端bin/.serena。保留原运行时、健康、非root、Compose、秘密隔离检查，实际Git/Docker忽略不变。静态守卫不是Docker匹配器或真实构建证明，新精确CI仍待核。
+
 ## 状态词（文档和 CI 不得混用）
 
 - **DRAFT**：未完成提案；**PROPOSED**：可评审方案，尚未批准；**ACCEPTED**：明确记录批准人、日期、范围与依据的决定。
