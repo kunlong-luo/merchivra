@@ -1,7 +1,44 @@
-# Keep local configuration and generated files out of Docker build context.
+# Keep local configuration, credentials and generated output out of the build context.
 config/private/
 .gradle/
+.kotlin/
 build/
-
-# Optional local Logback files and rolled archives; never ship them.
+out/
 logs/
+.idea/
+.vscode/
+.run/
+**/.env
+**/.env.*
+**/.envrc
+**/*.local.yml
+**/*.local.yaml
+**/*.local.properties
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.crt
+**/*.cer
+**/*.log
+**/*.dump
+**/*.sql.gz
+**/*.backup
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.har
+data/
+backups/
+secrets/
+private/
+artifacts/
+tmp/
+temp/
+# Public synthetic certificate/CRL fixtures only.
+!src/test/resources/v209/synthetic-current.crl.pem
+!src/test/resources/v209/synthetic-leaf.pem
+!src/test/resources/v209/synthetic-revoked.crl.pem
+!src/test/resources/v209/synthetic-root.pem

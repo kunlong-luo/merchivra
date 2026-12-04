@@ -1,58 +1,109 @@
-# Java / Gradle
+# Repository-wide local/generated files. Keep source, contracts, wrappers and lockfiles.
+# Java / Gradle (Gradle Wrapper JAR is tracked)
 .gradle/
-**/.gradle/
+.kotlin/
 build/
-**/build/
+out/
 *.class
-# IDE compile output (IDEA/Eclipse copies classes and resources into bin/)
-apps/server/bin/
-# Gradle Wrapper JAR IS tracked; never ignore it.
-# Node
+hs_err_pid*.log
+replay_pid*.log
+
+# Node / Next / Vite / pnpm (never ignore pnpm-lock.yaml or all generated clients)
 node_modules/
+.pnpm-store/
+.npm/
+.yarn/cache/
+.next/
 dist/
+.vite/
+.turbo/
+.vercel/
 *.tsbuildinfo
-# Next.js migration outputs (not source files)
-apps/web/.next/
 /apps/web/next-env.d.ts
-apps/web/out/
-# IDE
+
+# Test and analysis outputs
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+playwright/.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.cache/
+
+# IDE / OS / editor local state. One reviewed shared IDEA launch configuration stays.
 .idea/
 .vscode/
 *.iml
+/.run/*
+!/.run/Merchivra Dev (spark-db).run.xml
 .DS_Store
-# Local coding-agent state (Serena project config, cache, local overrides)
-.serena/
-# Secrets and local state
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+
+# Local configuration, credentials and key material
 /apps/server/config/private/
 .env
 .env.*
 !.env.example
+.envrc
+.direnv/
+*.local.yml
+*.local.yaml
+*.local.properties
 *.key
 *.pem
 *.p12
+*.pfx
 *.jks
+*.keystore
+*.crt
+*.cer
+# Public, synthetic certificate/CRL fixtures only (V209); never real keys.
+!/apps/server/src/test/resources/v209/synthetic-current.crl.pem
+!/apps/server/src/test/resources/v209/synthetic-leaf.pem
+!/apps/server/src/test/resources/v209/synthetic-revoked.crl.pem
+!/apps/server/src/test/resources/v209/synthetic-root.pem
+
+# Runtime data, backups, logs and private evidence. Real material belongs outside Git.
+/data/
+/backups/
+/secrets/
+/private/
+/artifacts/
+/tmp/
+/temp/
+logs/
 *.log
-# Data dumps
 *.sql.gz
 *.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db
 *.csv
 *.xlsx
-# Build/test
-coverage/
-# V114: reproducible generated local-purchasing contracts (from reviewed OpenAPI)
-apps/web/src/generated/purchasing-v114.ts
-apps/web/src/generated/purchasing-models/
-apps/web/src/generated/.purchasing-v114-hash
+*.xls
+*.har
 
-# V228: Orval generated manual-source-only contract, rebuilt from reviewed snapshot
-apps/web/src/generated/manual-cost-v228.ts
-apps/web/src/generated/manual-cost-models/
-apps/web/src/generated/.manual-cost-v228-hash
-
-# Optional local Logback files and rolled archives; never ship them.
-logs/
-
-# SEC-PASSWORD-01: reproducible reviewed personal-security contract.
-apps/web/src/generated/personal-security.ts
-apps/web/src/generated/personal-security-models/
-apps/web/src/generated/.personal-security-hash
+# Reproducible ignored Orval clients: reviewed OpenAPI snapshots are tracked.
+# Other generated clients are tracked and checked for drift; do not blanket-ignore src/generated.
+/apps/web/src/generated/purchasing-v114.ts
+/apps/web/src/generated/purchasing-models/
+/apps/web/src/generated/.purchasing-v114-hash
+/apps/web/src/generated/manual-cost-v228.ts
+/apps/web/src/generated/manual-cost-models/
+/apps/web/src/generated/.manual-cost-v228-hash
+/apps/web/src/generated/personal-security.ts
+/apps/web/src/generated/personal-security-models/
+/apps/web/src/generated/.personal-security-hash
