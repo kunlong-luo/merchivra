@@ -206,3 +206,121 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 - 表单：逐必填/格式/合法值/边界/版本/重复提交/CSRF/错误回滚；审批验证maker≠checker且底层权限完整；批量动作全范围预检，不静默跳过未授权对象。金额权限缺失不请求原DTO，UNKNOWN非0；真实利润缺口不因原型或导出变为数值。
 - 原型交接门禁：所有首发页字段名、类型、单位、可空/默认、枚举、按钮→精确method/path→权限→错误码→验收ID逐项签收，RTM与API-003关联；待建API单独登记不混实际。先核心页面（商品/订单/库存/利润），再采购物流、财务证据、广告、运营数据、IAM，最后审查整体导航、重复文档与维护者评审。确认后才制作高保真，原型通过后才重构Next；不实施业务或开启真实OAuth。
 - 本轮静态核对3个Next入口文件及现有API/FR/IAM索引；未完成逐子组件、逐按钮精确API/DTO、浏览器、PG18或原型验收。AC-ARCH及AC-PD仍NOT_VERIFIED；PRODUCT-DESIGN-01 IMPLEMENTED_PENDING_VERIFICATION。生产#104 NO-GO、R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null。
+
+
+## PRODUCT-DESIGN-01 · 第二十四轮核心页面详细合同（PROPOSED）
+
+基线 [93ec897d34f3](https://github.com/kunlong-luo/merchivra/tree/93ec897d34f31ba920ca24d97b294b47dabeb69b)，[CI #47249947858](https://github.com/kunlong-luo/merchivra/actions/runs/47249947858) SUCCESS；上轮中间提交CI CANCELLED，最终交接精确CI成功。深化上表20个既有ID（CAT 5、ORD 2、INV 8、PROF 5），不新增菜单ID、权限码或实际API。静态读取MarketplaceRead/ProductCatalog/CatalogSync/OrdersSync、采购库存、退款和利润Controller及对应关键Service，路径/权限复用API-003。本文E为源码已有method/path或DTO成员，X为待扩展，N为未定位专属能力；E不等于目标授权、字段可空性、执行或真实外证已经验收。所有页面验收ID以下均为候选且NOT_RUN。
+
+### 1. 字段、交互及动作约定
+
+- 记法 U=UUID；S=字符串；I=整数；D=原币十进制字符串（服务端BigDecimal）；T=带偏移时间戳；Day=ISO日期；B=布尔；Enum=封闭状态码；?=允许缺失的目标显示字段；!=表单必填；现Java String包装、数据库NOT NULL及DTO实际可空性仍须逐字段验证，不能因原型类型标记改变现合同。ID、actor、tenant、来源和审计服务端决定；禁止用户编辑。金额按币种显示；缺值“未知”、被遮蔽“无权查看”、有证零“0”，三者不可合并。数量非负，流水变动允许有符号；整数不得用浮点或截断。
+- 路径简写仅用于本节：M=/seller-marketplaces/{marketplaceId}；F=/finance/marketplaces/{marketplaceId}；P=/purchasing；R=F/events/{eventId}；J=F/profit-reports；L=P/released-lots；Q=P/lot-locations；H=P/lot-lifecycle；A=P/warehouse-alerts。均以/api/v1为前缀，变量为已授权内部标识；不是新增别名。所有E动作必须保留现Session/CSRF/Owner或R及API-003独立资格，再AND下文候选权限和同grant scope；不新增实际授权。字段资金资格按IAM-001再核，完整DTO不具备字段资格则拒绝或等候批准最小投影。
+- 列表默认显式scope、筛选重置、首屏/下一页/返回保留选择。Marketplace三个page端点实际默认limit=50，允许1..100；上一轮目标默认20仍为候选，需显式传limit=20，不误称当前默认值。SKU列表用prefix/after/limit，不能伪装nextCursor；报表offset不同于游标。筛选不受支持则标X、不得只对首屏过滤。切换scope/筛选重置cursor，不能跨scope重放；按后端排序，不擅自让有限结果全局排序。无权/撤权清理旧缓存；所有写入确认、提交中禁双击、错误保留表单。
+- 错误：401回认证，403/隐藏对象404不泄漏，400字段或游标错误，409重复/状态/版本冲突重新读取，422业务范围/报表上限，429等待后重试，5xx显示requestId与服务故障。具体码按源码/实际测试确认；上述为UX分类，不宣称每个端点均返回全部状态或现已有统一errorCode。新统一机器码待审；不凭异常英文推断业务状态。导出为独立权限，不在表格默认可见。
+
+### 2. 商品（5页）
+
+**CAT-P 商品档案 /catalog/products · FR-CAT-01 · PD24-CAT-P**
+
+默认列：E id:U（隐藏键）、internalSku:S、displayName:S、status:Enum(ACTIVE/ARCHIVED)、updatedAt:T；X specification:S?、unitId:U?、categoryId:U?、imageRef:S?。筛选E prefix、after、limit；X名称/分类/状态/稳定分页元数据。详情抽屉基础属性/映射/采购库存引用/审计，引用和历史独立读权，未定位接口不显示假记录。创建表单E internalSku:S!（1..200，首字母或数字，后续字母数字及 . _ / -）、displayName:S!（trim后2..300可打印字符）；默认ACTIVE由服务端决定。编辑表单E displayName:S!、status:Enum!；SKU不可修改。扩展字段不得填入现DTO。创建/编辑操作E POST /catalog/skus、PATCH /catalog/skus/{id}；查看E GET /catalog/skus；读取/创建/编辑分别catalog.read/create/update（共享SKU）。归档/恢复复用PATCH，ACTIVE映射未解除时409；不硬删。X 单SKU详情/版本CAS/规格与引用。验收：重复SKU409、非法字符400、活跃映射归档失败、恢复保留ID、跨租户404/403、编辑失败保留草稿。
+
+**CAT-L Listing /catalog/listings · FR-CAT-02 · PD24-CAT-L**
+
+默认列E ListingPageItem: id:U、sellerSku:S、asin:S?、fnsku:S?、mappingStatus:Enum、internalSku:S?、activeMappingVersion:I?、latestMappingVersion:I?、sourceUpdatedAt:T?、dataOrigin:Enum；店铺/站点来自受权M上下文，不虚构每行DTO列；X商品图片、多店、标题/平台状态。筛选E field=SELLER_SKU/ASIN、search前缀、status=ALL/UNMAPPED/SUGGESTED/VERIFIED/ACTIVE/CONFLICT/SUPERSEDED、limit/cursor；FNSKU/名称搜索待扩。E GET M/listings/page，catalog.read。详情展示已有字段/两种版本，非ACTIVE不得借旧SKU；独立历史X。同步状态E GET /catalog-sync/{marketplaceId}/{stream}；启动E POST 同路径/start；推进E POST 同路径/step。LISTINGS分支读需data.read+catalog.read，写需data.read+data.sync+catalog.import；条件Bean/真实OFF时不可操作，不用Mock替代。映射按钮只深链CAT-M。验收：ASIN/SELLER_SKU搜索、非法筛选400、无站点专属空态、旧游标拒绝、非ACTIVE不显示旧有效SKU、同步门禁/来源标识。
+
+**CAT-M SKU映射 /catalog/mappings · FR-CAT-03 · PD24-CAT-M**
+
+列复用CAT-L E字段，X targetSkuId:U?、validFrom:T?、validTo:T?、actor:S?、reason:S?、历史版本列表；过滤E mappingStatus及SKU前缀，X目标SKU/历史。关联抽屉选Listing只读与ACTIVE productSkuId:U!（E GET /catalog/skus），X原因/预期版本/生效时间/影响预览，现不能提交这些新字段。E POST /catalog/listings/{listingId}/map body={productSkuId}；E DELETE 同路径/map（解除当前本地映射，不删Listing或原始事件）；E返回Mapping(listingId,productSkuId,version)；catalog.map+catalog.read，Listing及共享SKU分别授权。重复/归档目标/跨scope/旧版本依现合同拒绝，版本CAS、完整历史及影响预览X；无证历史不回填。验收：有效关联后列表更新、解除后不借旧版本、并发不静默覆盖（X）、错租户/无SKU权限拒绝、历史订单不改归。
+
+**CAT-C 分类与单位 /catalog/categories · FR-CAT-04 · PD24-CAT-C**
+
+N候选字段 categoryId:U、parentId:U?、name:S!、code:S!、status:Enum(ACTIVE/ARCHIVED)、version:I；unitId:U、unitCode:S!、displayName:S!；conversion(fromUnitId:U!,toUnitId:U!,factor:D!>0,effectiveFrom:Day!,version:I)。布局左树/右单位及换算表；搜索名称/状态；详情引用与版本。创建/编辑/停用候选，N专属API未定位，不挂真实按钮；catalog.read/update仅候选，单位策略及精确动作待批。禁止循环、同单位重复换算、在用硬删、跨租户引用、重叠有效期。验收：循环/零倍率/引用保护/版本冲突；N未实现不得称可用。
+
+**CAT-I 商品批量导入 /catalog/import · FR-CAT-05 · PD24-CAT-I**
+
+N候选导入列表 batchId:U、fileRef:U、templateVersion:S、rowCount:I、validCount:I、errorCount:I、state:Enum、createdAt:T；筛选状态/日期/创建者。步骤选择模板→上传→逐行预览→确认→结果；表单fileRef:U!、templateVersion:S!、requestKey:U!，行SKU/名称按CAT-P规则，映射另独立授权；错误表rowNo:I、column:S、code:S、message:S。状态STAGED→VALIDATED→COMMITTED或REJECTED，取消仅staging；N通用预览/提交/错误文件合同，禁止循环调用SKU写入冒充原子导入。catalog.import+data.import及catalog.create/update/map、附件资格、下载资格；不得上传真实敏感原件至公开环境。验收：重复requestKey不多写、变更payload409、错误行整批不提交候选、越权行拒绝、文件与租户隔离。
+
+### 3. 订单（2页）
+
+**ORD 全部订单 /orders · FR-ORD-01/02/04/06 · PD24-ORD**
+
+默认列E OrderView id:U（键）、externalOrderId:S、fulfillmentStatus:S、refundStatus:S、financialStatus:S、itemCount:I、sourceUpdatedAt:T?、dataOrigin:S、itemsObservation:S；X purchaseDate:T、fulfillmentChannel:Enum(FBA/FBM/UNKNOWN)、sellerSku/asin摘要、订单原币总额:D?、currency:S?。当前sourceUpdatedAt不能标订单创建日，itemCount不能标购买件数。筛选E search订单前缀、limit/cursor；X日期/渠道/三状态/SKU/ASIN/多店服务器过滤，FBA/FBM只为候选预设且必须服务器可辨识，不能从当前行猜。E GET M/orders/page（order.read）；抽屉基本状态/商品行/履约时间线X/退款/财务/利润分别加载。E GET M/orders/{orderId}/items 返回id:U、externalItemId:S、sellerSku:S、quantity:I?、itemSubtotal:D?、currency:S；order.read+field.funds_read，未获金额投影不加载原DTO。E GET /orders-sync/{marketplaceId} 状态；POST 同路径/start、/step（data.read+data.sync+order.sync；读另order.read，重试另data.retry）；不允许远程修改/取消/退款。利润入口E GET F/orders/{orderId}/contribution-preview、/cost-readiness，独立复合权限见API-003，不能因订单可见就展示利润。验收：发货与部分退款并存、未观察行不显示0件、无金额权限拒绝原DTO、无站点不展示配置工作区、订单游标跨站点拒绝、无FBA/FBM字段时禁用筛选、刷新保留合法scope。
+
+**ORD-R 退款与退货 /orders/returns · FR-ORD-03 · PD24-ORD-R**
+
+N/X统一列表（现事件级）：eventId:U、orderId:U、externalOrderId:S、refundSourceAmount:D?、currency:S?、status:S、costReadiness:S、inventoryReceiptVerified:B，筛选退款发生期/站点/匹配/处置均待统一列表；已有事件详情E GET R/refund-items，返回Item itemId:S、sellerSku:S、orderedQuantity:I?、internalSku:S?、unitCost:D?、unitCurrency:S?、reviewedQuantity:I?、disposition:S?、evidenceReference:S?、revision:I?、restockedCostSensitivity:D?。详情原退款事件/订单行/本地修订/实收声明/第三方证据/COGS分别显示。
+- 保存本地声明 E POST R/refund-items body itemId:S!（非空≤160）、quantity:I!≥1、disposition:Enum!(RESTOCKED_CLAIMED/NOT_RESTOCKED/UNKNOWN)、evidenceReference:S（必填规则须核）；撤回 E DELETE R/refund-items/{itemId}，E GET R/refund-items/audit/page(limit,cursor)；共同order.read+finance.read+cost.read+field.cost_read及资金字段资格，写另finance.reconcile，审计另audit.read。撤回不删除平台退款，不自动回转COGS。
+- 实收声明 E GET/POST R/return-intakes；创建body claimId:U!、warehouseId:U!、receiptReference:S!、quantity:I!、condition:Enum!(SELLABLE_CLAIMED/UNSELLABLE_CLAIMED/UNKNOWN)、note:S?（实际约束另核）；E POST R/return-intakes/{intakeId}/attest 或 /reject，body reason:S!候选；E GET 同路径/audit。共同evidence.read+finance.read+order.read+inventory.read及源范围，创建另evidence.upload，复核另evidence.review且独立maker/V34/V35作者，审计另audit.read。实际已审claim/数量约束；attest是本地证据不是实物认证。
+- WMS核对E GET/POST R/return-intakes/{intakeId}/wms-reconciliation，读同上，写另evidence.upload；签名表单字段及更深审查转INV-3证据子契约，未核不得开放提交。X真实第三方处置与COGS。验收：先到退款未匹配保留、累计数量不超销售、旧claim修订使证据失效、同人审核拒绝、WMS差异不确认实收、退款未双扣、无实收/计价证据实际COGS回转NULL。
+
+### 4. 库存（8页）
+
+**INV-F FBA库存 /inventory/fba · FR-INV-01/03 · PD24-INV-F**
+
+E InventoryView id:U、sellerSku:S、quality:Enum、fulfillable:I?、reserved:I?、observedAt:T?、ingestedAt:T?、dataOrigin:Enum；X fnsku:S?、inTransit:I?、unsellable:I?、历史快照、店铺跨站点总量。E GET M/inventory/fba/page，search前缀、quality=ALL/OBSERVED/PARTIAL/UNKNOWN/STALE、origin=ALL/MOCK/UNVERIFIED/LIVE、limit/cursor；inventory.read。ZERO仅在已观察数量确为0时为显示状态，不是现quality筛选枚举；不能将fulfillable null强转0。详情观察时间/入库时间/来源，历史X。同步E catalog-sync同CAT-L但FBA分支，读data.read+inventory.read，写data.sync+data.read+inventory.read；不授inventory.receive，不写FBA实际库存。验收：UNKNOWN/0/STALE区别、未知过滤400、跨站点游标、无站点独立空态、不可售/在途缺失显示未知。
+
+**INV-W 仓库 /inventory/warehouses · FR-INV-04 · PD24-INV-W**
+
+E Warehouse id:U、code:S、name:S、status:S；X type:Enum(LOCAL/3PL/FBA等需批)、region:S?、binCount:I?。E GET P/warehouses/page(limit,status,prefix,cursor)、GET P/warehouses/item?warehouseId=U；inventory.read。E POST P/warehouses body warehouseCode:S!（服务规范大写字母数字起始，2..60，后续允许_/-）、displayName:S!；创建候选权限按API-003不得推导为receive（精确目录管理资格待核前禁真实按钮）。详情货位E GET Q/warehouses/{warehouseId}/bins/page，列id:U、warehouseId:U、code:S、purpose:S、status:S；E POST Q/warehouses/{warehouseId}/bins body code:S!、purpose:S!（实际枚举待核），settings.configure+inventory.read；QC-HOLD保留，不任意创建/改为可售。X仓库编辑/停用/类型/地址。验收：重复编码、错仓货位、无权不可解析、关联库存不硬删、仓库未配置专属提示。
+
+**INV-B 货位与批次 /inventory/batches · FR-INV-04/07 · PD24-INV-B**
+
+E Position id:U、receiptId:U、warehouseId:U、productSkuId:U、binId:U、binCode:S、lotCode:S、placedQuantity:I、remainingQuantity:I、expiryDate:Day?、createdAt:T；E GET L/warehouses/{warehouseId}/positions/page(limit,cursor)，X SKU/状态/批次服务器搜索；详情E GET L/receipts/{receiptId}/allocation、GET H/positions/{positionId}/history/page、/lineage。库存批次与QC分件分区，不混在可用量。
+- 上架E POST L/putaway body requestKey:U!、receiptId:U!、binId:U!、quantity:I!、expiryDate:Day?、reason:S（约束待核），inventory.transfer+inventory.read，RELEASED收货及STORAGE货位；上架不重复增加仓存。
+- QC分件E GET Q/receipts/{receiptId}/pieces/page，E POST 同基础/split body requestKey:U!、pieceId:U!、quantity:I!、pieceCode:S!、destinationBinId:U!、reason:S!；/move body requestKey:U!、pieceId:U!、expectedBinId:U!、destinationBinId:U!、reason:S!；inventory.transfer+inventory.read，QC_HOLD同仓守恒。
+- 拣货E GET L/warehouses/{warehouseId}/skus/{skuId}/pick-preview?policy=FIFO或FEFO（默认FIFO，仅物理拣货，不是会计计价）；E POST L/picks body requestKey:U!、warehouseId:U!、productSkuId:U!、policy:Enum!、quantity:I!、expectedOnHand:I!、reason:S!；inventory.issue+inventory.read及完整候选集；详情分配行/operationId。生命周期动作见INV-M，禁止多入口双提交。
+- 验收：实收/上架数量守恒、QC不可售、分件同仓、过期/并发/旧余额/重复请求拒绝、FIFO拣货不授权DEC-06计价，批次来源缺失不确认成本。
+
+**INV-L 库存余额 /inventory/balances · FR-INV-06 · PD24-INV-L**
+
+E Stock warehouseId:U、productSkuId:U、internalSku:S、recordedReceivedQuantity:I、onHandQuantity:I；E GET P/warehouse-stock/page(warehouseId,limit,search,cursor)、GET P/warehouse-stock/item(warehouseId,productSkuId)；库存压力E GET Q/warehouses/{warehouseId}/pressure/page，usableUnits、pendingQcUnits、acceptedAwaitingReleaseUnits、declaredAsnInTransitUnits为独立字段；inventory.read，ASN/PO另purchase.read/logistics.read。X统一可用/预留/隔离、平台与3PL并列、跨仓历史。筛选仓/SKU，平台维度X；详情流水E GET P/warehouse-ledger/page(warehouseId,limit,movementType,search,cursor)，列id、warehouseId、productSkuId、internalSku、purchaseReceiptId?、operationId?、inspectionId?、lotActionId?、quantity:I、movementType:S、reason:S、createdAt:T。不得从recordedReceivedQuantity推断余额或叠加批次；直接调整跳INV-M。验收：调拨两端守恒、仓库选项不泄漏、未知余额不为0、在途同批不双计、采购/金额未授权不展示。
+
+**INV-M 出入库/调拨/盘点 /inventory/movements · FR-INV-05 · PD24-INV-M**
+
+E Operation id:U、type:Enum、warehouseId:U、destinationWarehouseId:U?、productSkuId:U、requestedQuantity:I、expectedOnHand:I、appliedDelta:I、afterQuantity:I、reason:S、createdBy:S、createdAt:T；E GET P/warehouse-operations?warehouseId=U，X类型/日期服务端分页；双仓完整DTO需两端读。E POST P/warehouse-operations，body requestKey:U!、type:Enum!、warehouseId:U!、destinationWarehouseId:U?（TRANSFER必填、不同仓）、productSkuId:U!、quantity:I!（OUTBOUND/TRANSFER正数、COUNT按盘点实数约束）、expectedOnHand:I!、reason:S!。共同inventory.read；OUTBOUND另inventory.issue，TRANSFER另inventory.transfer+源issue+目的receive；COUNT现直接写，目标必须独立inventory.count+adjust+approve后提交，审批链未实现前目标入口不得开放直接调整。采购收货走PO-R，不新造直接入库。
+E POST H/positions/{positionId}/actions body requestKey:U!、actionType:Enum!(MOVE/TRANSFER/EXPIRED_QUARANTINE/COUNT_OBSERVATION)、expectedBinId:U、destinationBinId:U?、quantity:I、expectedRemaining:I、expectedOnHand:I?、observedQuantity:I?、reason:S!（各分支实际必填约束待完整核）；MOVE双货位transfer，TRANSFER双仓transfer+issue/receive，COUNT_OBSERVATION为观察不记账，EXPIRED_QUARANTINE按IAM紧急隔离与独立会计调整策略，未审不得伪装过账。X草稿→提交→独立审核→执行/冲正状态机；E实际无完整统一审批单据。验收：双仓权限不足拒绝、同仓调拨错误、超扣/并发/幂等、盘点观察不写余额、独立审核拒自审、失败回滚与原始流水不删。
+
+**INV-A 库存预警 /inventory/alerts · FR-INV-02 · PD24-INV-A**
+
+候选列 warehouseId:U、productSkuId:U、onHand:I?、reorderPoint:I?、targetStock:I?、openPurchaseQuantity:I?、adviceQuantity:I?、quality:S、findingState:S；具体Advice/Findings DTO名待核。E GET A/{warehouseId}/advice、/findings?filter=ACTIVE，前者inventory.read+purchase.read及全租户同SKU未交PO范围，后者另operations.read；X统一分页/可售天数/质量/严重性。E POST A/{warehouseId}/policies body productSkuId:U!、reorderPoint:I!、targetStock:I!（目标≥阈值、精确服务边界待核）；E DELETE 同路径/policies/{skuId}；settings.configure+inventory.read（纠正上轮泛operations.configure）。E POST A/scan全租户operations.configure+operations.read及全部源权限；E POST A/findings/{findingId}/state body state:S!，operations.resolve+operations.read+inventory.read+purchase.read；状态枚举待核，不以关闭预警改变库存。验收：未知/过期不伪报零、无完整PO范围不造建议、阈值校验、无配置提示、撤权禁止扫描/通知。
+
+**INV-S 销售批次分配 /inventory/allocations · FR-INV-07 · PD24-INV-S**
+
+候选列 orderId:U、itemId:S、productSkuId:U?、positionId:U?、allocatedQuantity:I?、actualShippedQuantity:I?、returnedQuantity:I?、sourceEvidenceId:U?、readiness:S、actualCogs:D?；X统一订单/批次筛选与分配写端点，未核现有专项写入不可绑定通用提交。E GET F/orders/{orderId}/cost-readiness、GET F/refund-cost-readiness（后者具体分页参数待核），共同order/inventory/cost/finance.read及成本/证据/底层字段按API-003精确复合授权，缺全部批次/退款范围拒绝或明确部分；详情销售行→批次→出库→原退货→缺证。拣货动作深链INV-B，退款实收深链ORD-R，不以本地拣货证明外部实际发货。验收：同一批次数量守恒、重复分配/跨站点/证据失效、无外证时实际成本未知；真实关联写入专属合同待续。
+
+**INV-3 美国3PL /inventory/3pl · FR-FBM-02 · PD24-INV-3**
+
+N候选列表 warehouseId:U、provider:S?、externalSku:S、productSkuId:U?、snapshotAt:T?、available:I?、shipped:I?、returned:I?、fee:D?、currency:S?、reconciliationState:S；筛选仓/外部SKU/证据缺口。服务商、文件/API获取方式未定，禁止虚构连接、自动发货或费用；映射与导入预览N。E已有退款WMS核对GET/POST R/return-intakes/{intakeId}/wms-reconciliation，见ORD-R；只为特定退货观察，不是完整3PL库存连接。详情来源签发/数量/处置差异/审核，真实签名输入字段及专用动作待核，未批准提交不开放；inventory/logistics/order/finance.read+evidence.read按源，写evidence.upload及原合同。验收：服务商未配置明确提示、MOCK/未核/真实隔离、跨仓外部SKU冲突、签名差异隔离、无证不确认COGS。
+
+### 5. 利润与报表（5页）
+
+共同原币/站点/期间/数据版本/覆盖指标必显，净销售、已知贡献、实际利润分别展示；正负费用以来源符号和财务规则为准，不用前端重复减负数。未签DEC-06/07/08/G1、费用/资金/退款COGS未证时realizedNetProfit=null；报表任务成功不代表正式会计关账。
+
+**PROF 利润总览 /profit · FR-FIN-02 · PD24-PROF**
+
+E readiness Page: marketplaceId:U、periodStart:Day、periodEndExclusive:Day、buckets[]、sources[]、hasMore:B、nextBeforeDate:Day?、nextBeforeId:U?、evidenceBarriers、categoriesWithoutVerifiedExternalCoverage[]、fullCostCovered:B、bankReconciled:B、realizedNetProfitVerified:B、realizedNetProfit:D?；E Bucket category:S、currency:S、sourceCount:I、claimedAmount:D、reviewedUnverifiedAmount:D、approvedUnverifiedAllocationAmount:D、approvedUnverifiedUnallocatedAmount:D、externallyVerified:B、allowedToDeductFromProfit:B。默认指标净销售/毛利/贡献/实际利润为X整合，现readiness不是利润计算结果；E GET F/cost-profit-readiness(periodStart,periodEndExclusive,beforeDate,beforeId)，cost.read+field.cost_read及全部源范围；利润指标另profit.read+field.profit_read+订单/资金/财务等底层资格，不能在一个请求绕权限。双币未签只分列，筛选站点/期间；回钻来源缺口、报表任务；不使用未核claimedAmount当实际扣费。验收：费用缺失/重复/部分来源显示阻断、整期与分页区别、未知实际利润显示“未核实”而非0、来源范围不足不称完整、导出同口径。
+
+**PROF-D 订单/SKU/ASIN/店铺利润 /profit/details · FR-RPT-01/ORD-06 · PD24-PROF-D**
+
+E 订单单笔GET F/orders/{orderId}/contribution-preview，返回具体计算DTO待核；E SKU预览GET F/sku-profit-preview?after=Day&before=Day&offset=I（offset默认0、最大3000且按服务PAGE_SIZE倍数）；GET 同路径/export.csv同筛选；SKU预览返回periodAfter/Before、timezone、offset/pageSize/hasMore、periodTruncated、unverifiedAdsSpendReference、unverifiedAdsRecordCount、adsSourceOrigin、totals等。冻结报表SKU行（PROF-E）E sku:S、orderCount:I、units:I、currency:S、sales:D?、amazonFees:D?、fbaFees:D?、cogs:D?、contribution:D?；注意这是报告Job DTO而非预览DTO。X ASIN/店铺跨范围聚合、实际费用/退款COGS/实际利润列；不能将订单级贡献按订单总额机械重复到每SKU。筛选粒度/期间/站点；订单详情回钻原行/费用与缺项。权限共同profit.read+field.profit_read+order.read+finance.read+cost.read+field.cost_read+资金字段资格；SKU预览另report.read，导出另report.export+report.download，完整scope。验收：periodTruncated醒目标注、广告自述金额不变实际费用、不同币种分列、同一费用不重复归集、导出与预览粒度/范围一致、无权不返回利润。
+
+**PROF-P 经营损益/资金流 /profit/periods · FR-RPT-02 · PD24-PROF-P**
+
+X两种分析视图（非两个来源重复记账）：损益候选 period:Day区间、currency:S、netSales:D?、goodsCogs:D?、expenseBuckets[]、knownContribution:D?、actualProfit:D?、coverage:S；资金流候选 settlementId:U?、payoutRef:S?、inflow:D?、outflow:D?、fxFee:D?、bankReceipt:D?、verification:S。筛选站点/日周月/原币/视图；E J列表及详情提供冻结订单贡献，E GET F/bank-payout-imports、/bank-payout-imports/{batchId}/entries、/reports/{reportId}/bank-comparison提供样本核对，不能从两者推断真实损益表或实际现金到账。详情损益口径/资金转移链，运行跳PROF-E；report.read+profit.read及底层read/field，资金另field.funds_read；真实报表和跨币政策X。验收：资金转移非收入、实际到账未核不显示已收、期间口径与币种明确、同一结算拆并不重复、缺签署不关账。
+
+**PROF-I 库存采购报表 /profit/inventory · FR-RPT-03 · PD24-PROF-I**
+
+X报表字段 warehouseId:U、productSkuId:U、lotId:U?、onHand:I?、inTransit:I?、purchaseAmount:D?、currency:S?、costVersion:I?、inventoryValue:D?、valuationState:S；筛选仓/SKU/日期/币种；E GET P/warehouse-stock/page、GET L/warehouses/{warehouseId}/positions/page仅数量来源，E GET P/supplier-performance/scorecards/page为供应商绩效锚点，不声称已计算历史库存金额。详情库存/采购/批次与成本版本，跳对应源页；report.read+inventory/purchase/cost.read及field.cost_read等完整范围；N/X统一报表/导出及DEC-06。验收：FIFO/FEFO拣货不等于获批计价、原币采购不混加、无历史快照不造历史余额、库存价值未知不显示0、导出待契约签收。
+
+**PROF-E 报表任务 /profit/exports · FR-RPT-04 · PD24-PROF-E**
+
+E Job id:U、state:Enum(READY/RETRY/PAUSED/SUCCEEDED)、after:Day、before:Day、currency:S、totalOrders:I、processedOrders:I、eligibleOrders:I、blockedOrders:I、retryCount:I、failureCode:S?、createdAt:T、completedAt:T?、cohortFrozen:B、globalSourceSnapshot:B、financialSourceComplete:B、bankVerified:B、ledgerPosted:B、manualAdsReference:S?、manualAdsCount:I。E GET J（站点任务列表；统一分页X），筛选站点、状态、日期（后两项服务器合同待扩）；详情E GET J/{jobId}?offset=I（默认0），Report(job,totals,skus,orders,orderOffset,hasMore)，Totals(currency,eligibleOrders,blockedOrders,reviewedEvents,signedSales,signedAmazonFees,signedFbaFees,provisionalCogs,contribution)，Order(orderId,position,state,readiness,currency,sales,fees,fba,cogs,contribution,extractedAt,extractSha256)。不得把provisionalCogs标为实际COGS。详情审计E GET J/{jobId}/audit，audit.read另授。
+- 生成E POST J body requestKey:U!、after:Day!、before:Day!；服务端实际UTC日界[after,before)，不能在UI标为站点日界；站点时区业务要求X对齐。实际同站点最多3活跃任务、5000订单上限；超量422提示分期且不能跨期重复/伪称完整；同requestKey变更窗口409。共同report.read+profit.read+field.profit_read+cost.read+field.cost_read+order.read+finance.read及资金字段和全cohort，生成/推进/恢复另report.run。
+- 推进E POST J/{jobId}/step，仅READY/RETRY；失败进入RETRY、达到源码阈值PAUSED；恢复E POST J/{jobId}/resume，仅PAUSED，否则409；SUCCEEDED不可重跑覆盖，重算新版本/任务。UI进度processedOrders/totalOrders，分母0表示空cohort不造利润。
+- 下载E GET J/{jobId}/export.csv，仅成功任务按现合同，另report.export+report.download，重验冻结范围/字段；X任务过期、撤权下载、独立复算的完整运行验收；不得把普通业务报告任务当正式关账。
+- 验收：窗口含起不含止、UTC标签、5001订单422、重复键回放不重复、改窗口409、暂停/恢复/成功正确按钮、部分阻断报告不伪称完整利润、跨租户任务/撤权下载拒绝、空cohort及CSV口径、审计与版本不覆盖。
+
+### 6. 核心页交接与剩余工作
+
+20个PD24验收组为目标测试设计，不是执行结果；实际DTO成员与候选字段区分，但尚未全查Java校验、SQL可空、错误码、所有子组件、退款WMS深层签名输入、订单批次全部专项写入、真实多店汇总及逐字段敏感投影，相关按钮标X/N或禁用等待契约。保留全部90码及477端点索引，不新增未经批准API；特别纠正仓库预警政策用settings.configure，物理FIFO不等于会计FIFO，FBA quality不含ZERO，报表UTC日期不冒充站点时区。20/71页面详细设计首轮覆盖，不等于验收百分比；其余51页需按同一模板深化。下一轮优先采购及物流（不重复本轮库存动作），随后成本/财务、店铺/广告、经营运营/数据、系统/实例。所有设计待维护者签收；不进入高保真或Next重构，真实OAuth OFF，#104 NO-GO。
