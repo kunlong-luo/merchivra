@@ -521,3 +521,7 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 ## 第十轮 · API源码静态索引及权限控制点
 
 精确基线 [222ade6abb30](https://github.com/kunlong-luo/merchivra/tree/222ade6abb3003de86fbbf697c2a8e4a234edea9)。[API-003](../architecture/api-endpoint-inventory.md)索引110个命名文件/111个类/475个不同显式method/path（无重复），七份前端生成输入185个operation精确匹配；290未在生成输入定位，不能判断未被手写客户端使用。域级FR/工作区候选关联不等于逐FR页面证明。69个方法给出初步权限或协议控制候选，406个待精确核对；现行Owner/Read helper与目标细粒度授权区别见[IAM](../architecture/tenant-bootstrap.md)。74FR及候选QA索引不变；全量Service/表、页面、DTO/schema、错误和独立测试映射未完成，[DATA-005](../architecture/physical-data-dictionary.md)仍需隔离PG18 catalog对照。下一动作核CI并优先补权限/财务/库存高风险端点合同与实际Service/表、前端及测试证据，实库待可用隔离环境；AC-ARCH-01–05未关闭。
+
+## 第二十轮全局静态索引一致性复核
+
+基线 [5fc39919e528bc46568f1a798083dae8ae0885db](https://github.com/kunlong-luo/merchivra/tree/5fc39919e528bc46568f1a798083dae8ae0885db)；[API-003](../architecture/api-endpoint-inventory.md)已逐blob扫描331个主Java文件，110命名Controller/111类，477显式注解行与索引无差异（含两个全限定POST），185个生成输入method/path全匹配；非运行时映射，不改变74 FR实现状态。候选90码，75种末列词法出现、15未直接出现、0未登记，8协议/健康入口无域码。Ads独审、全租户ops scan完整scope、订单行资金字段和reference用途修正；15码逐FR/候选API/角色追踪、完整角色权限及页面挂载/功能清单下一轮，物理PG18 catalog未验，所有候选未签收。

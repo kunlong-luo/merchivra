@@ -353,4 +353,17 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-X09 | Orders/Finances请求人与审核人相同、缺SECURITY_REVIEWER、grant变更/7日过期、紧急revoke并发；拒绝/STALE/撤销，不自动授权 |
 | AC-ARCH-X10 | 全量索引含全限定映射、同文件多类、隐式/过滤器入口边界，候选词典/同grant/字段/独审复查；静态完成不冒称运行时授权 |
 
-[API-003](../architecture/api-endpoint-inventory.md)53项静态核查，新增候选未执行；AC-ARCH-01–05仍NOT_VERIFIED。 
+[API-003](../architecture/api-endpoint-inventory.md)53项静态核查，新增候选未执行；AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第二十轮 · 全局架构一致性验收（候选）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-G01 | 静态全主源码扫描含全限定注解及同文件多类；477条显式注解行一致，本轮通过静态子项；运行时按profile/condition/Filter/代理核实际mapping仍NOT_RUN |
+| AC-ARCH-G02 | 七份生成输入185唯一method/path全部匹配，本轮通过静态子项；运行时DTO/schema、HTTP、实际页面调用待验 |
+| AC-ARCH-G03 | 90权限码字典、75种词法出现、15未直接出现、0未注册，8协议例外；静态子项通过，未使用码FR/角色/候选API追踪及动态AND/OR评审待验 |
+| AC-ARCH-G04 | Ads import权限冒用review、自审、跨Profile/重叠来源；拒绝，独立review及原证范围，无LIVE/利润升级 |
+| AC-ARCH-G05 | 局部店铺或缺旧FBA能力调用全租户ops scan、撤权调度；拒绝，不清除其他范围finding |
+| AC-ARCH-G06 | OrderItemView金额无field、reference未知/PII用途不符、搜索/缓存/导出泄漏、金额缺失伪0；拒绝或批准最小投影，旧staff兼容性须验 |
+
+AC-ARCH-G01–03仅上述静态子项已核，其余未执行，AC-ARCH-01–05仍NOT_VERIFIED。[API-003](../architecture/api-endpoint-inventory.md)记录基线和限制。

@@ -86,3 +86,7 @@ Svc --> Audit["审计操作与拒绝（脱敏）"]
 现行实现复用同源Session/CSRF（DEC-09正式方案仍待签署），旧§5 JWT vs Cookie是历史评审议题，不表示现行Web接受JWT。旧§1“运营/Admin”“Financial/Admin”是历史角色示意，不能作权限判断；候选以[IAM-001 §6/8](../architecture/tenant-bootstrap.md)动作+资源+字段同grant、独立审核及明确委派为准。首次初始化实际是受控环境配置/空库bootstrap；早期随机引导令牌是候选，未证明已实现，不因dev示例默认值承认生产秘密可公开。禁止重写已存在凭据，真实接入前独立私有配置及安全审查。
 
 单个动作不得拼接grant；复合业务操作的多个必要动作分别校验完整grant及同tenant/业务关联，审批仍需独立真实主体。服务端上下文失效失败封闭；任务执行/提交/下载重验授权版本。RLS及数据库账号权限按G2另评审，不冒称已实施。现行Mock sandbox检查LOCAL/UNCONFIGURED不能作为持久真实库隔离证明，目标禁止在真实业务库合成写入。新增权限码未注册/未授予默认拒绝。完整负例、迁移和真实运行验收尚未执行。
+
+## PRODUCT-DESIGN-01 · 第二十轮全局授权复核
+
+[API-003](../architecture/api-endpoint-inventory.md)477个显式注解行与索引吻合，非HTTP运行验证；[IAM](../architecture/tenant-bootstrap.md)§19明确条件字段及审查候选。所有入口均执行同一grant动作/资源/字段/用途匹配，协议/健康例外仅限原协议。订单行原币金额需候选field.funds_read或批准投影；PII仅合法确需及field.pii_read，不新增采集，未知引用类型拒绝，任何角色不读取原始秘密。聚合、导出、作业结果、异常及缓存不旁路；ops全租户scan现会清除缺席finding，局部权限不得调用或模拟完整；后台服务身份独立授权及版本复验。Ads review必须不同importer并独立finance.review及原始范围，不授普通导入者。候选未实施，不降低现有Owner/OPERATOR_READ、FBA及安全独审门禁；完整角色矩阵及运行验证待办。

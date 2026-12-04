@@ -27,7 +27,7 @@ erDiagram
 
 请求验证会话、活动membership，按**同一授权绑定的角色动作 + 资源范围 + 字段/用途限制**求交集；多个有效授权仅对各自匹配动作的资源求并集。禁止把角色A写权限与角色B店铺范围拼接。默认拒绝；账户/租户禁用、撤销、资源不匹配、独立审批和安全门禁优先。店铺范围可指定店铺/站点或明确全租户店铺（是否包括未来新增店铺须显式确认）；仓库、共享主数据及财务字段独立范围。
 
-权限码候选 resource.action，如 order.read、catalog.map、purchase.approve、inventory.adjust、finance.cost.write、finance.review、profit.read、report.export、shop.connect、member.invite、role.grant。读取、创建、修改、审核、冲正、导出、同步、连接、配置各自授权。字段组含普通业务、成本利润、资金、受保护PII；没有角色可以读取明文外部密钥。菜单只是权限投影，API/Service/Repository/DB/Worker强制校验。列表、计数、搜索提示、报表、导出、通知、缓存、文件也不得泄漏越权资源。
+权限码候选 resource.action，如 order.read、catalog.map、purchase.approve、inventory.adjust、cost.write、finance.review、profit.read、report.export、shop.connect、member.invite、role.grant。读取、创建、修改、审核、冲正、导出、同步、连接、配置各自授权。字段组含普通业务、成本利润、资金、受保护PII；没有角色可以读取明文外部密钥。菜单只是权限投影，API/Service/Repository/DB/Worker强制校验。列表、计数、搜索提示、报表、导出、通知、缓存、文件也不得泄漏越权资源。
 
 自定义角色仅本租户，由具备role.grant及相应可委派范围的主体管理，不得授超自身可委派能力、自己提权、跨租户复制授权或通过角色叠加绕过审核。变更使用版本、审计与事务。
 
@@ -165,4 +165,8 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 
 ## 18. 第十九轮证据链与角色审核候选
 
-[API-003](api-endpoint-inventory.md)477/477已索引候选，90码不变，仍需全量校验及维护者批准。证据.read/upload/manage/review/approve/download按独立动作及完整源集合、仓/站点/签发主体/公钥/文件用途授权，evidence.download不隐含且本轮托管无下载端点，无删除权限；容量tenant全范围、metadata持久审计。费用诊断同时检查finance/cost字段与全部冲突集合。退货checker不同maker及V34/V35作者，QC checker不同QC maker/importer，托管checker不同submitter/importer/registrar，retention reviewer不同uploader/proposer，key verifier不同issuer/registrar。保留现SECURITY_REVIEWER+Owner及Seller账户范围，role.grant/revoke仅候选额外门禁，独立role证据请求及审核、紧急撤销不受旧grant有效期限制；不得凭新IAM授Amazon角色或启用真实OAuth。未实施。
+[API-003](api-endpoint-inventory.md)477/477已索引候选，90码不变，仍需全量校验及维护者批准。evidence.read/upload/manage/review/approve/download按独立动作及完整源集合、仓/站点/签发主体/公钥/文件用途授权，evidence.download不隐含且本轮托管无下载端点，无删除权限；容量tenant全范围、metadata持久审计。费用诊断同时检查finance/cost字段与全部冲突集合。退货checker不同maker及V34/V35作者，QC checker不同QC maker/importer，托管checker不同submitter/importer/registrar，retention reviewer不同uploader/proposer，key verifier不同issuer/registrar。保留现SECURITY_REVIEWER+Owner及Seller账户范围，role.grant/revoke仅候选额外门禁，独立role证据请求及审核、紧急撤销不受旧grant有效期限制；不得凭新IAM授Amazon角色或启用真实OAuth。未实施。
+
+## 19. 第二十轮全局权限复核与字段门禁（候选）
+
+[API-003](api-endpoint-inventory.md)全主源码331文件、477显式注解行及185生成输入匹配；90字典码，末列75种词法引用、15种未直接引用、无未登记码。词法引用含否定和条件，不是运行时grant。修正历史示例finance.cost.write为唯一cost.write。所有端点执行动作/资源/字段/用途必须匹配同一grant（多个独立动作分别完整匹配），默认拒绝。明确字段分组：普通业务标识/数量不含敏感金额；采购/批次/成本需field.cost_read，销售/退款/结算/收付等原币金额候选field.funds_read，利润需field.profit_read；合法确需客户/收件人等PII需field.pii_read及最小用途批准，不新增PII采集、不授原始秘密；未知reference类型和字段默认拒绝。不得以字段过滤掩盖聚合不完整、用0代缺失或把金额通过导出/异常/搜索绕开。当前OrderItemView含itemSubtotal/currency但无buyer/recipient PII，完整DTO候选资金字段门禁，数量投影待批准及兼容性测试。Ads review候选finance.review+Ads/成本/证据完整范围且独立importer；全租户ops scan需完整来源权限及原FBA VIEW+CONFIGURE，局部范围不得清除全局finding。现有角色及旧API不因文档变化而改变。下一轮逐项完成90码角色×scope×field/purpose矩阵、15未引用码FR/候选API追踪及动态分支决策；独立审核、服务身份、敏感字段测试仍未验证。
