@@ -257,3 +257,18 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-W07 | FBA dispatch/review/reconcile撤权、旧授权重放及缺执行主体；补actor/授权版本/审计；分页、证据引用与聚合不泄漏，非真实远程写 |
 
 [API-003](../architecture/api-endpoint-inventory.md)本批35项源码及测试入口静态核查，未执行新候选验收。AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十四轮 · 质检、批次、货位与采购关联验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-L01 | 新QC accepted+rejected不守恒、legacy余额不足/缺独立批准、部分piece grade绕过；拒绝，pending不增减可售，legacy仅扣拒收量 |
+| AC-ARCH-L02 | inspector或参与grade者自审、无approve/receive、未检或重复release；候选拒绝自审/越权，已批准数量一次入账，零接受无流水 |
+| AC-ARCH-L03 | split/move错仓/非QC_HOLD、grading后改件、旧bin或重复键换主体；拒绝且数量守恒，不写可售流水 |
+| AC-ARCH-L04 | putaway未放行/超批次容量、过期位置、FIFO/FEFO超过500位置、余额漂移/缺候选范围；原子拒绝或完成全部位置及OUTBOUND，不改财务计价 |
+| AC-ARCH-L05 | ASN超PO承诺、未关联receipt被重复承诺、取消已有receipt、ETA漂移、重放越权；拒绝或按原事实重放，不证明实发 |
+| AC-ARCH-L06 | FBA跨站/仓/PO/ASN错配、部分授权容量、超量、proposer确认、dispatch后改链接；拒绝，保留撤回原规则，内部关联非实收或成本证明 |
+| AC-ARCH-L07 | 全租户扫描由部分范围角色调用、findings状态更新越权、DONE误作实物/财务完成；拒绝或显式scope，审计和汇总不泄漏 |
+| AC-ARCH-L08 | grade finalize重放、旧cursor、release/ASN历史回包撤权、跨资源字段；候选重验actor/version及完整授权，不能用0代替未知 |
+
+[API-003](../architecture/api-endpoint-inventory.md)58个方法及测试入口静态核查；新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。

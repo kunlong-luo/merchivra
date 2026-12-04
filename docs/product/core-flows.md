@@ -138,3 +138,7 @@ Ads：独立授权与Profile→原始活动/广告商品报表、归因窗口→
 ## PRODUCT-DESIGN-01 · 第十三轮采购收货与库存状态细化
 
 现行PO DRAFT→SUBMITTED→APPROVED→RECEIVING→RECEIVED；无收货时允许取消限定状态。批准人与创建人不同。采购收货同步创建QC-HOLD批次与ROOT piece，不是可售库存；后续质检/放行、货位及实发另有流程，下批复核。PO/ASN余量、目标仓及SKU同事务核对。仓库通用OUTBOUND、TRANSFER、COUNT不能替代批次拣货；TRANSFER两仓等量流水，COUNT现行直接调整，目标为盘点申请→独立审批→余额版本重验→调整流水（未实施）。FBA DRAFT→IN_TRANSIT→RECEIVING/REVIEWING→RECONCILED，未审采购链接阻断发运，所有差异独立审核；均为本地观测，非实际发运、Amazon核证或库存入账。供应商实际付款、海运、FBM外仓实发与费用仍独立证据，未补齐不确认COGS。参见[API-003](../architecture/api-endpoint-inventory.md)。
+
+## PRODUCT-DESIGN-01 · 第十四轮质检与批次履约细化
+
+新收货PENDING_QC→按需要拆分/移QC_HOLD货位→分件grade或整批QC→INSPECTED→不同主体放行→RELEASED→STORAGE定位→FIFO/FEFO拣货并原子减位置/全仓库存。开始grade后冻结件，accepted+rejected守恒；legacy历史已计可售的收货仅隔离扣拒收量，不套新批次重复释放。仓库退供应商DRAFT→DISPATCHED是本地声明，拒收余量守恒且不再次扣库存，不确认供应商退款。ASN承诺与未关联已收货共同限额，SHIPPED不是实际出库；FBA DRAFT阶段显式PO/ASN链接需容量守恒与不同主体确认，发运后不可改。实际3PL/海运/Amazon实收、费用、COGS独立外证，拣货策略不选DEC-06。详见[API-003](../architecture/api-endpoint-inventory.md)。

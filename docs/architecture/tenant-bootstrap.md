@@ -141,3 +141,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 12. 第十三轮采购/库存/FBA基础权限候选
 
 [API-003](api-endpoint-inventory.md)累计178/475候选，84码不变。采购单读与金额字段分离，现有Detail/PendingReceipt含unitCost，无成本权限须拒绝或经批准的新投影；采购approve独立于creator，已批准取消另需独立批准为候选。收货分别满足purchase.receive(PO/ASN)与inventory.receive(目标仓)，共享SKU不继承店铺资格。库存OUTBOUND需issue；TRANSFER需源transfer+issue、目的transfer+receive（每一动作完整grant）；COUNT需count及adjust且独立approve前置，现行普通COUNT直接写，必须先实现审批才能给非Owner开放。recent/ledger返回跨仓引用不得泄漏另一端。FBA本地货件按logistics.create/update/reconcile与read区分，差异审核独立于creator及该行收货作者；dispatch/startReview/finalizeReview现无actor参数，候选补主体、授权版本和审计。所有回包、游标、重试需重新授权，不借用旧Owner资格或扩展至Amazon写/实际库存认证。未实施。
+
+## 13. 第十四轮质检及批次/ASN权限候选
+
+[API-003](api-endpoint-inventory.md)236/475候选、84码不变。inventory.adjust暂作为QC记录/批次relabel候选（待评审是否细分），绝不隐含可售调整；legacy扣库存另需候选独立approve。release同时核inventory.approve及receive，现排除最终inspectedBy，候选排除参与grade者，禁止用多角色自审。split/move/putaway分别核原批次和目的货位，拣货须完整候选位置范围，不能由共享SKU/店铺自动授权。ASN与FBA链接共同核PO/仓/站点/Listing，confirm不同proposer，撤回保留原PROPOSED/DRAFT规则（现不要求独立撤回）；不自动授跨域或外部写。扫描和聚合必须完整授权或明确非完整；游标/重放/历史读取均核现行scope与敏感字段。未实现。

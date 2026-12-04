@@ -244,3 +244,7 @@
 ## PRODUCT-DESIGN-01 · 第十三轮采购、收货与库存/FBA基础合同
 
 [API-003](api-endpoint-inventory.md)补35个原待核method（178/475，297待核），84码不变。采购Detail及PendingReceipt含unitCost，返回金额需field.cost_read和底层读授权；缺权不能伪造0，待批准数量专用DTO。收货PO/ASN/目标仓双边授权，QC-HOLD与PO更新同事务，非可售；Receive现无requestKey，幂等合同待实现。通用库存POST按OUTBOUND/TRANSFER/COUNT分支，调拨两端授权，COUNT直接调整现状与候选独立批准明确区分。FBA dispatch/review/reconcile缺执行人参数，补身份、版本及审计为设计要求，手工/MOCK不确认平台实收。游标与重放须重验授权。现行Owner及原400/403/404/409边界不放宽，尚未运行验证。
+
+## PRODUCT-DESIGN-01 · 第十四轮质检、批次、货位、ASN与FBA采购关联
+
+[API-003](api-endpoint-inventory.md)58项候选，累计236/475，239待核。QC新批次只记录，legacy隔离负向流水需额外候选审批；分件grade全量守恒，release独立最终inspector，候选扩展至所有grade作者；已放行重放仍重验权限。split/move同仓QC_HOLD，grade后冻结；putaway不增库存，FIFO/FEFO拣货原子扣位置及全仓，不选会计计价。ASN承诺及未关联receipt容量守恒，ETA比较旧值，已有receipt禁取消；重放actor合同待补。FBA链接DRAFT/PO/ASN容量、不同主体确认及撤回原规则不变，不用内部证明认证外证。扫描全tenant需全scope或经批准的显式范围。所有候选未实施/运行验证。
