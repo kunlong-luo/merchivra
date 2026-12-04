@@ -306,3 +306,8 @@
 ## PD30-G06 · 店铺管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD36-S/M/C/A。店铺现Owner全租户、站点读100条、仅UNCONFIGURED可添加；Seller唯一性tenant内，跨租户归属政策未定。OAuth/私有/验证开关分开，claim/verify后最终提交授权重验及public method隔离缺口，V116报告双revision与全stream fence区别；角色独立、24h参与/7日角色资格，Ads仅本地NOT_AUTHORIZED。候选生命周期/目录/真实Ads均X/N，不新增API/Orval/权限/DDL，477端点/90码不变，真实门禁OFF。
+
+
+## PD30-G07 · 商品管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD37-P/L/M/C/I。SKU裸after/100条与Listing绑定筛选键集不同；归档仅检查活动映射、无CAS；V2单当前映射不保证历史区间排斥，OrderCost按时间及唯一候选阻断。Catalog同步未知时间更新及同Seller重授revision/worker风险待验。分类单位与C/imports均N，候选PREVIEW_READY与原子提交统一、不循环单行写入；数量精度/文件约束待批。不新增API/Orval/DDL/权限，477端点/90码不变，真实门禁OFF。

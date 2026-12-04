@@ -490,3 +490,16 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD36-A | Seller CONNECTED不推Ads、3–80 profile及同scope重放/错scope拒绝、MOCK/MANUAL不升级、独立撤销/旧任务和秘密隔离 |
 
 见[页面规格](../design/navigation-and-page-states.md) PD36各组。仅静态定位源码及测试文件，未执行实际HTTP/PG18或真实授权；AC-PD-01/05、G2/G3不关闭。
+
+
+### 第三十七轮 · 商品管理专项验收（候选，未执行）
+
+| ID | 页面/场景与期望 |
+|---|---|
+| PD37-P | SKU大小写/边界/重复409、裸after与筛选、旧PATCH、归档与map并发/未完采购库存、共享SKU范围与历史保留 |
+| PD37-L | 1–100/80字符/ASIN NULL、字面前缀及跨站游标、active/latest差异、MOCK/未知源时间/summary冲突、旧grant/lease/重启、非全期快照 |
+| PD37-M | 同目标重放/解除204、旧version/历史区间并发与唯一候选、跨店共享SKU双边scope、历史缺证不回填/冻结不改 |
+| PD37-C | 分类循环及并发、同tenant父/单位、在用引用、正倍率与维度/包装版本、历史数量守恒；政策未签不启用 |
+| PD37-I | 文件/模板/行级范围、预检不写、原子commit与旧摘要/撤权/并发、重复key、恶意文件/公式/跨租户下载及过期 |
+
+见[页面规格](../design/navigation-and-page-states.md) PD37各组。既有测试方法仅静态定位，未执行新测试；AC-PD-01/11、AC-ARCH-DM04及G2/G3不关闭。
