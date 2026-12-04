@@ -491,9 +491,9 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 | PD30-G12 | 广告管理：ADS-R、ADS-A | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 独立Ads授权、实际收费/归因、完整绩效和版本，现本地观察非账单 | 重叠报告、零分母、来源与扣费不双计；AC-PD-05/08 |
 | PD30-G13 | 经营总览：DASH、DASH-T | DESIGN_DRAFTED；运行/签收OPEN；P0 | 授权多店/时段汇总、趋势及待办投影，不以有限列表求和 | 未知与0、未授权统计、同scope回钻；AC-PD-01/11 |
 | PD30-G14 | 运营管理：OPS-R、OPS-E、OPS-C、OPS-A、OPS-N | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 补货承诺防重、全租户scan与局部权限、版本/专项审批、通知投影 | 旧规则/部分scope不清除全局finding、独审、通知撤权；AC-PD-04/06/11 |
-| PD30-G15 | 数据管理：DATA-S、DATA-T、DATA-B、DATA-I、DATA-L、DEMO | P0/P1按FR | 30分钟持久调度、独立历史水位、retry/cancel、导入/日志与合成隔离 | 重启/429/旧授权/末页水位、文件扫描、真实库拒绝seed；AC-PD-05/10/11 |
+| PD30-G15 | 数据管理：DATA-S、DATA-T、DATA-B、DATA-I、DATA-L、DEMO | DESIGN_DRAFTED；运行/签收OPEN；P0/P1 | 30分钟持久调度、独立历史水位、retry/cancel、导入/日志与合成隔离 | 重启/429/旧授权/末页水位、文件扫描、真实库拒绝seed；AC-PD-05/10/11 |
 
-状态：G01～G14精确候选合同已细化（DESIGN_DRAFTED，运行/签收OPEN），G15待细化；C01～05仅静态子项通过。后续G15数据管理；其余组按现行计划逐组核对。用户未批准实例目录新增权限，不默认授instance.tenant_read；库存计价/FX/分摊、3PL/PingPong、独立审核和真实授权仍由决策/外部证据关闭。文档治理先保留既有规范与历史不可变快照，不盲删代码、迁移或证据；原型前必须完成矛盾复核与维护者签收。真实OAuth/出站/写入OFF、R0 BLOCKED/R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
+状态：G01～G15精确候选合同已细化（DESIGN_DRAFTED，运行/签收OPEN），71/71候选页含P2排除；C01～05仅静态子项通过。后续按现行计划执行文档治理及一致性复核，不直接原型/重构。用户未批准实例目录新增权限，不默认授instance.tenant_read；库存计价/FX/分摊、3PL/PingPong、独立审核和真实授权仍由决策/外部证据关闭。文档治理先保留既有规范与历史不可变快照，不盲删代码、迁移或证据；原型前必须完成矛盾复核与维护者签收。真实OAuth/出站/写入OFF、R0 BLOCKED/R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
 
 
 第三十一轮 PD30-G01：7页逐动作合同及实际Service/关键迁移/既有测试锚点见[页面规格](../design/navigation-and-page-states.md) PD31-M/R/S/P/C/A/E。设计细化1/15组，运行关闭0/15；明确现有Owner回退与候选上下文拒绝、默认Owner邀请、单店投影/已有账号加入、角色与会话注册、配置/审计/证据目录，证据保留期实际>now+1day、容量阈值及无删除状态。待G2/维护者批准、精确HTTP/SQL/FK/运行正反例，不扩大现权限。G02为下一组。
@@ -532,3 +532,5 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 第四十三轮 PD30-G13：两页见[页面规格](../design/navigation-and-page-states.md) PD43-D/T，累计设计13/15（60/71页含P2），运行关闭0/15。V89全租户质量/时段与店铺缺口、最新报告/固定质量/CSV另取；V95实时队列、snoozed交集、责任人/版本及统一待办未建；PD43专项与维护者签收OPEN，下一组G14运营管理。
 
 第四十四轮 PD30-G14：五页见[页面规格](../design/navigation-and-page-states.md) PD44-R/E/C/A/N，累计设计14/15（65/71页含P2），运行关闭0/15。补货跨观测/人工PO承诺防重、需求/报价覆盖、scan CLEARED与DONE抑制/截断、规则版本与调度、原域审批/通知投影缺口；PD44专项与维护者签收OPEN，下一组G15数据管理。
+
+第四十五轮 PD30-G15：六页见[页面规格](../design/navigation-and-page-states.md) PD45-S/T/B/I/L/M，累计设计15/15（71/71页含P2），运行关闭0/15。轮询非周期、start/retry差异、Reports双revision与部分提交、监控摘要/截断、回补/通用导入/安全日志、Demo同库隔离缺口；专项与维护者签收OPEN，下一动作核精确CI后文档治理及一致性复核。

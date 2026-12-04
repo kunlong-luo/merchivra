@@ -342,3 +342,7 @@
 ## PD30-G14 · 运营管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD44-R/E/C/A/N。V22严格target>point、48h/5min、V70需求非净销量、V71报价上限/空值编码、V74本地PO非全承诺，V37/V38同观测防重非跨来源防重；scan禁用/缺来源CLEARED非解决、DONE抑制、FBA截断保留、通用规则与优先级版本差异、调度默认OFF。财务异常有限只读；审批/通知统一投影N，原域授权及独审不变。477端点/90码不变，无新API/DDL/权限。
+
+## PD30-G15 · 数据管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD45-S/T/B/I/L/M。轮询非持久周期、Orders PAUSED无resume及Catalog/Finances start重开generation、Reports双revision与部分页checkpoint、监控summary未随筛选及无cursor；历史回补N、银行严格CSV与原字节SHA非认证、通用导入/日志N、全局Demo及LOCAL-逻辑scope非物理隔离。477端点/90码不变，无新API/DDL/权限。

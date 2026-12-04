@@ -584,3 +584,16 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD44-N | 本人/跨人篡改、接收者有效授权、同源版本重复投递/新版本再开、批量已读范围、撤权后历史和排队抑制、通知失败不回滚业务、时区/免打扰及外部OFF、未读计数同scope、已读不关闭待办 |
 
 见[页面规格](../design/navigation-and-page-states.md) PD44；未执行专项HTTP/PG18/浏览器或并发复现。AC-PD-04/06/11及G1/G2/G3不关闭。
+
+### 第四十五轮 · 数据管理专项验收（候选，未执行）
+
+| ID | Given / When / Then 验收重点 |
+|---|---|
+| PD45-S | 持久计划与poll/step/退避区分；同周期多worker、重启、时钟、429、停用及旧授权、mode隔离；活动run不重开，Orders PAUSED不可误恢复，Catalog/Finances start新generation明示 |
+| PD45-T | kind/state/limit、全租户summary未筛选、hasMore无cursor、页数非百分比；lease/token/退避与末页watermark、旧worker/撤权重授ABA、Reports双revision/部分文档及checkpoint、跨站字段授权；取消不回滚、成功不确认利润 |
+| PD45-B | 历史窗口N，候选逆序/未来/合法留存/未知覆盖、重叠去重、旧观察不覆盖新、增量并发水位隔离、部分/空/撤权，禁止数据库改水位 |
+| PD45-I | 银行65536/50边界、UTF8/BOM/header/金额/FX/原币/重复entry/SHA/statement冲突、跨站外证；恶意文件/AV不可用/公式/权限、staging失败不入库、原域提交边界、报告原件非公开上传、有限行非全额，哈希不认证 |
+| PD45-L | 错误码与HTTP分类分离、历史缺失、限流/耗时不伪造、脱敏及跨租户字段授权、同scope导出、保留及重试原任务，不重播请求 |
+| PD45-M | Demo默认OFF/真实库拒seed及LOCAL-非隔离、跨租户/非LOCAL、同key同body/冲突、失败不导入、NOWAIT单页fence、真实/合成分离、公共Pages无认证数据，不自动删污染 |
+
+见[页面规格](../design/navigation-and-page-states.md) PD45；未执行专项HTTP/PG18/多worker/浏览器。AC-PD-05/10/11及G1/G2/G3不关闭。15/15设计覆盖非功能完成或运行验收。
