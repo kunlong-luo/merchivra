@@ -196,3 +196,7 @@ SYNC_EXCEPTION {
 - 依据已确认 Amazon 站点和脱敏样本完成唯一键碰撞评估。
 
 关联：[DOM-001](domain-state-model.md)、[DATA-002](source-reconciliation.md)、[SYNC-002](sync-stream-contract.md)、[IAM-001](tenant-bootstrap.md)。
+
+## PRODUCT-DESIGN-01 · 第二十二轮概念与实际物理模型对照
+
+[DATA-003](physical-data-design.md)为74 FR唯一实体追踪及候选物理差距；[DATA-005](physical-data-dictionary.md)209表/2224静态字段名源证据。123迁移blob与第九轮完全一致；不新造表、不把概念旧名当实际DDL。全局身份/tenant/membership/role_binding复用，角色/permission/scope/field/purpose及授权版本待设计签收；单租户FK不充分证明同站点/仓/订单行。采购实收/QC/库存movement/位置及FBA观察不同事实，调拨在途设计不双计；财务事件、报告行、账单关联、银行观察、费用分摊及利润冻结不同层，不能把对照关系当资金事实。发票应付、运输事件、FX/资金拆并、期间关账、通知及通用导入导出是候选缺口，完整总账非首发。历史NULL/版本及未核证据保留，前向迁移和隔离PG18 catalog待验，不解锁利润。

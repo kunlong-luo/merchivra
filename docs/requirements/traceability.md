@@ -529,3 +529,7 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 ## 第二十一轮 · 角色权限追踪
 
 精确基线 [21926aa4086e7c5674b3e96fa71480217f98dce3](https://github.com/kunlong-luo/merchivra/tree/21926aa4086e7c5674b3e96fa71480217f98dce3)，[IAM-001 §20](../architecture/tenant-bootstrap.md)90唯一权限码×10角色模板=900明确设计格、15个未直接引用权限全部关联既有FR与候选操作；未新增FR（仍74）或业务端点（477静态）。实例租户目录独立读取码待审批、备份/恢复形式待确定，所有E需显式授权，B非已授权。动态分支及字段投影交接规则已补；页面级追踪、概念/物理模型、运行时权限及PG18仍待验证。
+
+## 第二十二轮 · FR与数据库实体追踪
+
+基线 [c5babd454891f1ffa3089d9de766dbf2af72a915](https://github.com/kunlong-luo/merchivra/tree/c5babd454891f1ffa3089d9de766dbf2af72a915)，[DATA-003](../architecture/physical-data-design.md)74个唯一FR均映射实际代表实体或明确非持久化/候选缺口，全部实际表名在[DATA-005](../architecture/physical-data-dictionary.md)209表索引中验证。123版本SQL路径/blob SHA与第九轮一致，另核16份重点迁移和8个Service；未重新执行SQL，非逐FR实现证据。IAM、自定义scope、发票应付/运输/FX资金/期间、通知与通用导入导出模型待批准。运行catalog、逐表权限/敏感/保留与迁移验收待办；下一动作页面功能交接，不改变74 FR及477静态API/90码候选。

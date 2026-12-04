@@ -202,3 +202,73 @@ DEC-04（租户与账号范围）、DEC-05（Listing 生效映射）、DEC-06/07
 ### 实库验收尚未完成
 
 本轮在连接器内完成读取与静态提取，无可用隔离PG18运行环境；未执行Flyway、SQL函数/触发器、代表性旧库升级或本地文档守卫。现有CI workflow_dispatch的full_suite=true可运行disposable PostgreSQL 18完整测试，但本连接器无工作流dispatch操作；不擅自改CI。待维护者在隔离环境或获准的完整CI运行后，用pg_catalog与Flyway历史核对实际表/列/默认/约束/索引/触发器/函数/视图/sequence/权限及隐含索引、schema diff和回填；记录精确SHA、版本/运行回执、失败及跳过。逐表Service读写/FR、字段敏感级别与保留期、端点权限/接口仍待进一步审查。不得对真实业务库执行清空或破坏性脚本；不能从源码字典或合成成功推定G1/G2/G3或生产GO。
+
+## PRODUCT-DESIGN-01 · 第二十二轮全需求数据实体一致性（2026-12-04）
+
+精确基线 [c5babd454891f1ffa3089d9de766dbf2af72a915](https://github.com/kunlong-luo/merchivra/tree/c5babd454891f1ffa3089d9de766dbf2af72a915)；比较第九轮完整静态字典基线7c76895b9d7d15228b3d4a4ca3ec23d83db2488f与本轮两个未截断Git Tree，123个版本SQL路径及blob SHA全部一致，0新增/删除/修改，共385,639字节；因此复用[DATA-005](physical-data-dictionary.md)此前已逐文件读取的209表、2224静态字段名证据，不重复生成字典或称本轮执行了全部SQL。V29/32/33缺号原样保留。另实读16份关键迁移V2/3/15/16/19/20/39/40/46/59/91/92/112/113/116/126以及8个相关Service（SkuCost/CatalogSync/BankPayoutComparison/Import/ManualReview/SettlementStatement/LocalTeam/TenantAccess），核对重点约束。74 FR唯一逐组映射，每个引用实际表名均在DATA-005标题中存在；“实体基础/部分/投影组合/候选缺口/非持久化”仅表示静态实体支持，不是功能完成率或实库验收。
+
+| 功能需求（74项各出现一次） | 现有代表实体（非完整依赖） | 静态支持 | 差距及目标约束 |
+|---|---|---|---|
+| FR-DASH-01、FR-DASH-02 | `sales_order`、`finance_profit_report_job`、`fba_inventory_observation`、`ops_finding` | 投影组合 | 按授权scope/币/覆盖汇总，不能将缺项填0或把快照当已入账；趋势一致口径 |
+| FR-SHOP-01、FR-SHOP-02 | `seller_account`、`seller_marketplace` | 实体基础 | 同租户复合键、外部身份/region核验；跨租户Seller权属冲突、停用及多店权限待补 |
+| FR-SHOP-03 | `spapi_oauth_attempt`、`spapi_seller_authorization`、`spapi_marketplace_verification`、`spapi_oauth_audit` | 实体基础 | 保留密文、state、revision；不把OAuth证据自动映射用户grant，真实OFF |
+| FR-SHOP-04、FR-ADS-01、FR-ADS-02 | `ads_profile_reference`、`ads_report_import`、`ads_report_cost_row`、`ads_report_reviewed_cost`、`finance_ad_spend_reference`、`finance_ad_spend_sku_attribution` | 部分 | 现离线收费及人工分摊，独立Ads连接、真实同步/归因指标/跨源去重仍缺 |
+| FR-SHOP-05 | `seller_account`、`seller_marketplace`、`role_binding` | 部分 | 多店资源集合、个人偏好及固定/动态scope需评审；无权集合不当全店 |
+| FR-CAT-01、FR-CAT-02、FR-CAT-03 | `product_sku`、`marketplace_listing`、`listing_sku_mapping`、`catalog_change_audit` | 实体基础 | 租户SKU、站点Listing独立；开放区间唯一不证明全部历史无重叠，变更版本和字段待核 |
+| FR-CAT-04、FR-CAT-05 | `product_sku`、`catalog_change_audit` | 候选缺口 | 分类树、单位/包装有效版本、通用导入batch/staging/commit未在209表直接定位 |
+| FR-ORD-01、FR-ORD-05 | `sales_order`、`order_item`、`orders_sync_job`、`orders_sync_page_commit` | 部分 | 独立历史/增量水位与窗口覆盖，授权/epoch及同源重放；不承诺全历史 |
+| FR-ORD-02、FR-ORD-04 | `sales_order`、`order_item` | 实体基础 | 履约/退款/财务投影及来源时间分开，完整状态事件历史待评审；默认无PII |
+| FR-ORD-03 | `finance_source_event`、`finance_refund_item_review`、`finance_refund_amount_allocation`、`finance_customer_return_intake_v97`、`finance_refund_cost_slice_v119` | 部分 | 退款金额/退货实物/原批次回转分开，缺真实外证hold |
+| FR-ORD-06、FR-COST-04 | `finance_sale_lot_claim_v106`、`finance_sale_lot_cost_range_v117`、`finance_original_cost_basis_v119`、`finance_refund_cost_slice_v119`、`finance_profit_report_order` | 部分 | 批次范围、原始成本基础与退款保留；实际COGS及DEC-06未核 |
+| FR-PO-01 | `erp_supplier`、`erp_purchase_order`、`erp_purchase_order_line`、`erp_purchase_order_audit` | 实体基础 | 原币、数量、状态及独立批准；历史不硬删 |
+| FR-PO-02、FR-AUTO-01 | `erp_supplier_sku_rule`、`erp_local_purchase_plan`、`erp_replenishment_policy`、`erp_replenishment_purchase_draft_source` | 部分 | MOQ/pack/交期与建议来源，统一跨仓/跨站承诺及需求覆盖待定 |
+| FR-PROC-02、FR-FIN-05 | `erp_purchase_order`、`erp_purchase_receipt`、`finance_cost_source_v91`、`bank_payout_observation` | 候选缺口 | 采购发票/应付/付款/部分核销独立实体未定位；成本来源及银行观察不能冒充已付款 |
+| FR-PO-03 | `erp_purchase_receipt`、`erp_purchase_asn`、`erp_purchase_receipt_qc`、`erp_receipt_quality_batch`、`erp_local_stock_movement` | 实体基础 | 实收/QC-HOLD/释放守恒；跨表数量及审批事务、幂等需实库验证 |
+| FR-PO-04 | `erp_supplier_return`、`erp_purchase_variance`、`erp_supplier_claim`、`erp_lot_supplier_return_trace` | 部分 | 退货实物及贷项/退款资金分别核证；内部结案不证明到账 |
+| FR-PO-05 | `erp_purchase_order`、`erp_purchase_asn`、`erp_purchase_receipt_qc`、`erp_purchase_followup_finding` | 投影组合 | 全量授权聚合、原币、交期/QC样本与回钻 |
+| FR-INV-01、FR-INV-03 | `fba_inventory_observation`、`spapi_catalog_sync_job` | 实体基础 | 来源快照/新鲜度/UNKNOWN与显式ZERO分离，不累加FBA快照 |
+| FR-INV-02 | `erp_local_stock_policy`、`erp_local_stock_finding`、`erp_replenishment_policy` | 实体基础 | 本地/站点来源不同；未知/过期不判缺货 |
+| FR-INV-04、FR-INV-05、FR-INV-06 | `erp_local_warehouse`、`erp_local_stock_bin`、`erp_local_lot_position`、`erp_local_stock_movement`、`erp_local_stock_operation`、`erp_local_lot_action`、`erp_local_lot_count_review`、`erp_local_lot_transfer_ack` | 部分 | 现调拨直接双边记账、ack非二次入库；独立盘点审批/在途模型待批准，库存与位置不可重复加总 |
+| FR-INV-07、FR-FBM-02、FR-LOG-02 | `erp_local_lot_pick`、`erp_local_lot_pick_line`、`finance_sale_lot_claim_v106`、`finance_sale_lot_signed_dispatch_v107`、`finance_wms_return_observation_v99`、`finance_dispatch_custody_dossier_v108` | 部分 | 拣货非实发，WMS签名非外部身份；通用3PL快照/履约适配未定 |
+| FR-FBA-01 | `fba_inbound_shipment`、`fba_inbound_line`、`fba_inbound_receipt_event`、`fba_inbound_purchase_link`、`fba_purchase_exception_case` | 实体基础 | 本地报告/计划/差异非Amazon实收；来源版本、数量和范围校验 |
+| FR-FBA-02、FR-LOG-01 | `fba_inbound_shipment`、`fba_inbound_purchase_link`、`finance_cost_source_v91`、`finance_cost_allocation_line_v92` | 候选缺口 | 运输服务商/运输单/船次/提单/事件与费用关联未直接定位；不可把FBA货件当全物流 |
+| FR-COST-01 | `sku_cost_version`、`erp_purchase_order_line`、`erp_purchase_receipt` | 实体基础 | DATE历史价、原币；仅开放区间唯一，完整历史排斥待核 |
+| FR-COST-02、FR-COST-03 | `finance_cost_source_v91`、`finance_cost_allocation_batch_v92`、`finance_cost_allocation_line_v92`、`finance_receipt_cost_plan_v112`、`finance_cost_settlement_line_link_v94`、`finance_cost_settlement_line_identity_v102` | 部分 | 同源/跨源风险、V92/V112互斥、守恒与独审；真实费用及G1未核 |
+| FR-COST-05 | `finance_profit_report_job`、`finance_profit_report_audit`、`finance_receipt_read_epoch_v113`、`finance_refund_compensation_proposal_v123`、`finance_refund_compensation_approval_v123` | 部分 | 旧快照不可覆盖，epoch/补偿提案不是已过账 |
+| FR-FIN-01 | `finance_source_event`、`finance_transaction_breakdown`、`finance_transaction_reference`、`finance_breakdown_rule` | 实体基础 | 来源ID、原币及叶子分类；完整性未知不填0 |
+| FR-FIN-03 | `finance_event_link_review`、`finance_settlement_statement`、`finance_settlement_event_link`、`spapi_settlement_report`、`spapi_settlement_report_line`、`finance_settlement_source_review`、`finance_settlement_category_mapping_v124`、`finance_settlement_category_approval_v125` | 部分 | 三源核对不相加，mapping批准不激活；真实结算资金归属未核 |
+| FR-FIN-04、FR-PAY-01 | `bank_payout_import_batch`、`bank_payout_observation`、`bank_payout_manual_review`、`spapi_settlement_report` | 候选缺口 | 已有手工对照；汇率政策/FX费/资金账户/多对多拆并提现/银行流水身份需正式模型，DEC-08待批 |
+| FR-FIN-06、FR-FIN-07 | `finance_profit_report_job`、`finance_profit_report_order`、`finance_profit_report_sku`、`finance_profit_report_audit` | 候选缺口 | 已有冻结报表不是正式会计期间/总账；关账与法定会计P2独立决策 |
+| FR-FIN-02、FR-RPT-01、FR-RPT-02 | `finance_profit_report_job`、`finance_profit_report_order`、`finance_profit_report_sku`、`finance_source_event`、`bank_payout_observation` | 投影组合 | 贡献、利润、资金流区分；未核actual profit null；混币分列 |
+| FR-RPT-03、FR-RPT-04 | `sku_cost_version`、`erp_local_stock_movement`、`erp_purchase_order`、`finance_profit_report_job`、`finance_profit_report_audit` | 部分 | 库存价值待计价政策，冻结CSV重验；通用export job及下载授权/期限候选 |
+| FR-AUTO-02 | `ops_finding`、`ops_finding_audit`、`ops_finding_attention_audit`、`fba_purchase_exception_case`、`erp_purchase_followup_finding` | 实体基础 | 域异常状态及审计；全量scan清除门禁 |
+| FR-AUTO-03 | `ops_finding`、`fba_purchase_exception_policy` | 候选缺口 | 提醒策略不等于通知投递；订阅/inbox/delivery/outbox未直接定位，不能扩权 |
+| FR-SYNC-01、FR-SYNC-02、FR-SYNC-03 | `sync_stream`、`sync_run`、`sync_page_commit`、`orders_sync_job`、`spapi_catalog_sync_job`、`spapi_finances_sync_job`、`spapi_settlement_scan_job` | 部分 | 通用V2实体与实际域worker并存；统一任务身份/授权版本/取消/历史覆盖，不重建事实 |
+| FR-SYNC-04、FR-SYNC-05 | `bank_payout_import_batch`、`ads_report_import`、`spapi_settlement_report`、`finance_profit_report_audit` | 部分 | 域导入/导出审计存在；通用staging、脱敏API日志、导出任务、文件范围待定 |
+| FR-MOCK-01 | `demo_snapshot`、`demo_sync_run`、`sandbox_sync_run`、`sandbox_page_stream`、`sandbox_page_commit` | 部分 | 固定合成租户/LOCAL标识不足证明独立数据库，真实库禁seed |
+| FR-SYS-01、FR-SYS-04、FR-SYS-05 | `tenant`、`app_user`、`membership`、`role_binding`、`local_owner_invitation`、`fba_exception_owner_permission` | 候选缺口 | 现角色字符串/单店scope与旧FBA能力；90权限目录/自定义角色/细scope/field/purpose/grant版本及实例目录待批 |
+| FR-SYS-02 | `app_user`、`local_credential`、`local_password_audit` | 实体基础 | V126全局credential_version；会话注册/个人撤销生命周期待评审 |
+| FR-SYS-03 | `tenant`、`membership`、`local_credential` | 候选缺口 | 实例身份/受控首Owner/备份恢复独立于租户，实例目录读码未批准；运维事实不强造tenant |
+| FR-SYS-06、FR-SYS-07 | `local_team_audit`、`local_password_audit`、`spapi_orders_role_review_audit`、`spapi_finances_role_review_audit`、`finance_cost_source_audit_v91` | 部分 | 现域独审及追加审计，统一用途/事件查询投影及拒绝审计待评审，不复制事实 |
+| FR-SYS-08 | `ops_rule_setting`、`erp_local_stock_policy`、`erp_local_lot_disposition_proof_file`、`erp_lot_proof_file_governance` | 部分 | 域字典/文件已有基础；通用参数版本与用途、统一文件元数据投影待设计，禁止删除证据 |
+| FR-UI-01、FR-API-01 | 无专属表 | 非持久化 | 界面/合同非数据库实体；复用现同源API、i18n、分页/幂等/错误，偏好存储另评审 |
+
+### 关键物理约束复核及前向迁移候选
+
+| 范围 | 已有源码证据 | 目标/未证边界 |
+|---|---|---|
+| 全局身份与租户 | V2 tenant ACTIVE/SUSPENDED、app_user ACTIVE/DISABLED、membership ACTIVE/REVOKED；V3全局login与NULL seller scope部分唯一索引；V15邀请与membership审计、pending login全局唯一；V16 OPERATOR_READ必须指定account，邀请默认OWNER；V126 credential_version与全局password audit | 不重建身份；候选显式角色及已有账号接受邀请、租户状态/授权版本分离；最后Owner由LocalTeamService租户锁保护，非DB唯一键自动保障；停用与撤权保留历史membership及审计。全局身份不造tenant_id |
+| 自定义RBAC | role_binding当前只有id/tenant_id/user_id/role_code/seller_account_id五列，FK同租户membership和account，V3修复NULL唯一 | 复用/扩展role_binding成为授权绑定；候选租户角色目录、90码全局权限目录、角色动作关联、类型化scope与字段/用途/可委派版本、独立服务主体；实际表名/DDL待G2。不能用无约束(resource_type,uuid)多态引用替代同租户复合FK；优先类型化关联子表，跨scope关联另验，实例身份单独。旧Owner/OPERATOR_READ/SECURITY_REVIEWER/FBA映射按原权限精确对照，不自动放大，禁止默认迁移所有Owner到全敏感权限 |
+| 映射/成本有效期 | V2 listing_sku_mapping有版本唯一、同租户Listing/SKU FK、valid_to>valid_from及单开放ACTIVE索引；V19 sku_cost_version有日期唯一/单开放区间、DATE边界；SkuCostService锁SKU并关闭现开放版本、拒绝倒序重叠 | 部分唯一索引不证明所有封闭区间不重叠；历史区间冲突先只读诊断。候选按业务批准选择[t起,t止)有效期排斥（tstzrange与daterange分别适配）或同等事务约束；不强改历史或选择会计计价算法 |
+| 采购/库存 | V20 receipt通过(tenant,PO,line)复合FK防错误PO行；V39 receipt warehouse可NULL历史兼容、有符号movement、同租户仓/SKU/receipt；V40操作支持source/destination warehouse及operation来源；V46 QC batch独立receipt/warehouse/SKU/inspection FK | 同租户FK不证明所有关联都对应同一实收/SKU/仓；需跨表一致性和数量守恒事务，旧receipt无仓不能自动归默认仓。现transfer双边即时入账，目标若新增在途需独立事实/状态及不重复计量迁移，禁止重复入账；负例覆盖并发超收/超扣、重复幂等及隔离批次 |
+| 财务/费用 | V30 settlement_event_link唯一(tenant,event)，同租户statement/event FK；SettlementStatementService另校同站点候选、币；V59 payout observation加强(tenant,marketplace,batch) FK；V91原来源不可变、V92 batch/line审计及锁、V112 receipt plan排斥V92并金额守恒 | V30同租户并不足以证明同站点、币、结算期间或外部归属；候选先核旧行再考虑更强复合FK，不能擅自回填新归属。来源金额/分配/未分配守恒、真实收费身份另核；不把银行手工匹配或已审费用当实付/过账 |
+| 并发与历史证据 | V113 tenant revision、V114/115优化触发边界；V116 report_auth_revision及grant/role revision成对检查；V126 credential_version；第九轮已有V104/105、V121/122历史NULL阻断 | 全局credential、租户membership/grant、Seller授权、证据revision职责不同，不合并为一个版本；任务固定来源/actor/授权，撤权及提交同锁复验。旧证据缺捕获不能补造，冻结利润及退款证据仍hold |
+
+### 候选迁移顺序及验收（不是可执行DDL）
+
+1. 在隔离PG18复现当前123迁移及代表旧版本（至少IAM早期V16、仓库V39/46、财务V92/112、最新V126），比对Flyway历史和pg_catalog的PK/UQ/FK/CHECK/partial index/trigger/function/view/sequence/权限/所有权/RLS；旧版本fixture只用合成数据，版本点须按真实依赖确认。先做孤儿、跨站关联、NULL、区间重叠、数量金额冲突只读审计；未知保持待核，不自动删除/补造。
+2. 经维护者及G2批准后只添加新前向迁移，不修改已应用SQL；先新增兼容结构和约束准备，分批回填明确可证明的权限/归属，验证计数及历史指纹，无法确定进隔离待审队列。新授权默认拒绝，角色切换前做旧权限对照、跨租户/跨店/跨仓/字段/独立审核负例；未签收不启用新grant执行。
+3. 校验约束及查询计划（必要时使用适用的NOT VALID→VALIDATE；并发索引另评审Flyway事务边界），受控切换读写，保留旧事实及审计；备份与恢复演练必须先于真实迁移，不以删库/修改Flyway checksum作回滚。RLS是否启用及连接池/数据库角色边界仍G2待决，不宣称已实现。
+4. 独立核实真实费用/实际收货/资金及G1、DEC-06/07/08前不确认actual COGS/realizedNetProfit或正式关账。候选发票/运输/FX/通知/导入等须逐模块选最小物理模型，复用现表，不另造平行事实库。具体保留期限、删除合法性、备份加密、RPO/RTO、实例读取码及PII用途待签署。
+
+本轮仅完成74项实体静态追踪及关键DDL复核；未完整逐表Service读写、字段敏感标签/保留期、SQL执行、pg_catalog或迁移升级验证。新增AC-ARCH-DM01–DM08见[QA](../requirements/acceptance.md)，下一动作逐路由页面清单及设计交接（物理运行验收仍阻塞，不称G2签收）。

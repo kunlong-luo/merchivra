@@ -382,3 +382,18 @@ AC-ARCH-G01–03仅上述静态子项已核，其余未执行，AC-ARCH-01–05�
 | AC-ARCH-M08 | 实例管理员业务访问、未批准目录GET、备份恢复目标错配、恢复后自动OAuth、未签关账；拒绝，真实门禁保持 |
 
 M01–02仅静态设计子项已核，M03–08及全部运行验证未执行；AC-ARCH-01–05仍NOT_VERIFIED。见[IAM](../architecture/tenant-bootstrap.md)。
+
+### 第二十二轮 · 数据模型一致性验收（候选）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-DM01 | 123迁移路径/blob与第九轮相同、74唯一FR均定位代表实体或非持久化/缺口、表名均存在209表索引；本轮静态子项通过 |
+| AC-ARCH-DM02 | disposable PG18空库与代表旧版本迁移、Flyway validate及pg_catalog对照实际列/约束/索引/函数/trigger/视图/权限；未运行 |
+| AC-ARCH-DM03 | 同UUID跨租户/同租户错站/仓/PO行、角色NULL重复、旧Owner迁移越权、最后Owner/撤权并发；拒绝、旧事实不改归 |
+| AC-ARCH-DM04 | Listing/成本已封闭历史区间重叠、NULL历史receipt warehouse、缺证据revision；待核/拒绝，不补造或擅改原归属 |
+| AC-ARCH-DM05 | QC隔离重复放行、并发超收超扣、调拨两端/在途及FBA/本地重复计量；数量守恒、独立事实及回归 |
+| AC-ARCH-DM06 | V30同租户错站/异币/无结算归属、V92/V112互斥及费用余量、银行手工对照冒真；拒绝/HOLD，不重复扣费 |
+| AC-ARCH-DM07 | V113/V116/V126不同revision、旧worker/授权/证据、历史冻结及退款补偿；失败封闭，不覆盖历史或确认利润 |
+| AC-ARCH-DM08 | 前向迁移回填未知、备份恢复、RLS/连接池跨租户、运行权限/查询计划；未审批不切换，真实库禁止破坏性脚本 |
+
+DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–05仍NOT_VERIFIED。[DATA-003](../architecture/physical-data-design.md)保留详细依据与缺口。
