@@ -572,3 +572,15 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD43-T | ACTIVE含暂缓、ACTIONABLE到期恢复、ALL终态，snoozed交集不重复计；101+完整队列分页、错tenant/actor/filter游标、状态/时间/授权变化后重置；FBA VIEW过滤在分页/统计前，其他源权限不泄露；并发认领、非本人状态变更现风险、15/60/240/1440、DONE/CLEARED边界、重复/撤权/版本ABA，手工scan全租户门禁；统一source去重、审批/原单失效、到期不批准、DONE不解除财务阻断；无统一投影前不称全部我的任务 |
 
 见[页面规格](../design/navigation-and-page-states.md) PD43；测试只静态定位，未执行专项HTTP/PG18/浏览器。AC-PD-01/11及G1/G2/G3不关闭。
+
+### 第四十四轮 · 运营管理专项验收（候选，未执行）
+
+| ID | Given / When / Then 验收重点 |
+|---|---|
+| PD44-R | target=point拒绝、48h/未来5min边界、reserved NULL不扣、无观测/过期/混源、500截断、28日覆盖与取消退款未扣、MOCK/零率、MOQ/箱规/原币、同key同actor及同观测防重、不同观测/人工PO/跨Listing承诺并发、旧政策/报价/映射/授权、取消后旧观测不重建、仅DRAFT |
+| PD44-E | 复用PD43-T；tenant锁/多实例scan、失败回滚、规则停用/源消失不冒称解决、DONE源升级、部分FBA保留及跳过、30建议/30日UTC/100 actor/20复发截断、推荐非自动分配、财务limit及20/20部分扫描、无权金额与其他规则分类不泄漏 |
+| PD44-C | 八规则默认version0、LOW_STOCK 0..10000及其他拒阈值、旧版本/同值/首次审计、九优先级不得降级及同值增版、理由边界、配置与scan并发、专项撤权、调度OFF及多实例不等于全局一次，不改原业务/财务 |
+| PD44-A | 各原域独立maker/checker、全行scope/双仓/字段与专属角色AND、旧digest、重放/拒绝、单Owner等待、投影源漂移、通用DONE与批量批准禁止、无权原单深链及失败不确认利润 |
+| PD44-N | 本人/跨人篡改、接收者有效授权、同源版本重复投递/新版本再开、批量已读范围、撤权后历史和排队抑制、通知失败不回滚业务、时区/免打扰及外部OFF、未读计数同scope、已读不关闭待办 |
+
+见[页面规格](../design/navigation-and-page-states.md) PD44；未执行专项HTTP/PG18/浏览器或并发复现。AC-PD-04/06/11及G1/G2/G3不关闭。

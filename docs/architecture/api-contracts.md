@@ -338,3 +338,7 @@
 ## PD30-G13 · 经营总览精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD43-D/T。V89质量概览全租户无日期/店铺参数、101站点拒绝、最新任务非选期成功报告、RR非持久快照，质量CSV另取；V95实时队列ACTIVE/ACTIONABLE/ALL及tenant/actor/filter游标、V85专项FBA过滤、snoozed交集非独立计数。统一多店期间指标及跨域待办X/N，现状态动作未绑责任人/版本，禁止替代独审；477端点/90码不变，无新API/DDL/权限。
+
+## PD30-G14 · 运营管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD44-R/E/C/A/N。V22严格target>point、48h/5min、V70需求非净销量、V71报价上限/空值编码、V74本地PO非全承诺，V37/V38同观测防重非跨来源防重；scan禁用/缺来源CLEARED非解决、DONE抑制、FBA截断保留、通用规则与优先级版本差异、调度默认OFF。财务异常有限只读；审批/通知统一投影N，原域授权及独审不变。477端点/90码不变，无新API/DDL/权限。
