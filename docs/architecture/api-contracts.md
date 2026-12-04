@@ -260,3 +260,7 @@
 ## PRODUCT-DESIGN-01 · 第十七轮同步与FBA异常
 
 [API-003](api-endpoint-inventory.md)42项候选，累计367/475、108待核。FBA最近100货件有界、源指纹与版本/批量预检/人确认不等于外证；旧六capability独立保留，未定制Owner FULL不作为新IAM默认。Catalog LIVE-only、Orders MOCK/LIVE互斥、Finances verified read-only，保持现有租约/epoch/页commit及重试，不把单页step称周期增量验收。候选绑定执行者/委托/授权版本，在fetch前和commit同锁重验；来源范围不得改归新授权。Ads只MOCK/MANUAL_UNVERIFIED，review不升级LIVE。全局Demo及LOCAL Sandbox仅独立合成环境，不自动授真实tenant权限。90码不变，候选未运行验证。
+
+## PRODUCT-DESIGN-01 · 第十八轮财务核心合同
+
+[API-003](api-endpoint-inventory.md)57项候选（55原待核+2全限定@PostMapping漏录），现424/477、53原索引待核，477为已知下限。源交易/原始报告/本地账单/银行核证分层，不把三者相加；分类仅完整同币叶子守恒预览，未知非0；订单分配按版本独立审核，广告basisPoints≤10000但仍UNVERIFIED。报告三源净额一致不足以证明订单引用、方向、叶子、唯一归属；分类映射草稿/审批回执非激活。账单link只LIVE同币唯一，候选期间/真实结算归属及独立更正。Reports job保留grant/role revision及lease栅栏，补执行人委托。90码不变，G1/DEC、realizedNetProfit=null、NO-GO不变；候选未运行验证。

@@ -320,3 +320,20 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-S09 | job status越权/泄露token、后台重试未经委托、局部扫描误全量；拒绝、只返回批准最小DTO、审计可追溯 |
 
 [API-003](../architecture/api-endpoint-inventory.md)42项静态源码及代表测试入口已读，新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十八轮 · 财务核心验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-F01 | 同源键事实改变/换actor重放、手工冒LIVE、错订单/退款行仍关联；拒绝或仅原回执，保留原始事件及审计 |
+| AC-ARCH-F02 | 叶子缺失/异币/未知分类/父子双计、规则更新历史漂移；不发布虚假分类总额，不正式过账 |
+| AC-ARCH-F03 | 分摊不守恒/跨订单行/同maker审批/旧digest/重开历史；拒绝或新版本保留审计，不确认COGS |
+| AC-ARCH-F04 | 广告重复SKU/跨店共享SKU未授权/basisPoints超10000/舍入残差/同费跨源；拒绝或未核归属与余量，不重复扣费 |
+| AC-ARCH-F05 | 报告列表或100行可见截断、资金/订单/原件越权；完整聚合先授权，未知不填0，不泄露原件 |
+| AC-ARCH-F06 | 三方净额相等但缺声明/行/异币/多结算/共享报告/方向或叶子差异；阻断SOURCE_AMOUNTS_AGREE_UNVERIFIED |
+| AC-ARCH-F07 | 映射POST预览无写、草稿SHA变更、同申请人/创建者批准、OWNER_REVOKED、旧evidence；拒绝或NOT_ACTIVATED回执 |
+| AC-ARCH-F08 | 来源review自审/指纹漂移/重复结算报告/版本CAS失败；拒绝，APPROVED不等于bank/ledger |
+| AC-ARCH-F09 | 手工账单跨币/同事件双链接/无真实期间及归属证明/越权解除；拒绝或内部审计关系，非到账 |
+| AC-ARCH-F10 | Reports凭证/角色版本撤销/旧lease/重启主体变更、partialScan空异常、无字段权限聚合；失败封闭，不解锁G1/实际净利润 |
+
+[API-003](../architecture/api-endpoint-inventory.md)57项候选及代表测试入口静态审查；旧索引漏录已补2条，全量重新扫描及Spring mapping待核；新增验收未执行，AC-ARCH-01–05仍NOT_VERIFIED。

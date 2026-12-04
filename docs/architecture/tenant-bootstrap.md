@@ -158,3 +158,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 16. 第十七轮同步任务与旧FBA能力迁移候选
 
 [API-003](api-endpoint-inventory.md)367/475候选，90码不变。旧FBA VIEW/ASSIGN/REVIEW/RESOLVE/CONFIGURE/MANAGE必须独立保留，通用operations/role候选仅额外AND门禁，不可合并导致升级；未定制Owner FULL为现行行为，不是新IAM默认授权。grant/revoke按差量及可委托范围，禁自改、版本/审计、最后管理员与独立复核待实施。job scope绑定tenant/店铺/站点/stream/source mode/执行者及委托版本；同步角色与Seller授权、真实开关是独立门禁，后台调度不继承已撤权用户；当前start/step无actor参数，候选补事务内复验。Demo全局合成快照及Sandbox LOCAL-资格不是生产租户隔离证明；只独立合成环境显式data.read/sync资格，普通租户grant不隐含，不能启用真实库seed。Ads金额字段独立，Seller OAuth不复用。未实施。
+
+## 17. 第十八轮财务权限候选
+
+[API-003](api-endpoint-inventory.md)424/477候选，90码不变；索引补录2个真实POST，非新功能。finance.read不隐含field.funds_read、cost.read/field.cost_read、evidence.read或order.read/field.pii_read；聚合/分配/链接需完整同grant范围或批准投影，未知敏感字段默认拒绝。finance.import/reconcile/submit/review/reopen与cost.write/allocate/submit/review/correct及settings.configure分离，分类草稿与政策激活分开；独立reviewer约束按源review、分类review（不同申请人/草稿创建者）、item allocation（不同maker）保留，事件匹配/账单关联/广告分配独立审核为候选缺口。Reports真实Seller授权及role/grant revision、用户任务委托另核，不由数据权限推导；任何内部审批不授银行核证、实际付款或过账。未实施。
