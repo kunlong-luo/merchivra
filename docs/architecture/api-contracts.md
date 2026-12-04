@@ -281,3 +281,8 @@
 ## PD30-G01 · 系统设置精确动作引用
 
 本轮细化的唯一逐动作合同见[页面规格](../design/navigation-and-page-states.md) PD31-M/R/S/P/C/A/E。复用本文件SYS-01/02/04/05/08候选路径；现有Owner/Session/CSRF不变。特别注意现currentTenant回退与readable currentReadTenant分离，候选写入固定tenant context及版本，禁止旧上下文自动改归；默认Owner邀请、跨租户已有账号、角色/字段授权、会话列表、参数和统一审计均为未实现候选，不加入现行OpenAPI或Orval。新增候选接口待维护者/G2签收后才实现。精确方法/状态、字段及证据七命令/容量阈值以PD31各组为准，不复制第二套合同。
+
+
+## PD30-G02 · 实例管理精确动作引用
+
+唯一逐动作候选见[页面规格](../design/navigation-and-page-states.md) PD32-T/H/B。GET /instance/tenants及详情缺独立读取资格，默认拒绝；POST创建/暂停/恢复仅相应实例权限、固定版本/上下文及审计，首Owner引导不能冒用现Owner邀请。候选GET /instance/health为最小观测投影，不等于私有Actuator/公开ping，不提供任意诊断代理。备份/恢复采用受控运维合同，暂不确定HTTP形态，不提供网页下载/在线覆盖/删除；备份元数据读与独立恢复审批待批准，V68仅disposable，V141不证明真实备份/PITR或生产批准。90码及477现端点不变，未新增OpenAPI/Orval输入。

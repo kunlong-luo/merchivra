@@ -426,3 +426,14 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD31-E | 文件4字节至2MiB/类型/AV/SHA、审计失败不出字节、保留>now+1day、七命令独审、容量SET/DISABLE及REVIEWED_NO_DELETE |
 
 详细现有测试方法及候选动作见[页面规格](../design/navigation-and-page-states.md) PD31各组。以上仅设计验收定义，未运行；不改AC-ARCH或SEC-PASSWORD验收状态。
+
+
+### 第三十二轮 · 实例管理专项验收（候选，未执行）
+
+| ID | 页面/场景与期望 |
+|---|---|
+| PD32-T | 并发bootstrap、已有tenant无凭据冲突；实例无业务权/Owner无实例权，目录缺read拒绝；首Owner身份匹配、过期/重放、失败引导保留；暂停/恢复版本、旧上下文/worker/下载失败封闭，恢复不启真实门禁 |
+| PD32-H | 实际DB断连、错误服务身份、HTTP200但DOWN、超时/媒体/跳转、Redis未配置与故障、过期采集UNKNOWN、私有Actuator外部拒绝、健康UP不等于生产许可 |
+| PD32-B | V68仅独立disposable；真实归属/加密/SHA/PG版本/独立目标及审批、恢复后旧session/worker不复活、跨项目/错误库拒绝、完整数据/权限/证据复核、真实RPO/RTO和PITR独立签收、无在线覆盖/删除 |
+
+见[页面规格](../design/navigation-and-page-states.md) PD32-T/H/B及[V141](../operations/v141-pg18-physical-capacity-wal-backup-restore.md)。未执行新脚本/真实库，不改变AC-ARCH-DM08或G2/G3状态。
