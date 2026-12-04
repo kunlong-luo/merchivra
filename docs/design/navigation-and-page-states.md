@@ -622,4 +622,4 @@ N受控运维/CLI与只读备份元数据投影，不预设普通浏览器备份
 
 ## 第三十轮 · 页面一致性复核
 
-基线 [bdf1ae924458](https://github.com/kunlong-luo/merchivra/commit/bdf1ae924458e0d474a6adffaceeb57e6f038e00)；[CI #47262534951](https://github.com/kunlong-luo/merchivra/actions/runs/47262534951) SUCCESS。唯一71页字典与71个详细规格ID/名称/路径/FR一致；72个直接FR、2横切，15组四字名称、叶子唯一；FIN-L P2隐藏。运营规则POST实际为 /operations/marketplaces/{mp}/rules/{ruleCode}，已修正字典，并消除实例/采购付款/审批权限简写歧义，不变更权限字典或业务代码。现统一FR→页面ID/PD→验收索引与15组详细缺口在[RTM](../requirements/traceability.md)；不在本文件复制。33个菜单表显式单method锚点静态匹配，不表示逐按钮/所有477 API运行验证。全部PD未逐组运行，维护者待签收。下一动作按现行计划补精确合同，真实门禁不变。
+基线 [bdf1ae924458](https://github.com/kunlong-luo/merchivra/commit/bdf1ae924458e0d474a6adffaceeb57e6f038e00)；[CI #47262534951](https://github.com/kunlong-luo/merchivra/actions/runs/47262534951) SUCCESS。唯一71页字典与71个详细规格ID/名称/路径/FR一致；72个直接FR、2横切，15组四字名称、叶子唯一；FIN-L P2隐藏。运营规则POST实际为 /operations/marketplaces/{mp}/rules/{ruleCode}，已修正字典，并消除实例/采购付款/审批权限简写歧义，不变更权限字典或业务代码。现统一FR→页面ID/PD→验收索引与15组详细缺口在[RTM](../requirements/traceability.md)；不在本文件复制。34个菜单表显式单method锚点静态匹配，不表示逐按钮/所有477 API运行验证。全部PD未逐组运行，维护者待签收。下一动作按现行计划补精确合同，真实门禁不变。
