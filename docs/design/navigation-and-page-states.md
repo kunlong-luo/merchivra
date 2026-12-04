@@ -308,4 +308,4 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 
 ## PD47 · 首发页面范围与优先级解释
 
-[FR-001](../requirements/functional.md)为优先级唯一来源，[RTM PD47](../requirements/traceability.md)为复核证据。按每页直接FR最高优先级派生62 P0候选页、8仅P1页（分类单位、商品导入、承运商库、广告分析、库存报表、消息通知、接口日志、参数配置）、1 P2隐藏会计总账。混合P0/P1页面中的P1子功能仍为P1；全部页面遵循FR-UI-01/FR-API-01横切约束。此为范围建议，非维护者新批准、不等于已实现或已验收。目标通用表格/表单/导航可复用，不强行覆盖既有API差异；未定位N或无权、状态不适用不得呈现可执行按钮。原型准入须维护者明确签收范围及待决策处理，见[DEC-001](../governance/decision-register.md)。
+[FR-001](../requirements/functional.md)为优先级唯一来源，[RTM PD47](../requirements/traceability.md)为复核证据。按每页直接FR最高优先级派生62 P0候选页、8仅P1页（分类单位、商品导入、承运商库、广告分析、库存报表、消息通知、接口日志、参数配置）、1 P2隐藏会计总账。混合P0/P1页面中的P1子功能仍为P1；全部页面遵循FR-UI-01/FR-API-01横切约束。此范围及优先P0、后P1、暂不实施P2已由维护者签收（[DEC-PD-02](../governance/decision-register.md)），不等于已实现或已验收。目标通用表格/表单/导航可复用，不强行覆盖既有API差异；未定位N或无权、状态不适用不得呈现可执行按钮。原型准入已批准；具体视觉、待决策及正式重构另行签收，见[DEC-001](../governance/decision-register.md)。

@@ -1,6 +1,6 @@
 # FR-001 · Merchivra 产品功能总清单
 
-**PROPOSED · PRODUCT-DESIGN-01 · 2026-12-04。** 维护者确认先完善架构与功能，再由维护者设计原型；多租户、多用户、多店铺及权限是正式范围。共 **14 个产品模块、74 项唯一FR（P0 64、P1 9、P2 1）**。P0为首发产品必需，不表示立即执行或生产批准；P1效率增强；P2另行评审。需求不等于独立页面。每行描述业务与验收；模块源码入口仅静态抽样，不声称每项已实现，逐FR的API、测试和证据映射待核。唯一范围 [PRD](mvp.md)、执行顺序 [计划](../roadmap/current-plan.md)、事实 [当前状态](../current-status.md)。
+**范围已签收 / 具体实施合同仍PROPOSED · PRODUCT-DESIGN-01 · 2026-12-04。** 维护者已批准范围与高保真原型准入（[DEC-PD-02](../governance/decision-register.md)）；多租户、多用户、多店铺及权限是正式范围。共 **14 个产品模块、74 项唯一FR（P0 64、P1 9、P2 1）**。P0为首发产品必需，不表示立即执行或生产批准；P1效率增强；P2另行评审。需求不等于独立页面。每行描述业务与验收；模块源码入口仅静态抽样，不声称每项已实现，逐FR的API、测试和证据映射待核。唯一范围 [PRD](mvp.md)、执行顺序 [计划](../roadmap/current-plan.md)、事实 [当前状态](../current-status.md)。
 
 参考芋道 [ERP](https://github.com/YunaiV/ruoyi-vue-pro/tree/0fa4faeb276ef52dda94a756b6617b447a441c0e/yudao-module-erp)、[WMS](https://github.com/YunaiV/ruoyi-vue-pro/tree/0fa4faeb276ef52dda94a756b6617b447a441c0e/yudao-module-wms)、[FMS](https://github.com/YunaiV/ruoyi-vue-pro/tree/0fa4faeb276ef52dda94a756b6617b447a441c0e/yudao-module-fms) Controller目录及README：借鉴单据、分类单位、入出库/调拨/盘点、收付款、期间、权限、字典、日志与任务；不引入Vue/Maven、完整BPM或总账框架。仅借鉴设计，不复制代码。完整总账仅P2候选。
 

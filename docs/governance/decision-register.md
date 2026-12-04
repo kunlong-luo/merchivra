@@ -81,9 +81,9 @@
 
 DEC-PD-01 覆盖旧DEC-01/02单店产品上限解释；仍US单店先验收、低维护自托管。DEC-04/11的角色模板、委派、共享资源、撤权并发及物理隔离待评审。3PL、Ads、PingPong、库存计价、FX、独立审核六项未决不变。
 
-## 第四十七轮 · 产品设计签收清单（OPEN，不是自动批准）
+## 第四十七轮 · 产品设计签收清单（历史OPEN；产品范围与原型准入见后续DEC-PD-02）
 
-当前候选合同[导航总纲](../design/navigation-and-page-states.md)、[RTM PD47](../requirements/traceability.md)及[QA](../requirements/acceptance.md)供维护者签收。此前已确认产品目标（多租户、多用户、多店铺、细粒度授权、自托管、US单店试点）不重问。下面只记录具体方案仍待决定的边界，不新增权限、不将默认建议当接受。
+以下为签收前检查清单，具体财务、安全及实施边界仍OPEN。当前候选合同[导航总纲](../design/navigation-and-page-states.md)、[RTM PD47](../requirements/traceability.md)及[QA](../requirements/acceptance.md)供维护者签收。此前已确认产品目标（多租户、多用户、多店铺、细粒度授权、自托管、US单店试点）不重问。下面只记录具体方案仍待决定的边界，不新增权限、不将默认建议当接受。
 
 | 签收项 | 候选处理 | 待确认 / 独立证据 |
 |---|---|---|
@@ -96,3 +96,13 @@ DEC-PD-01 覆盖旧DEC-01/02单店产品上限解释；仍US单店先验收、�
 | 原型与实施准入 | 仅签收功能候选/待决策处理后制作设计系统与高保真原型；原型另签后Next重构，按页面ID/FR/精确PD交付 | 明确批准/修改项、审阅人、日期、基线SHA；未批准N/X不得伪装已运行。方法级细节实施时核验，不跳过真实门禁 |
 
 维护者可先确认首发范围和**原型准入**，其余未决定的高风险业务规则按原有默认拒绝/未知明确展示，不必为了画界面伪签会计/安全政策；正式实施这些动作之前须取得对应负责人签署与证据。记录批准的具体范围及例外；“继续”不是替代明确签收。全部专项运行0/15，76/100，#104 NO-GO。
+
+## DEC-PD-02 · 第四十八轮维护者产品范围与原型准入签收（ACCEPTED，仅此范围）
+
+- 决策人：维护者；日期：2026-12-04。来源：本轮维护者明确书面确认（由执行代理据实转录，并非GitHub账号签名）。
+- 原话：「确认上述产品功能范围，批准进入统一设计系统及高保真原型阶段。先核实最新CI，将本次批准写入项目文档，再按照现行计划继续；未签署的财务、安全及真实授权门禁保持不变。」
+- 审阅基线：[精确产品范围基线 50e991d04311](https://github.com/kunlong-luo/merchivra/tree/50e991d043112a0b5c2644cee6c851efc1d03091)、[CI #47306933342](https://github.com/kunlong-luo/merchivra/actions/runs/47306933342) SUCCESS（Java/Next/Compose PASS、完整PG18 SKIPPED）。[导航字典及精确合同](../design/navigation-and-page-states.md)、[FR](../requirements/functional.md)、[RTM PD47](../requirements/traceability.md)、[QA](../requirements/acceptance.md)。
+- 已批准：2026-12-04 维护者明确批准正式产品功能范围（15组、71候选页；64 P0/9 P1/1 P2 FR，62 P0页优先、8仅P1页后续、FIN-L P2隐藏暂不实施）及统一设计系统、高保真原型准入。多租户、多用户、多店铺及细粒度权限为正式目标；中文四字菜单、中英双语、US单店试点不变。该批准仅产品范围与原型准入，非原型签收、逐动作实现、G1/G2/G3、财务、安全或生产批准。
+- 不采用：继续无目的增加候选规格轮次、P2总账进入首发、仅以个人单店限制架构、未评审原型即正式重构。P1内部实施顺序与具体视觉token/原型交互仍待评审；未批准增加权限码、修改DDL、开启外部写入。
+- 仍OPEN：DEC-04/05/06/07/08/09/10/11/12/13/14具体未决政策与独立签署、实例目录read资格、3PL/PingPong/Ads、实际计价/FX/分摊/退款COGS、独立审核、备份留存等；PD47-C04完整逐动作展开、AC-PD/AC-ARCH/DM02–08运行验收、G1/G2/G3、R0/R1及生产[#104](https://github.com/kunlong-luo/merchivra/issues/104)。realizedNetProfit=null，真实Seller/Ads OAuth、出站/写入OFF，R0 BLOCKED/R1 NOT_RUN/#104 NO-GO；76/100保持。历史第47轮OPEN为当时状态，本项仅关闭其产品范围/原型准入部分。评审总Issue [#15](https://github.com/kunlong-luo/merchivra/issues/15)保持OPEN。
+- 执行：本轮精确文档CI成功后领取现行计划UI-PROTOTYPE-01首批任务；原型须另行维护者签收方可正式Next重构。不将设计系统草案或合成原型接入真实业务库。

@@ -513,3 +513,5 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 仅P1页面：CAT-C、CAT-I、LOG-C、ADS-A、PROF-I、OPS-N、DATA-L、SYS-C；FR-PO-05供应商绩效及FR-SYS-08相关证据管理可与P0页面共享入口，不改变各FR优先级。首发62页是候选范围派生，不代表所有子功能、真实外部能力或正式会计已批准。P1后续实施顺序由维护者确认；P2 FIN-L不开放普通用户。正式功能与原型签收使用[DEC-001](../governance/decision-register.md)第47轮清单，不替代G1/G2/G3或本机证据。
 
 **实施时仍须逐动作展开**：每条E的完整method/path、实际DTO、类型/可空、服务端scope/字段/独审、状态/错误、测试对应到源域；N/X单独登记，未完成接口不展示可执行操作。对API-003保留历史475→477修订说明但当前数为477，Filter login/logout不计。通用分页20/50/100为目标候选，现源域limit/default/上限先适用，不能以视觉页大小推导服务端支持；回补、审批、通知、导入等不复制原域业务事实。运行关闭0/15，AC-ARCH-01–05/DM02–08及AC-PD运行仍OPEN；不重复全量文档轮次或凭静态索引直接开发。精确CI后提交维护者签收，未批准仍留OPEN；如有具体冲突仅定向修订。
+
+第四十八轮PD47-C06产品范围与原型准入已由维护者签收，见[DEC-PD-02](../governance/decision-register.md)；[精确产品范围基线 50e991d04311](https://github.com/kunlong-luo/merchivra/tree/50e991d043112a0b5c2644cee6c851efc1d03091)、[CI #47306933342](https://github.com/kunlong-luo/merchivra/actions/runs/47306933342) SUCCESS（Java/Next/Compose PASS、完整PG18 SKIPPED）。64/9/1 FR、62/8/1页面与15组不变。C04逐动作完整展开仍PARTIAL，PD47-C06实际视觉原型、全部运行与财务/安全/外部签署OPEN；签收仅允许设计系统及高保真原型，不等于正式Next重构。任务进度只看现行计划。

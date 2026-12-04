@@ -8,7 +8,7 @@
 
 ## PRODUCT-DESIGN-01 · 产品与架构设计入口
 
-[产品需求](requirements/mvp.md) → [功能总清单](requirements/functional.md) → [架构](architecture/overview.md) / [模块](architecture/modules.md) / [数据模型](architecture/data-model.md) / [IAM与权限](architecture/tenant-bootstrap.md) → [业务流程](product/core-flows.md) → [非功能](requirements/nonfunctional.md) / [验收](requirements/acceptance.md) / [追踪](requirements/traceability.md)。先由维护者审核，再由维护者设计原型；不把候选设计视为已实现。
+[产品需求](requirements/mvp.md) → [功能总清单](requirements/functional.md) → [架构](architecture/overview.md) / [模块](architecture/modules.md) / [数据模型](architecture/data-model.md) / [IAM与权限](architecture/tenant-bootstrap.md) → [业务流程](product/core-flows.md) → [非功能](requirements/nonfunctional.md) / [验收](requirements/acceptance.md) / [追踪](requirements/traceability.md)。维护者已批准范围及原型准入，见[DEC-PD-02](governance/decision-register.md)；[统一设计系统与原型约束](../DESIGN.md)，原型另签后才重构，不把设计视为已实现。
 
 ## 先读这些权威文档
 

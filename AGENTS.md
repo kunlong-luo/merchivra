@@ -29,7 +29,7 @@
 ## 产品设计优先（2026-12-04 维护者决定）
 
 - 正式目标支持多租户、多用户、多店铺/站点及细粒度权限；前述个人US单店是首个试点，不是架构上限。保留模块化单体、单应用数据库和不新增SaaS计费；实例管理员无默认业务权限，同一授权匹配动作与资源范围；原有独立复核与真实门禁不降级。
-- 当前优先 PRODUCT-DESIGN-01：先审核[PRD](docs/requirements/mvp.md)、[完整FR](docs/requirements/functional.md)、[架构](docs/architecture/overview.md)、[IAM](docs/architecture/tenant-bootstrap.md)及验收，再由维护者设计原型；未经功能和原型确认不新增业务、不做零碎UI补丁或全面前端重构。未验收任务保留；候选设计不冒称已实现或批准。
+- 2026-12-04 维护者已明确签收产品范围及统一设计系统、高保真原型准入，见 [DEC-PD-02](docs/governance/decision-register.md)。按[现行计划](docs/roadmap/current-plan.md)先完成PRODUCT-DESIGN-01签收文档的精确CI，再领取UI-PROTOTYPE-01；[FR](docs/requirements/functional.md)、[页面总纲](docs/design/navigation-and-page-states.md)、[架构](docs/architecture/overview.md)、[IAM](docs/architecture/tenant-bootstrap.md)为输入。仅批准设计原型，不批准真实业务或正式Next重构；维护者另行原型签收后才实施。优先P0、后P1、P2会计总账暂不实施；不重复无目的设计轮次或新增平行规格。未签财务、安全及外部门禁不变，未验收任务保留。
 
 ## 不可突破的财务及安全规则
 

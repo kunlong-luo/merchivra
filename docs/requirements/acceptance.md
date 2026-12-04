@@ -608,3 +608,7 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD47-C06 | FR优先级派生62 P0/8仅P1/1 P2隐藏；维护者确认范围、待决策与原型准入，原型通过后才重构；不替代G1/G2/G3 | 签收OPEN |
 
 详细证据与局限见[RTM PD47](traceability.md)；产品设计签收见[DEC-001](../governance/decision-register.md)。不将快CI替代浏览器/HTTP/PG18及独立真实证据，不关闭AC-ARCH/AC-PD或G1/G2/G3。
+
+### UI-PROTOTYPE-01 · 视觉与交互评审（候选验收，未执行）
+
+维护者已签收PD47-C06的产品范围/原型准入部分（[DEC-PD-02](../governance/decision-register.md)），不是视觉通过。首批基线及实际组件复用见[DESIGN](../../DESIGN.md)。设计交付须有真实可查看设计稿/可审查合成原型而非仅文本；标明pageId/PD/FR、正常及适用空/加载/错误/权限/部分/过期，独立内容、过滤/详情/返回/焦点、响应式与中英、UNKNOWN/原币、状态限制；无真实业务调用。维护者另行批准设计系统及最终原型后才重构，后续真实HTTP/PG18/浏览器及G1/G2/G3不被本验收代替。
