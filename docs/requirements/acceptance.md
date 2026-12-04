@@ -597,3 +597,14 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD45-M | Demo默认OFF/真实库拒seed及LOCAL-非隔离、跨租户/非LOCAL、同key同body/冲突、失败不导入、NOWAIT单页fence、真实/合成分离、公共Pages无认证数据，不自动删污染 |
 
 见[页面规格](../design/pages-15-data.md) PD45；未执行专项HTTP/PG18/多worker/浏览器。AC-PD-05/10/11及G1/G2/G3不关闭。15/15设计覆盖非功能完成或运行验收。
+
+### PD47 · 功能范围与原型准入（候选；未执行运行）
+
+| 编号 | Given / When / Then | 状态 |
+|---|---|---|
+| PD47-C01/C02 | 74 FR/RTM及71页与15组精确标题、71专项PD对应、53 AC引用可定位；横切UI/API适用全部 | 静态检查通过，运行OPEN |
+| PD47-C03/C04 | 90码与477端点索引一致；未知权限默认拒绝；按源完整method/path、DTO、动态条件、同grant、Maker/Checker逐动作验证；N不可执行、相对别名不得误报缺口 | 字典静态通过；方法级部分，运行OPEN |
+| PD47-C05 | 123迁移原blob/209表静态字典/124代表表对应；隔离PG18真实Flyway、pg_catalog、约束与升级测试独立 | 静态通过；运行OPEN |
+| PD47-C06 | FR优先级派生62 P0/8仅P1/1 P2隐藏；维护者确认范围、待决策与原型准入，原型通过后才重构；不替代G1/G2/G3 | 签收OPEN |
+
+详细证据与局限见[RTM PD47](traceability.md)；产品设计签收见[DEC-001](../governance/decision-register.md)。不将快CI替代浏览器/HTTP/PG18及独立真实证据，不关闭AC-ARCH/AC-PD或G1/G2/G3。

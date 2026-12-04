@@ -2,7 +2,7 @@
 
 **EVIDENCE / 2026-12-04 / 非运行时映射、非授权签收。**
 
-**当前复核基线（第二十轮）：** 331个主Java源码文件已按Git blob核对并扫描；110个命名Controller文件、111个@RestController类、477个显式映射注解与清单源码行一一匹配，非Controller 221文件未发现所扫描映射/注册标记。477条候选、90权限码，185个生成输入operation精确method/path匹配（38.78%）。详细方法、限制及权限复核见文末第二十轮；历史475为原扫描遗漏2个全限定注解时的数量。 仅服务 [API-001](api-contracts.md) 和 [IAM-001](tenant-bootstrap.md)。基线 [222ade6abb3003de86fbbf697c2a8e4a234edea9](https://github.com/kunlong-luo/merchivra/tree/222ade6abb3003de86fbbf697c2a8e4a234edea9)。读取全部110个匹配 `*Controller*.java` 的主源码文件（88个常规名、22个版本后缀；额外包级 WmsSignedReturnController），共111个@RestController类、475个显式GET/POST/PATCH/PUT/DELETE映射；Java注释、字符串、文本块遮罩后提取类/方法注解、参数签名、直接字段调用及鉴权helper。逐文件字节长度与Git Tree一致，共363,422字节。原475个 method+path 唯一。第十八轮实读发现全限定@PostMapping漏录2条，已补录，现索引477条（至少；全量重新扫描待办）。未运行Spring映射，不保证其他名称、函数式路由、隐式HEAD/OPTIONS、Actuator、Filter或代理入口全覆盖。
+**当前复核基线（第二十轮）：** 331个主Java源码文件已按Git blob核对并扫描；110个命名Controller文件、111个@RestController类、477个显式映射注解与清单源码行一一匹配，非Controller 221文件未发现所扫描映射/注册标记。477条候选、90权限码，185个生成输入operation精确method/path匹配（38.78%）。详细方法、限制及权限复核见文末第二十轮；历史475为原扫描遗漏2个全限定注解时的数量。 仅服务 [API-001](api-contracts.md) 和 [IAM-001](tenant-bootstrap.md)。基线 [222ade6abb3003de86fbbf697c2a8e4a234edea9](https://github.com/kunlong-luo/merchivra/tree/222ade6abb3003de86fbbf697c2a8e4a234edea9)。读取全部110个匹配 `*Controller*.java` 的主源码文件（88个常规名、22个版本后缀；额外包级 WmsSignedReturnController），共111个@RestController类、475个显式GET/POST/PATCH/PUT/DELETE映射；Java注释、字符串、文本块遮罩后提取类/方法注解、参数签名、直接字段调用及鉴权helper。逐文件字节长度与Git Tree一致，共363,422字节。原475个 method+path 唯一。第十八轮实读发现全限定@PostMapping漏录2条，已补录；第二十轮已完成331主Java文件静态重新扫描，现索引477条（不含Filter/Actuator等非显式入口，运行mapping仍待验）。未运行Spring映射，不保证其他名称、函数式路由、隐式HEAD/OPTIONS、Actuator、Filter或代理入口全覆盖。
 
 七份实际前端OpenAPI生成输入185个唯一operation，逐method+path均匹配上述显式端点，185/477=38.78%（修正后索引）；其余292端点没有在七份生成输入中定位，并非无手写前端或无OpenAPI运行时定义。JSON路径、operationId、响应状态为合约记录，不证明schema/字段/行为兼容或生成客户端已被真实页面调用。docs/api/openapi.json历史候选不作为七份生成输入。Spring Security Filter 的 login/logout 另列，未计入当前477。
 
@@ -1614,3 +1614,7 @@ apps/web/src/lib/cost-cross-source-risk-v187.ts、cost-ownership-bridge-v186.ts�
 ## 第二十一轮 · 角色矩阵引用
 
 [IAM-001 §20](tenant-bootstrap.md)为90码×10模板的唯一细矩阵，477条候选端点数不变。已细化team reviewer enabled及FBA grant差量动作分支；动态分支/字段/purpose与独立资格详见IAM。15个未直接引用码均追踪既有FR/候选操作，不强行补现有端点引用；实例租户目录独立读取资格缺口待批准，90码不扩。词法引用与运行时权限不等价；现行Owner/SECURITY_REVIEWER及真实门禁不变。
+
+## PD47 · 索引新鲜度与逐页动作边界
+
+对基线 `bbafddfcfe229719b7bfd0a954234b4a14e89ded` 与API-003原源码基线222ade6abb3003de86fbbf697c2a8e4a234edea9递归Git Tree复核：331主Java路径/blob完全一致（0增删改、未截断），477唯一显式method/path与75种末列权限词法仍对应IAM 90码。历史475描述仅历史，不另立计数。详见[RTM PD47](../requirements/traceability.md)；对71页精确合同的字面method/path抽样解析不是全量展开，N候选、相对路径/别名及Filter login/logout不能当不存在或漏登Controller。实施前必须展开完整method/path并保留动态授权、源域独审、DTO可空与失败码；运行Spring mapping/实际HTTP/Orval生成差异未核验，不更新实际API清单或声称全端点可用。

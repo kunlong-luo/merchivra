@@ -93,3 +93,5 @@ V240 起同一功能的补充规范归入原领域契约，不另建只重复验
 | .gitignore/Dockerignore/代码/DDL/测试及证据 | 保留；不因缺乏字节重复而断言全语义审计完成，不删除本机文件 |
 
 拆分前完整[页面原文](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/design/navigation-and-page-states.md)、[RTM](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/requirements/traceability.md)、[计划](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/roadmap/current-plan.md)、[事实](https://github.com/kunlong-luo/merchivra/blob/9870f63cfdb17555dc3b27c053dbe2b310885e57/docs/current-status.md)均以完整SHA保全。15个精确区块及PD24–29正文迁移时逐字比较；71 ID/路径/四字名、组数与模块标题匹配（成本5/财务7含P2，不按早期答复错计）。导航总纲由432910字节降至52775字节。现有文档守卫扩展检查全部16拆分文件的本地链接、唯一菜单与组ID、路径/名称/PD/FIN-L P2一致、索引可达，不放宽历史规则。未独立运行本地Python守卫或验证所有外部历史锚点；精确CI待核。仅治理文档及只读守卫，未改运行代码或真实授权。下一动作按现行计划做合同内容一致性复核及签收，不将拆分视为运行验收。
+
+第四十六轮治理精确 `bbafddfcfe229719b7bfd0a954234b4a14e89ded` [CI #47304930761](https://github.com/kunlong-luo/merchivra/actions/runs/47304930761) SUCCESS（Java/Next/Compose PASS、完整PG18 SKIPPED）；仅静态文档及快CI范围。第四十七轮的复核证据集中[RTM PD47](../requirements/traceability.md)，签收集中[DEC-001](decision-register.md)，现行计划只保留唯一下一动作。
