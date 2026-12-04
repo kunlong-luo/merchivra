@@ -296,3 +296,8 @@
 ## PD30-G04 · 财务管理精确动作引用
 
 唯一逐动作合同见[页面规格](../design/navigation-and-page-states.md) PD34-T/R/P/B/X/C/L。现交易sourceType必填、键集1–100；报告展示100行非全量、V273精确tuple五类别1–200、双SHA独审非激活；本地结算92日与链接写入期间复验缺口；银行CSV 64KiB/50行/7列、唯一同币人工复核、FX声明非政策。应收应付、PingPong拆并、获批历史FX及正式关账均N/X，FIN-L P2排除；不新增公开端点/Orval/权限码。既有接口索引477及IAM90码不变；DEC/G1/外证前不确认真实利润或到账。
+
+
+## PD30-G05 · 利润报表精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD35-O/D/P/I/E。V91 readiness 366日/50源与V64 92日/5000订单区分；V33签名贡献与V188未核敏感度非实际利润；即时SKU页30订单、CSV为重新计算ORDER行；V64冻结cohort不冻结全源，最终1000 SKU、V194完整非空无阻断才出整期金额和CSV。step无操作/重试及并发3活跃限制待运行核验，旧worker委托授权待建。统一年度/跨店/库存估值及历史导出清单X/N，不新增API/Orval/权限，477端点/90码不变；DEC/G1/外证未齐，实际利润null。
