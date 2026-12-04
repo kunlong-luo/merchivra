@@ -211,3 +211,8 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 ### AC-ARCH-01/02 · 第九轮验收证据进度
 
 [DATA-005](../architecture/physical-data-dictionary.md)已覆盖123份源码读取、字节长度对照及209个不同建表定义，识别2224个静态列名、101条ALTER、191条显式索引、78条显式触发器及V113动态45条规则。上述仅静态索引，不将源码计数等同于catalog。AC-ARCH-01/02整体仍NOT_VERIFIED：隔离PG18空库/代表旧库Flyway、列/类型/默认/非空/约束/索引/函数/视图/权限目录、动态DDL及回填、业务跨租户/站点、守恒、并发和不可变负例仍未执行；实际DDL差异须有精确证据才确定迁移方案。禁止将真实业务库作破坏性测试库。
+
+
+### AC-ARCH-03/04/05 · 第十轮验收证据进度
+
+[API-003](../architecture/api-endpoint-inventory.md)覆盖110个Controller命名文件、111类、475个唯一显式method/path，七份生成输入185个operation逐路径/动词匹配；非运行时或schema验证。69个方法初步目标权限候选，406待细化，83码字典未改变。需补齐域能力、精确scope/field、独立审核、Service/SQL事务、表/FR/页面真实调用、错误/幂等/游标及独立测试。必须通过运行时mapping与OpenAPI导出对照、实际HTTP/浏览器和隔离PG18正反例；当前AC-ARCH-01–05仍NOT_VERIFIED。不能以路径存在或现行Owner gate证明目标RBAC、页面行为或真实财务验收。

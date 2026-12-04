@@ -516,3 +516,8 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 ## 第九轮 · 物理源码字典证据
 
 基线 [7c76895b9d7d](https://github.com/kunlong-luo/merchivra/tree/7c76895b9d7d15228b3d4a4ca3ec23d83db2488f)。全123份迁移读取、字节长度与Git Tree一致；[DATA-005](../architecture/physical-data-dictionary.md)为209个建表定义、2224个按列动作追踪的静态字段名和后续约束/索引/触发器/函数索引，按候选领域关联FR组，非逐表Service/逐method权限或实库catalog证明。详见[DATA-003](../architecture/physical-data-design.md)。74FR编号和候选QA索引保持不变，AC-ARCH-01/02未执行实库验收。下一动作核CI、在隔离PG18核catalog并补完整端点、权限表达式、页面、表/Service及独立测试映射；外证和政策未获批不得解锁财务。
+
+
+## 第十轮 · API源码静态索引及权限控制点
+
+精确基线 [222ade6abb30](https://github.com/kunlong-luo/merchivra/tree/222ade6abb3003de86fbbf697c2a8e4a234edea9)。[API-003](../architecture/api-endpoint-inventory.md)索引110个命名文件/111个类/475个不同显式method/path（无重复），七份前端生成输入185个operation精确匹配；290未在生成输入定位，不能判断未被手写客户端使用。域级FR/工作区候选关联不等于逐FR页面证明。69个方法给出初步权限或协议控制候选，406个待精确核对；现行Owner/Read helper与目标细粒度授权区别见[IAM](../architecture/tenant-bootstrap.md)。74FR及候选QA索引不变；全量Service/表、页面、DTO/schema、错误和独立测试映射未完成，[DATA-005](../architecture/physical-data-dictionary.md)仍需隔离PG18 catalog对照。下一动作核CI并优先补权限/财务/库存高风险端点合同与实际Service/表、前端及测试证据，实库待可用隔离环境；AC-ARCH-01–05未关闭。

@@ -122,3 +122,10 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 复合业务操作统一判定：单个grant内匹配该动作及其资源/字段/用途；多个独立资源动作（如PO收货和仓库入库、报告读取和导出）需分别有完整匹配的grant，不能把一个动作的能力与另一个grant的scope/字段拼接；各资源之间的同tenant/站点/业务归属及独立复核仍是额外约束。读集合是分别有效grant结果的并集，不从一个站点权限推导共享资源。审批需不同真实actor及独立资格，不能用多角色代替两人。实例角色不得映射为租户Owner，个人偏好仅认证本人，系统任务使用独立服务身份与固定scope，不继承发起人超范围资格。
 
 权限评审必须逐端点明确所有必要动作的AND/OR、资源归属路径、字段、purpose、是否双边权限、独立审批、拒绝优先级、版本及审计；前述斜线缩写（如read/write/review）是动作目录不是“任一即可”。真实执行未实现；完整端点级权限矩阵及数据库迁移待下一轮。参见[SEC-002](../security/tenant-enforcement.md)与[API-001](api-contracts.md)。
+
+
+## 9. 第十轮实际鉴权控制点与目标权限复核（候选）
+
+[API-003](api-endpoint-inventory.md)按475个显式method/path定位现行鉴权调用：425个直接currentTenant（Owner）；4个直接currentReadTenant；其余46个归为私有helper间接调用、协议/个人身份/租户选择、Demo等。FbaPurchaseExceptionController及OperationsExceptionInsightsController的permitted调用Owner gate与FbaExceptionPermissionService.require；已有VIEW、ASSIGN、REVIEW、RESOLVE、CONFIGURE能力不能降级为普通角色。OperationsController同样使用域能力，状态DONE需RESOLVE，其他状态/认领/暂缓按原能力区分；POST bulk-resolve/preflight是只读预检但保留现行RESOLVE能力。WMS QC decision和Seller角色decide保留独立审核；MarketplaceReadController authorizedMarketplace及SQL保持显式站点范围。没有直接helper调用不是越权证据；现行Owner也不等于目标细粒度授权。
+
+83项权限目录本轮不新增。API-003的69个方法候选仅作为后续审核输入，406个待逐method；不自动发放任何权限。Ads review、密钥轮换、Seller角色双审等独立资格需专门评审，不把connect/import等普通权限自动扩为review。对每个接口补明确AND/OR、同grant资源及字段、独立审批、动态动作分支、拒绝与审计；复合业务分别完整验证资源，不把一个grant的scope和另一个grant动作拼接。后续迁移先进行旧授权对照并验证不扩权。实例、用户、租户和服务身份仍分开。AC-ARCH-03未通过运行验证。

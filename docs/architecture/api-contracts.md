@@ -221,3 +221,14 @@
 报表范围对照V62：单job最大5000订单、92天半开窗口；年度/跨店候选需要分段覆盖清单、同规则/币种/日期语义、原来源唯一、跨段无重叠及完整失败处理，不能扩大既有端点限额或汇总不完整数据。统一错误建议保留HTTP状态/机器码/requestId（当前mutator仅错误文案）；既有204/文件/CSV与冻结财务合同不得被通用封装破坏。旧财务接口与成本/Ads同币限制不能通过伪造折算绕开，跨币新增合同待DEC。
 
 下一轮执行完整端点清单：method+path（实际/候选分栏）、Controller/Service、表/事务、条件开关、授权表达式、输入/输出/错误/cursor/幂等、OpenAPI operationId和客户端消费、FR/页面/测试。当前只核对字典和部分路径，不称全接口合同完成。物理表/SQL见[DATA-003](physical-data-design.md)，逐FR映射及评审准入见[RTM](../requirements/traceability.md)。
+
+
+## PRODUCT-DESIGN-01 · 第十轮实际端点全量静态索引（2026-12-04）
+
+基线 [222ade6abb3003de86fbbf697c2a8e4a234edea9](https://github.com/kunlong-luo/merchivra/tree/222ade6abb3003de86fbbf697c2a8e4a234edea9)，建立 [API-003](api-endpoint-inventory.md) 唯一源码索引：110个匹配*Controller*.java文件（含22个版本后缀），111个RestController类（WmsSigningSourceController.java含额外包级类），475个显式method/path，无重复。读取字节长度与Git Tree逐文件一致，合计363,422字节。另记录Spring Security filter登录/退出等入口，未计入475；非运行时Spring mappings全量证明。
+
+七份apps/web/openapi实际Orval生成输入共185个不同operation，method/path逐个均匹配Controller；匹配185/475=38.95%，其余290未在七份输入中定位。该比例不是API完成率、实际生成客户端调用率或HTTP契约通过率；现有手写客户端应按实际使用逐步迁移，不以覆盖比例为理由重写稳定接口。保留历史docs/api/openapi.json候选与运行时Springdoc导出区别。接口索引列出签名、源码注解行、直接字段调用、OpenAPI operationId/声明状态、已定位鉴权入口及初步目标权限。
+
+实际权限：425个方法直接调用Owner gate currentTenant，4个直接调用currentReadTenant，46个未直接调用这两者；已分类为间接helper、协议、租户切换、Demo等，不能断言无鉴权。FbaPurchaseExceptionController/OperationsExceptionInsightsController为Owner加域能力检查；MarketplaceReadController使用authorizedMarketplace与站点SQL；WMS QC及Seller角色review调用decision/decide；保留独立审核。详见[API-003](api-endpoint-inventory.md)。Spring Security Session/CSRF、CredentialVersionFilter与ReadOnlyStaffGuardFilter仍是现行基础，不改真实授权。
+
+本轮69个方法提出初步权限/协议控制候选，406个方法明确待逐method核定（默认拒绝），不是已授权。特别保留POST preflight只读语义、文件下载与审计、审批不同主体、旧授权版本/任务/并发栅栏。逐method的DTO嵌套字段/类型/错误语义、Service深层调用/事务/物理表、字段scope、前端调用点、测试及实际HTTP/运行时OpenAPI仍待核；不按HTTP动词自动生成权限或全部重构。下一轮按高风险权限/财务/库存域批次补齐，逐项留真实证据。隔离PG18实库验证仍缺，不能用静态API或schema字典关闭AC-ARCH-01–05。
