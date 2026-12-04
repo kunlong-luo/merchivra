@@ -276,3 +276,8 @@
 ## PRODUCT-DESIGN-01 · 第二十一轮角色/候选操作一致性
 
 [IAM-001 §20](tenant-bootstrap.md)90×10候选矩阵及15项FR追踪为唯一细权限合同；[API-003](api-endpoint-inventory.md)477条静态端点不变。成员reviewer enabled、FBA权限差量、同步stream、异常动作、仓库及文件治理按分支校验，未知拒绝。role.grant/revoke用途区分成员委派/FBA能力/外部角色证据，不能互通；旧独立资格保留。正式finance.close另独立权限、G1/外证，不启用；settings.read仅业务配置；实例租户目录GET独立读取码缺失待决策（不以instance.health替代），备份/恢复候选部署运维而非公共API。所有新增候选操作未实施，不新增OpenAPI/Orval输入。
+
+
+## PD30-G01 · 系统设置精确动作引用
+
+本轮细化的唯一逐动作合同见[页面规格](../design/navigation-and-page-states.md) PD31-M/R/S/P/C/A/E。复用本文件SYS-01/02/04/05/08候选路径；现有Owner/Session/CSRF不变。特别注意现currentTenant回退与readable currentReadTenant分离，候选写入固定tenant context及版本，禁止旧上下文自动改归；默认Owner邀请、跨租户已有账号、角色/字段授权、会话列表、参数和统一审计均为未实现候选，不加入现行OpenAPI或Orval。新增候选接口待维护者/G2签收后才实现。精确方法/状态、字段及证据七命令/容量阈值以PD31各组为准，不复制第二套合同。
