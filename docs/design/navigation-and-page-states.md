@@ -563,3 +563,58 @@ E GET /demo/accounts、/orders、/listings、/inventory/fba、/overview、/core-
 ### 4. 交接
 
 累计61/71既有候选页（含P2明确排除），13唯一PD28组；主要字段、筛选、操作、状态、表单、权限与API锚点深化。统一待办/审批/通知、持久调度、回补、通用导入与安全日志属于候选扩展。专项DTO/SQL、全量分页、目标RBAC、运行及浏览器待核，PD28未运行。下一轮先核精确CI，再系统7/实例3；之后补专项缺口、去重及维护者签收，不提前原型或重构。真实OAuth/出站/写入OFF、R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
+
+
+## PRODUCT-DESIGN-01 · 第二十九轮系统与实例详细合同（PROPOSED）
+
+基线 [ff079d414daf](https://github.com/kunlong-luo/merchivra/commit/ff079d414dafbedc966d9d50b53f5b36b48ae5fc)，[CI #47261835059](https://github.com/kunlong-luo/merchivra/actions/runs/47261835059) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED）。沿用四字菜单、页面ID、L/W/D及类型约定，E为现有静态入口、X扩展、N待建候选，API相对/api/v1。实际读取LocalTeamController/Service/ActivationController、AuthController、TenantAccessService、PersonalSecurityController、LocalPasswordService/Policy、LotProofBinaryController/Service、LotProofGovernanceController/Service、LotDispositionProofService；引用[IAM-001](../architecture/tenant-bootstrap.md)、[SEC-002](../security/tenant-enforcement.md)、[API-003](../architecture/api-endpoint-inventory.md)。90码不新增；真实鉴权与候选授权分列。以下未实施的合同不得出现在可操作生产按钮。
+
+### 1. 系统设置（7页）
+
+**SYS-M 成员管理 /settings/members · FR-SYS-01 · PD29-SYS-M**
+
+E GET /team/members：Member userId:U、loginName/status/role:S、reviewer:B、sellerAccountId:U?；GET /team/invitations：Invitation id:U、loginName/status/expiresAt/role:S、sellerAccountId:U?；现merchivra.team.enabled且Owner，no-store，非通用RBAC。列账号/角色/站点范围/成员或邀请状态/到期；候选账号/角色/店铺/状态筛选、全量分页及成员/邀请两个tab。详情成员关系、有效grant、审计（X）；不混淆全局用户和租户membership。
+E POST /team/invitations InviteRequest loginName:S!（3..64字符 A-Za-z0-9._-）、role:S、sellerAccountId:U?；现仅OWNER（无店铺ID）、OPERATOR_READ（单店必填），未传role默认OWNER是现行风险而非目标默认。Issued invitationId:U、loginName/token/expiresAt:S，24h有效、token一次性回显，列表不返回token；候选表单显式选最小角色及可委派scope，禁止URL日志与持久浏览器缓存；到期时间现不可编辑。E POST /auth/invitations/accept Activation token/password:S!（token格式43安全字符），现新建用户/凭据，已有login拒绝；X已有账号须本人认证并匹配邀请身份、重验发起者资格、不得覆盖原密码。E POST /team/invitations/{id}/revoke、/team/members/{id}/revoke 204；现事务锁及最后Owner约束，自撤权拒绝；候选停用/恢复、Owner移交、成员版本及多店scope，未实现不开放。候选member.read/invite/update/revoke，授角另role.grant/revoke及可委派范围，不能借成员邀请升级权限。验收重复邀请/过期/撤销/重放、已有账号不覆盖、最后Owner、两租户共享用户仅撤本租户membership、跨店与自提权、token不回显、变更后旧会话/任务拒绝。
+
+**SYS-R 角色管理 /settings/roles · FR-SYS-04 · PD29-SYS-R**
+
+N自定义角色及模板工作台，E POST /team/members/{id}/reviewer ReviewerChange enabled:B（204），现Owner管理SECURITY_REVIEWER，禁止自授、目标Active Owner，不是通用角色API；独立审核角色证据与FBA专项能力保留。候选列表roleId:U、name、templateCode?、type、permissionCount/memberCount:I、version、state、updatedAt:T；类型/名称/状态筛选，服务端分页。详情授权动作树、字段用途、可委派集合、引用成员/变更历史；预置10模板按IAM §20 B/E/—为建议非已授权，实例模板独立。候选POST /roles创建草稿、PATCH /roles/{id}版本更新（IAM已有候选锚点）；表单唯一名称、描述、90码中可委派集合、expectedVersion、原因；模板创建不自动发grant，未知码/实例码/超委派拒绝；差异预览列受影响成员/失效任务，提交原子版本与审计；引用角色禁硬删，停用须保护最后Owner并撤旧grant。role.read/create/update/grant/revoke各自独立，授权跳SYS-S，独立审核不因多角色合并消失。验收预置不自动授权、角色A写+B范围不能拼接、自提权、旧版本冲突、未知码、最后Owner及跨租户角色、撤权后异步任务重验。
+
+**SYS-S 授权范围 /settings/scopes · FR-SYS-05 · PD29-SYS-S**
+
+E GET /auth/me Viewer userId/activeTenantId:S、availableTenantIds:S[]、isOwner:B；POST /auth/active-tenant TenantSelection tenantId:U!，返回activeTenantId:S；服务端重验当前凭据与可读租户。该Viewer及LocalTeam单店scope不是完整动作范围。N grant投影及差异确认：候选grantId/memberId/roleId:U、tenantId:U、resourceType、resourceIds[]、fieldGroups[]、purpose、delegable:B、version、validFrom/Until:T?、state；按成员/角色/资源类型/店铺/仓库/状态筛选分页；详情展示每一绑定的动作∩范围∩字段/用途及来源。表单先选成员、角色，再在合法授权树选择店铺→站点、共享主数据、仓库/批次、资金/费用/证据用途；不可把空集合解释为全范围，默认固定当前资源，未来新增资源自动纳入待批准。敏感field.cost_read/funds_read/profit_read/pii_read分别授权，PII最小用途，无原始密钥权限；预览实际影响/到期/撤销理由，提交版本CAS与审计。授予/撤销N精确method待签；role.read/grant/revoke+member.read和当前可委派资格，撤权紧急通道不得依赖被撤旧grant；后端按单动作同grant校验，多动作分别匹配并检查同租户关联。实例身份不进入租户树。验收A角色写S1+B只读S2仍拒S2写、共享成本不继承店铺权、空scope/跨租户/未授字段、游标和下载、缓存清除、切换旧标签页/作业不重新归属、最后Owner及独审。
+
+**SYS-P 个人安全 /settings/security · FR-SYS-02 · PD29-SYS-P**
+
+E GET /auth/me、/auth/csrf（协议），POST /auth/password PasswordChange currentPassword/newPassword:S!，确认密码只在客户端比对不发送；无target user/tenant参数。登录/退出由SecurityConfig处理，POST /auth/logout 204。当前LocalPasswordPolicy≥16 Unicode code points且≤72 UTF-8 bytes；旧密码非空及长度限制、当前口令验证、禁止新旧相同、版本CAS；成功同事务写local_password_audit（SELF_CHANGE/LOCAL_RECOVERY），credential_version递增；当前会话失效，旧版本不能再授权，即使Redis失效请求异常也不宣称分布式原子性。表单密码隐藏/可见切换、允许粘贴密码管理器、不记录/回显；成功清除敏感表单并回登录，失败区分401、403、400、409及5xx的实际合同，拒绝不泄漏身份；X本人的会话列表、最近登录、单会话撤销/全部退出与安全历史读投影，未核API不启用。现CLI本地恢复为部署兜底，不设计浏览器任意管理员重置或邮件找回；真实秘密不提交。本人认证，不要求租户管理员权也不能改他人。验收错误旧密码、长度/UTF-8边界、重复新密码、并发版本、CSRF、旧会话及多租户身份、审计不含口令、网络失败不伪装成功；SEC-PASSWORD-01原未签收状态不变。
+
+**SYS-C 参数配置 /settings/config · FR-SYS-08 · PD29-SYS-C**
+
+N通用参数与字典：IAM候选GET /settings/dictionaries、/parameters；未核统一写API。列表key:S、domain、displayName、valueType、safeValue?、version、enabled、updatedAt:T；域/名称/状态筛选。详情类型/单位/允许值、默认/覆盖来源、引用资源、变更差异/影响、历史；字典候选code/label(zh-CN/en)/sortOrder/enabled，参数候选key/value/expectedVersion/reason；禁止自由SQL、任意环境变量、秘密/凭据读取或写入，类型校验、唯一key、引用不可硬删、并发冲突、权限与域scope检查。现运营规则/库存政策等按OPS-C/OPS-R原端点，配置页只导航或复用原合同，不复制第二套值；库存计价/FX/分摊/关账决策必须DEC/G1正式流程，不能以settings.configure激活。settings.read/configure+源域资格；验收未授权参数、敏感值遮罩不透传、非法值、引用、旧版本、审批门禁与审计，语言/币种偏好不改业务原币。
+
+**SYS-A 操作审计 /settings/audit · FR-SYS-07 · PD29-SYS-A**
+
+E领域审计如 /operations/findings/{id}/attention-audit、/operations/marketplaces/{mp}/rules/audit、/purchasing/lot-proof-governance/{proofId}/history/page（各域合同）；LocalTeamService实际写local_team_audit，LocalPasswordService写local_password_audit，不存在由其Controller直接暴露的统一审计读端点。N统一只读投影：eventId、actorId?、action、resourceType/id、scope、outcome、occurredAt:T、requestId?、redactedDiff?、sourceRef；按日期/域/动作/结果/许可actor筛选，以时间+稳定ID分页；详情保留原事件标识、结果及脱敏前后差异/相关记录，禁止修改、删除或补造未捕获记录；导出复用PROF-E、审计访问也记录。audit.read+源域/field及report.export/download；实例运维审计与租户业务审计分开，登录名及PII最小用途，禁止token/密码hash/原件/未授权资源存在性泄漏。验收审计缺失/重复提示、范围变化游标失效、同ID跨域区分、隐私/秘密、不可变、导出重验、旧来源不冒称完整。
+
+**SYS-E 证据管理 /settings/evidence · FR-SYS-08/06 · PD29-SYS-E**
+
+E P=/purchasing/lot-disposition-proofs，GET P/warehouses/{warehouseId}；POST P Submit requestKey/dispositionId:U!、proofKind/evidenceReference/documentSha256/explanation:S（必填/可空按原Service）；POST P/{id}/decision Decision decision/reason:S，Proof含id/dispositionId/proofKind/evidenceReference/documentSha256/explanation/submittedBy/status/reviewedBy/reviewReason，现独立提交者/执行者复核。E F=/purchasing/lot-proof-files，GET F/{proofId} FileInfo id/proofId/mediaType:S、sizeBytes:I、sha256/uploadedBy:S；POST同路径 multipart file+requestKey:U!，仅PDF/PNG/JPEG合法内容、≤2MiB（实际服务至少4字节）、扫描、PENDING_REVIEW、摘要一致、不可覆盖；GET F/{proofId}/download重验长度/摘要及扫描并审计，元数据读不授下载。E G=/purchasing/lot-proof-governance，GET G/{proofId} Governance proofId/fileId、legalHold、holdSetBy/holdReleaseRequestedBy、retentionUntil/retentionProposedUntil/retentionProposedBy、disposalState/disposalRequestedBy/disposalReviewedBy；GET G/{proofId}/history/page?limit=50&cursor=…（HistoryEvent id/action/actorUserId/reason/retentionCandidate/recordedAt）；GET G/capacity、/capacity-alert、POST G/capacity-threshold（专项Change待核）。POST G/{proofId}/commands Command action/reason:S!、retentionUntil:S?（仅PROPOSE_RETENTION），理由trim后10..500可打印字符，ISO-8601未来且100年内。动作PLACE_HOLD、REQUEST_HOLD_RELEASE、APPROVE_HOLD_RELEASE、PROPOSE_RETENTION、APPROVE_RETENTION、REQUEST_DISPOSAL、REVIEW_DISPOSAL；分别独立资格，释放审核不同requester，保留审核不同proposer/uploader，处置审核不同requester/uploader，hold或未到期阻处置，不缩短既有保留期；没有删除操作。
+X跨域证据目录：列证据ID/来源/用途/版本/摘要/大小/隔离与复核/保留状态，域/仓/用途/状态筛选分页；详情只读元数据、授权关联、治理时间线、真实性缺口；上传/查看/下载/审核/hold/保留/处置各自明确状态及表单，不把本地摘要匹配或内部审核当外部认证。evidence.read/upload/download/manage/review/approve分别匹配完整原资源/用途/field，audit.read额外；容量全租户范围，配置另settings.configure。验收伪文件/超限/扫描失败、重复key/摘要冲突、跨仓/租户、无下载权、独立审批、留存未到期、审计、无删除、真实原件不得进合成库。
+
+### 2. 实例管理（3页）
+
+**INST-T 租户管理 /instance/tenants · FR-SYS-01/03 · PD29-INST-T**
+
+N实例独立壳与生命周期，当前AuthController只返回本人可读租户，不是实例目录；现首次本地bootstrap非多租户管理接口。候选目录 tenantId:U、displayName、lifecycleState、createdAt:T、version、firstOwnerSetupState（最小元数据），名称/状态/创建时间筛选与分页；详情生命周期及运维审计，绝无订单/成本/银行数据。现90码缺instance.tenant_read，列表/详情默认拒绝，不能用instance.health或tenant_create替代；待维护者决定后才增加权限/读API。IAM候选POST /instance/tenants、/{id}/suspend、/{id}/restore；创建表单名称/首Owner受控邀请、版本/幂等及理由，不自动授实例管理员Owner，不复用明文初始秘密。暂停阻止切换与新任务，旧会话/作业提交拒绝，保留原始事实；恢复先安全复核，不自动启用OAuth/出站；禁止硬删除/强制转移。instance.tenant_create/suspend/restore仅实例资格，实例操作者与首Owner独立。验收重复创建/首Owner失败恢复、暂停竞态、恢复不解真实门禁、实例无业务权限、租户Owner无实例权、审计、目录缺权默认拒绝。
+
+**INST-H 系统健康 /instance/health · FR-SYS-03 · PD29-INST-H**
+
+E私有Actuator health/info及现部署健康检查仅为运维探测，不是实例管理员数据API；不公开Actuator、不代理任意诊断。N最小健康投影候选 serviceId、component、state、checkedAt:T、version?、durationMs?、reasonCode?；状态UP/DOWN/DEGRADED/UNKNOWN为候选；面板按Next/Spring/PG/Redis（按实际启用）及必要磁盘/备份验证信号，明确采样时间与覆盖；详情脱敏错误类别/操作指引，不含连接串、数据库名清单、堆栈、租户经营数据、原始日志或秘密。刷新只读，有权限的诊断走受控运维工具，不提供网页执行命令/重启/修改配置。instance.health，不授租户目录/备份/业务权限。验收DB断连、可选Redis未启用与故障区分、过期/未采集不显示UP、私有端点外网拒绝、最小字段及租户管理员无权。
+
+**INST-B 备份恢复 /instance/backups · FR-SYS-03 · PD29-INST-B**
+
+N受控运维/CLI与只读备份元数据投影，不预设普通浏览器备份下载或在线覆盖API。候选 backupId、scopeType、createdAt:T、schemaVersion、sizeBytes?、checksum?、encryptionState、verificationState、restoreDrillState、retentionUntil:T?；按日期/状态/范围筛选。详情仅受权清单、校验、加密/隔离密钥管理状态、最近隔离恢复结果与审计，不暴露文件路径/密钥/客户资料。创建申请明确整库高信任范围、目标受控存储、保留/加密策略与理由；恢复申请明确备份ID、隔离目标、版本兼容、完整性验证、独立批准、恢复前备份及回退方案，先隔离演练并核对租户隔离/数据守恒/登录，生产恢复另行维护者与G2/G3批准。禁止向真实持久库自动回放合成备份；RPO/RTO待签及实测，不承诺数字。instance.backup/restore分离，独立批准主体机制待设计，普通业务角色无此权，无原件下载。验收损坏/错误版本/错误目标、加密/密钥失败、无独立批准、租户间恢复泄漏、失败回退与审计、演练不等于生产许可。
+
+### 3. 第一遍详细规格覆盖及交接
+
+累计71/71既有候选页（含P2明确排除），10唯一PD29组。只表示每页具有详细候选合同，不是逐字段/逐按钮运行验证或维护者签收。下一轮核本提交精确CI后做全量一致性复核：以唯一71页字典和74 FR/90权限/477 API/物理数据设计为输入，验证ID/路由/名称/FR归属/权限词法及条件分支、现DTO与候选字段/状态/请求区别、源资源与审核资格、SQL可空/关联、错误码/分页/导出/语言/深链；建立可定位的缺口与验收矩阵，不自动新增权限或虚构实现。完成文档去重、冲突及签收后才进入原型；运行/浏览器及真实G1/G2/G3另行。实例目录读取权限、已有账号加入、多店grant/自定义角色、统一审计/证据/参数、会话读及实例运维投影是候选缺口。所有PD29未运行。R0 BLOCKED、R1 NOT_RUN、真实OAuth/出站/写入OFF、realizedNetProfit=null、#104 NO-GO。
