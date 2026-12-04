@@ -245,6 +245,8 @@ jobs:
           python3 -m py_compile scripts/smoke_settlement_source_identity_v198.py
       - name: Verify V109 active documentation links and runtime status
         run: python3 scripts/check_docs_consistency_v109.py
+      - name: Verify tracked and ignored repository paths
+        run: python3 scripts/check_repository_hygiene.py
       - name: V219-V226 real receipt, epoch, source ABA and bounded batch smoke syntax
         run: |
           python3 -m py_compile scripts/smoke_receipt_cost_real_http_v219.py

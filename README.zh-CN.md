@@ -31,9 +31,16 @@
 | `ops/` | 监控、发布/运维脚本与证据检查 | **运维必需**；不能因不是 Web 源码而删除 |
 | `scripts/` | 数据库/HTTP/浏览器/文档/Orval 合同校验、受控合成 A3、只在临时环境执行的安全负例 | **验证必需**；严禁在真实客户库运行一次性破坏性测试 |
 | `.github/` | GitHub Actions 快速 CI、完整 A3、Chromium、Pages、依赖管理 | **自动化必需**，并非无用分支残留 |
+| `.run/` | 唯一共享 IDEA Gradle 启动配置 `Merchivra Dev (spark-db)` | **开发便利**；只保留审核过的公共配置，私人运行配置及凭据不得提交 |
 | `docs/` | 现行事实、唯一计划、规范、业务决策与 Vxxx 真实 CI/PG18 证据归档 | **审计必需**；按下表区别“现行”与“历史”，不是每篇历史稿都应当作开发指令 |
 
 根目录的 `.env.example`、`.gitignore`、`.editorconfig` 是开发配置；**`AGENTS.md` 是唯一 Agent 规则**；`DESIGN.md` 为前端设计约束，`SECURITY.md` 为安全/报告渠道，`CONTRIBUTING.md` 为贡献规则，`LICENSE` 为授权条款。旧大小写重复别名 **`Agent.md` 已从 `main` 删除**，禁止再恢复第二份规范。
+
+### 跟踪文件、本机文件与忽略规则
+
+- 必须跟踪 Gradle Wrapper（含 JAR）、唯一 pnpm 锁文件、OpenAPI 合同、四组已提交 Orval 客户端、业务代码、迁移、测试、公共运行配置、Compose 和独立历史验收证据。采购/人工费用/个人安全三组可重建客户端由 `api:ensure` 生成，不提交其生成物。
+- 根 [.gitignore](.gitignore) 是唯一仓库忽略策略；私人 IDEA 运行配置、环境变量、私有 YAML、缓存、构建物、日志、备份及真实材料均不入库；两端 Docker 上下文同步排除私人及可重建产物。四个精确 V209 合成证书/CRL 夹具允许跟踪，不开放任意 PEM。
+- 运行 `python3 scripts/check_repository_hygiene.py` 校验忽略与必留文件，快速 CI 自动执行。忽略规则不会自动取消已有跟踪或清除历史；发现误提交应单独检查，真实密钥泄漏需撤销/轮换。禁止盲目 `git clean -fdx` 或删除数据库卷。
 
 ## 二、`docs/` 子目录都有什么用途？
 
