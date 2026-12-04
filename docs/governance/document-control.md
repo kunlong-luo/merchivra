@@ -43,6 +43,8 @@ V240 起同一功能的补充规范归入原领域契约，不另建只重复验
 
 验收补记：精确 `7d74392f602bea8b3136d5b67836b8b9b96a2c37` [CI #47257136956](https://github.com/kunlong-luo/merchivra/actions/runs/47257136956) FAILURE，Compose [job #144787154274](https://github.com/kunlong-luo/merchivra/actions/runs/47257136956/job/144787154274) 原始日志确认 DOC-196 34入口/765链接 PASS，Git hygiene 36忽略/23必留/0错误跟踪 PASS，V122 `node_modules` 精确文本断言与目录末斜线不兼容；Java/Next PASS、完整PG18 SKIPPED。V122修订静态策略守卫：目录末斜线规范化；递归私密文件规则必需；禁止前端负向例外，后端仅4个精确合成证书例外；校验三组可再生Orval产物与后端bin/.serena。保留原运行时、健康、非root、Compose、秘密隔离检查，实际Git/Docker忽略不变。静态守卫不是Docker匹配器或真实构建证明，新精确CI仍待核。
 
+闭环：精确 `61af03c8296938f69d5e8abe9b3480bc1e0eb455` [CI #47257606930](https://github.com/kunlong-luo/merchivra/actions/runs/47257606930) SUCCESS。原始 [Compose job #144788765284](https://github.com/kunlong-luo/merchivra/actions/runs/47257606930/job/144788765284) PASS DOC-196 34/765、Git守卫36/23/0、V122、CFG-04C、V68/V137及两套部署模式；Java/Next通过、完整PG18跳过。REPO-HYGIENE-01 VERIFIED (synthetic)，仅规定静态/快CI范围；实际Docker上下文、全语义重复、本机未跟踪数据未独立验收。不重新领取同一忽略任务；CFG-06与此范围重合，后续配置队列仅补实际Docker/本机验收差距。
+
 ## 状态词（文档和 CI 不得混用）
 
 - **DRAFT**：未完成提案；**PROPOSED**：可评审方案，尚未批准；**ACCEPTED**：明确记录批准人、日期、范围与依据的决定。
