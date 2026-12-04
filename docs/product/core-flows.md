@@ -142,3 +142,7 @@ Ads：独立授权与Profile→原始活动/广告商品报表、归因窗口→
 ## PRODUCT-DESIGN-01 · 第十四轮质检与批次履约细化
 
 新收货PENDING_QC→按需要拆分/移QC_HOLD货位→分件grade或整批QC→INSPECTED→不同主体放行→RELEASED→STORAGE定位→FIFO/FEFO拣货并原子减位置/全仓库存。开始grade后冻结件，accepted+rejected守恒；legacy历史已计可售的收货仅隔离扣拒收量，不套新批次重复释放。仓库退供应商DRAFT→DISPATCHED是本地声明，拒收余量守恒且不再次扣库存，不确认供应商退款。ASN承诺与未关联已收货共同限额，SHIPPED不是实际出库；FBA DRAFT阶段显式PO/ASN链接需容量守恒与不同主体确认，发运后不可改。实际3PL/海运/Amazon实收、费用、COGS独立外证，拣货策略不选DEC-06。详见[API-003](../architecture/api-endpoint-inventory.md)。
+
+## PRODUCT-DESIGN-01 · 第十五轮批次差异、处置和证据治理
+
+批次盘点观察→提交独立审核→无差异确认/盈余待证/短缺原子调整；盈余只绑定原已释放未定位量，不能制造库存。调拨现行原子双端记账并生成目的位置→不同主体ack→一致或MISMATCH→独立纠正；实际在途不可售及未确认库存风险另评审。过期隔离先扣一次→处置计划→独立审批→不同主体执行报告→供应商退货追踪或处置证据→独立元数据审阅→私有原件/外证核对；报告不再次扣或确认退款。原件upload/digest/AV→受限download并审计；hold/retention/到期处置行政评审NO_DELETE，容量预警不清理。所有外部实物、费用、COGS资格与内部记录独立，见[API-003](../architecture/api-endpoint-inventory.md)。

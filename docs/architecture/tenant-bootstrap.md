@@ -89,6 +89,7 @@ erDiagram
 | member | read/invite/update/revoke | 本租户可委派范围 |
 | role | read/create/update/grant/revoke | 本租户可委派范围 |
 | audit | read | 授权事件范围 |
+| evidence | read/upload/download/review/manage/approve | 处置/原始证据、文件、关联业务资源及用途；租户容量需完整范围；无删除码 |
 | instance | tenant_create/tenant_suspend/tenant_restore/health/backup/restore | 独立实例运维 |
 | field | cost_read/profit_read/funds_read/pii_read | 同一binding的资源、字段及用途 |
 
@@ -145,3 +146,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 13. 第十四轮质检及批次/ASN权限候选
 
 [API-003](api-endpoint-inventory.md)236/475候选、84码不变。inventory.adjust暂作为QC记录/批次relabel候选（待评审是否细分），绝不隐含可售调整；legacy扣库存另需候选独立approve。release同时核inventory.approve及receive，现排除最终inspectedBy，候选排除参与grade者，禁止用多角色自审。split/move/putaway分别核原批次和目的货位，拣货须完整候选位置范围，不能由共享SKU/店铺自动授权。ASN与FBA链接共同核PO/仓/站点/Listing，confirm不同proposer，撤回保留原PROPOSED/DRAFT规则（现不要求独立撤回）；不自动授跨域或外部写。扫描和聚合必须完整授权或明确非完整；游标/重放/历史读取均核现行scope与敏感字段。未实现。
+
+## 14. 第十五轮独立证据权限候选（90码）
+
+新增evidence.read（元数据）、upload（元数据或原件提交）、download（原始字节）、review（独立元数据审阅/拒绝）、manage（hold/释放申请/保留提议/处置申请及容量）、approve（hold释放/保留/处置独立批准）6码，84→90，不自动加入默认角色。read不授download，review不授download，manage不授approve，report.export不授原件。所有动作与原receipt/PO/供应商/仓/批次/处置及文件内容资格同grant，敏感信息无法确认时拒绝；审计读取另audit.read，容量完整租户范围及阈值另settings.configure。独立主体按源码逐动作区分（hold释放≠requester；retention≠proposer/uploader；处置评审≠requester/uploader；proof≠submitter/executor）。审批不意味着删除权限，无删除码。库存动作按type分支，盘点观察/申请不授adjust；短缺审批需approve及adjust，盈余仅可绑定已释放未定位量，目的ack不重复入账。过期隔离独立审批和未确认在途可售控制属于候选缺口。详见[API-003](api-endpoint-inventory.md)，276/475候选未实施。

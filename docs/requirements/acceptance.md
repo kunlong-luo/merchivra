@@ -272,3 +272,19 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-L08 | grade finalize重放、旧cursor、release/ASN历史回包撤权、跨资源字段；候选重验actor/version及完整授权，不能用0代替未知 |
 
 [API-003](../architecture/api-endpoint-inventory.md)58个方法及测试入口静态核查；新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十五轮 · 批次对账与证据治理验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-E01 | MOVE跨仓、TRANSFER仅单端授权/过期批次、COUNT_OBSERVATION冒用调整、隔离无独立批准；拒绝或按原事务，不重复流水 |
+| AC-ARCH-E02 | observer/submitter自审、快照/余额漂移、盈余无原释放来源、短缺原子扣减；盈余不增加签名库存，审批不得跳过adjust资格 |
+| AC-ARCH-E03 | 目的ack同operator、超量、重放改证据、目的仓无权；无第二次入账，MISMATCH独立纠正，未确认可售风险单独评审 |
+| AC-ARCH-E04 | 处置无已扣源、重复计划、proposer/quarantine actor自审、approver自报执行；拒绝；已执行报告不再扣或确认退款 |
+| AC-ARCH-E05 | 退货错供应商/超量/dispatcher自证、proofKind错配、executor/submitter自审；本地报告及元数据审阅不提升外证 |
+| AC-ARCH-E06 | 元数据读者/报表导出者下载原件、文件scope/内容字段越权、同键不同actor、已审新增附件、错误magic/size/hash/AV；拒绝并不泄漏字节 |
+| AC-ARCH-E07 | download旧原件/篡改/AV失效/审计失败/授权撤回；拒绝交付，成功需durable访问记录及attachment/no-store/nosniff |
+| AC-ARCH-E08 | hold释放自审、retention缩短/上传者批准、未到期/hold下处置、处置自审、任意自动DELETE；拒绝或REVIEWED_NO_DELETE，原件保留 |
+| AC-ARCH-E09 | capacity部分授权、阈值越权/审计失败、旧history cursor或跨仓引用；拒绝或批准投影，容量只预警不清理 |
+
+[API-003](../architecture/api-endpoint-inventory.md)40项静态源码及测试入口已读，新候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。

@@ -248,3 +248,7 @@
 ## PRODUCT-DESIGN-01 · 第十四轮质检、批次、货位、ASN与FBA采购关联
 
 [API-003](api-endpoint-inventory.md)58项候选，累计236/475，239待核。QC新批次只记录，legacy隔离负向流水需额外候选审批；分件grade全量守恒，release独立最终inspector，候选扩展至所有grade作者；已放行重放仍重验权限。split/move同仓QC_HOLD，grade后冻结；putaway不增库存，FIFO/FEFO拣货原子扣位置及全仓，不选会计计价。ASN承诺及未关联receipt容量守恒，ETA比较旧值，已有receipt禁取消；重放actor合同待补。FBA链接DRAFT/PO/ASN容量、不同主体确认及撤回原规则不变，不用内部证明认证外证。扫描全tenant需全scope或经批准的显式范围。所有候选未实施/运行验证。
+
+## PRODUCT-DESIGN-01 · 第十五轮批次对账与证据治理
+
+[API-003](api-endpoint-inventory.md)40项候选，累计276/475、199待核。COUNT_OBSERVATION无写；独立审短缺原子扣位置和流水，盈余先EVIDENCE_REQUIRED，仅绑定已批准未定位量；目的仓ack非第二次入账（现行TRANSFER即时双端入账，在途可售隔离为待评审缺口）。处置先已扣隔离，审批、执行报告、供应商退货、元数据审阅、原件分开；内部证据不证明外部事实。新增evidence六个独立候选码，metadata、bytes、审核与治理分权，原件AV/SHA/下载审计与安全头保持，未经内容资格拒绝；容量只预警，hold/保留/处置复核为NO_DELETE。未实现新授权或运行验收。
