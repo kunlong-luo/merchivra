@@ -1,83 +1,83 @@
 # 现行逐FR入口与缺口矩阵 · PRODUCT-DESIGN-01
 
-**PROPOSED · 2026-12-04**。基线 [bc8fa754909d](https://github.com/kunlong-luo/merchivra/tree/bc8fa754909d96cea03ff40488a62931f4bbb138)：完整Git Tree与FR核对，74唯一ID，65条关联Controller文件名、9条待定位专属入口或属于跨域规范。所有行仅静态入口映射，不证明方法、API、Service、前端或测试覆盖；未定位不等于无实现。全部完整功能验收 NOT_VERIFIED。页面标识为候选，不是已上线URL。原历史RTM保留下方，不作为现行优先级依据。
+**PROPOSED · 2026-12-04**。基线 [bc8fa754909d](https://github.com/kunlong-luo/merchivra/tree/bc8fa754909d96cea03ff40488a62931f4bbb138)：完整Git Tree与FR核对，74唯一ID，65条关联Controller文件名、9条待定位专属入口或属于跨域规范。所有行仅静态入口映射，不证明方法、API、Service、前端或测试覆盖；未定位不等于无实现。全部完整功能验收 NOT_VERIFIED。页面标识为候选，不是已上线URL。第三十轮合并旧入口/验收索引：页面ID、四字菜单和路径以[页面合同](../design/navigation-and-page-states.md)唯一字典为准；每FR按同ID在[DATA-003](../architecture/physical-data-design.md)查物理实体、[API-003](../architecture/api-endpoint-inventory.md)查真实方法、[IAM-001](../architecture/tenant-bootstrap.md)查候选授权、[QA](acceptance.md)查验收。表中关联Controller仅历史静态定位，不能替代逐动作证据。原历史RTM保留下方，不作为现行优先级依据。
 
-| FR | 优先级 | 候选页面 | 关联Controller类名 | 待核对及补齐 | 静态状态 |
-|---|---|---|---|---|---|
-| FR-DASH-01 | P0 | dashboard | BusinessOverviewController | 跨店聚合、字段权限、全成本覆盖 | 入口已定位 |
-| FR-DASH-02 | P0 | dashboard/tasks | OperationsController | 跨店趋势与统一待办 | 入口已定位 |
-| FR-SHOP-01 | P0 | shops | SellerAccountController, LocalSellerSetupController | 多店启停归档、主体冲突 | 入口已定位 |
-| FR-SHOP-02 | P0 | shops/marketplaces | MarketplaceReadController, SellerVerificationController | 多店站点组合授权 | 入口已定位 |
-| FR-SHOP-03 | P0 | shops/connections | SellerOauthController, PrivateSellerController, SellerKeyRotationController | 真实授权及撤销 | 入口已定位 |
-| FR-SHOP-04 | P0 | shops/ads | AdsReportController | 独立Ads授权/Profile及收费 | 入口已定位 |
-| FR-SHOP-05 | P0 | shops | SellerAccountController, AuthController | 多店筛选、偏好及数据范围 | 入口已定位 |
-| FR-CAT-01 | P0 | catalog/products | ProductCatalogController | 共享主数据权限 | 入口已定位 |
-| FR-CAT-02 | P0 | catalog/listings | CatalogSyncController, MarketplaceReadController | 多店检索与真实同步 | 入口已定位 |
-| FR-CAT-03 | P0 | catalog/mappings | ProductCatalogController | 跨店映射版本及冲突 | 入口已定位 |
-| FR-CAT-04 | P1 | catalog/categories | — | 分类及单位换算 | 待定位 |
-| FR-CAT-05 | P1 | catalog/import | — | 批量预览、错误行、幂等 | 待定位 |
-| FR-ORD-01 | P0 | orders | OrdersSyncController | 真实增量、多店权限 | 入口已定位 |
-| FR-ORD-02 | P0 | orders | MarketplaceReadController | FBA/FBM、分页与权限 | 入口已定位 |
-| FR-ORD-03 | P0 | orders/returns | RefundItemReviewController, CustomerReturnIntakeController | 取消退货及外证 | 入口已定位 |
-| FR-ORD-04 | P0 | orders/:id | MarketplaceReadController, RefundItemReviewController | 三维状态、乱序及历史 | 入口已定位 |
-| FR-ORD-05 | P0 | data/backfill | OrdersSyncController | 历史独立水位、覆盖、断点 | 入口已定位 |
-| FR-ORD-06 | P0 | orders/:id/profit | OrderContributionController, OrderCostReadinessController | 完整成本、证据回钻 | 入口已定位 |
-| FR-PO-01 | P0 | purchasing/orders | PurchasingController | 单据审批及跨仓授权 | 入口已定位 |
-| FR-PO-02 | P0 | purchasing/plans | SupplierPurchasePlanController, ReplenishmentPurchaseDraftController | 计划采购闭环 | 入口已定位 |
-| FR-PROC-02 | P0 | purchasing/payments | PurchasingController | 发票付款及部分核销 | 入口已定位 |
-| FR-PO-03 | P0 | purchasing/receipts | PurchaseDeliveryController, PurchaseQualityController, ReceiptBatchController | 分批质检、外证 | 入口已定位 |
-| FR-PO-04 | P0 | purchasing/returns | LotSupplierReturnTraceController, SupplierDisputeController | 退款及批次冲正 | 入口已定位 |
-| FR-PO-05 | P1 | purchasing/suppliers | SupplierPerformanceController | 交期质量金额指标 | 入口已定位 |
-| FR-INV-01 | P0 | inventory/fba | MarketplaceReadController | 真实快照、多店范围 | 入口已定位 |
-| FR-INV-02 | P0 | inventory/alerts | WarehouseStockAlertController, ReplenishmentController | 统一预警及通知 | 入口已定位 |
-| FR-INV-03 | P0 | inventory/fba | MarketplaceReadController | 缺失过期冲突负例 | 入口已定位 |
-| FR-INV-04 | P0 | inventory/warehouses | ReceiptLotLocationController, ReleasedLotStockController | 多仓及共享权限 | 入口已定位 |
-| FR-INV-05 | P0 | inventory/movements | WarehouseStockOperationController, ReleasedLotLifecycleController | 调拨盘点审核冲正 | 入口已定位 |
-| FR-INV-06 | P0 | inventory/balances | ReleasedLotStockController, FbaInboundController | 本地平台在途独立守恒 | 入口已定位 |
-| FR-INV-07 | P0 | inventory/allocations | OrderCostReadinessController, RefundCostReadinessController | 实发分配及退货证据 | 入口已定位 |
-| FR-FBM-02 | P0 | inventory/3pl | WmsReturnReconciliationController, ReleasedLotStockController | 真实3PL库存出库账单 | 入口已定位 |
-| FR-FBA-01 | P0 | logistics/fba | FbaInboundController, FbaPurchaseReconciliationController | 真实货件与差异 | 入口已定位 |
-| FR-FBA-02 | P0 | logistics/freight | FbaPurchaseLinkController, CostAllocationController | 船次提单及头程原件 | 入口已定位 |
-| FR-LOG-01 | P1 | logistics/carriers | — | 承运商与跟踪 | 待定位 |
-| FR-LOG-02 | P0 | logistics/fbm | WmsReturnReconciliationController, CostAllocationController | 拣包配送尾程费 | 入口已定位 |
-| FR-ADS-01 | P0 | ads/reports | AdsReportController, AdSpendAttributionController | 官方Profile收费去重 | 入口已定位 |
-| FR-ADS-02 | P1 | ads/analysis | AdsReportController, AdSpendAttributionController | ACOS/TACOS归因窗口 | 入口已定位 |
-| FR-COST-01 | P0 | cost/history | SkuCostController | 版本、批次历史证据 | 入口已定位 |
-| FR-COST-02 | P0 | cost/expenses | CostSourceReviewController, CostProfitReadinessController | 全成本来源独立核验 | 入口已定位 |
-| FR-COST-03 | P0 | cost/allocation | CostAllocationController, ItemAllocationController | 批准分摊及守恒 | 入口已定位 |
-| FR-COST-04 | P0 | cost/cogs | OrderCostReadinessController, RefundCostReadinessController | 计价、批次及回转 | 入口已定位 |
-| FR-COST-05 | P0 | cost/corrections | CostIdentityReconciliationController, CostProfitReadinessController | 更正影响及重算 | 入口已定位 |
-| FR-FIN-01 | P0 | finance/transactions | FinanceController, FinancesSyncController | 真实交易与来源 | 入口已定位 |
-| FR-FIN-03 | P0 | finance/reconciliation | SettlementReportController, SettlementStatementController | 原账单及独立匹配 | 入口已定位 |
-| FR-FIN-04 | P0 | finance/fx | — | 获批汇率与双币 | 待定位 |
-| FR-FIN-05 | P0 | finance/payments | BankPayoutController, PurchasingController | 应收应付及核销冲正 | 入口已定位 |
-| FR-PAY-01 | P0 | finance/payouts | BankPayoutController, BankPayoutManualReviewController | 真实PingPong拆并及银行 | 入口已定位 |
-| FR-FIN-06 | P0 | finance/periods | ProfitReportJobController | 关账重开及版本 | 入口已定位 |
-| FR-FIN-07 | P2 | finance/ledger | — | P2总账非首发 | 待定位 |
-| FR-FIN-02 | P0 | profit | OrderContributionController, CostProfitReadinessController | 全成本口径与未知 | 入口已定位 |
-| FR-RPT-01 | P0 | profit/details | SkuProfitPreviewController, OrderContributionController | 多店ASIN期间回钻 | 入口已定位 |
-| FR-RPT-02 | P0 | profit/periods | ProfitReportJobController, BankPayoutController | 经营损益及资金流 | 入口已定位 |
-| FR-RPT-03 | P1 | profit/inventory | ReleasedLotStockController, SupplierPerformanceController | 库存金额采购原币 | 入口已定位 |
-| FR-RPT-04 | P0 | profit/exports | ProfitReportJobController | 下载重验及独立复算 | 入口已定位 |
-| FR-AUTO-01 | P0 | operations/replenishment | ReplenishmentController, ReplenishmentPurchaseDraftController | 规则、人工确认 | 入口已定位 |
-| FR-AUTO-02 | P0 | operations/exceptions | OperationsExceptionInsightsController, FinanceExceptionQueueController | 跨域待办授权 | 入口已定位 |
-| FR-AUTO-03 | P1 | operations/notifications | OperationsController | 统一通知及订阅 | 入口已定位 |
-| FR-SYNC-01 | P0 | data/schedules | OrdersSyncController, CatalogSyncController, FinancesSyncController | 30分钟启动独立于续页 | 入口已定位 |
-| FR-SYNC-02 | P0 | data/tasks | SyncTaskMonitorController | 覆盖水位及新鲜度 | 入口已定位 |
-| FR-SYNC-03 | P0 | data/tasks/:id | OrdersSyncController, FinancesSyncController | 租约、重启、权限竞态 | 入口已定位 |
-| FR-SYNC-04 | P0 | data/imports | BankPayoutController, SettlementReportController | 通用预览与逐行错误 | 入口已定位 |
-| FR-SYNC-05 | P1 | data/logs | SyncTaskMonitorController, ProfitReportJobController | 脱敏日志及导出 | 入口已定位 |
-| FR-MOCK-01 | P0 | demo | DemoController, DemoCoreController, DemoSyncController | 独立虚构及各状态 | 入口已定位 |
-| FR-SYS-01 | P0 | settings/members | AuthController, LocalTeamController | 租户生命周期及已有账号加入 | 入口已定位 |
-| FR-SYS-02 | P0 | settings/security | AuthController, PersonalSecurityController | 会话撤销及本机恢复 | 入口已定位 |
-| FR-SYS-03 | P0 | instance/tenants | — | 实例运维生命周期UI/API | 待定位 |
-| FR-SYS-04 | P0 | settings/roles | LocalTeamController | 自定义RBAC及委派 | 入口已定位 |
-| FR-SYS-05 | P0 | settings/scopes | AuthController, LocalTeamController | 资源字段导出任务授权 | 入口已定位 |
-| FR-SYS-06 | P0 | operations/approvals | OrdersRoleReviewController, FinancesRoleReviewController, CostSourceReviewController | 统一职责分离 | 入口已定位 |
-| FR-SYS-07 | P0 | settings/audit | LocalTeamController, PersonalSecurityController | 跨域审计及脱敏 | 入口已定位 |
-| FR-SYS-08 | P1 | settings/config | — | 字典参数附件授权 | 待定位 |
-| FR-UI-01 | P0 | all | — | 中英、状态、键盘与响应式 | 待定位 |
-| FR-API-01 | P0 | all | — | 逐接口OpenAPI/Orval及权限 | 待定位 |
+| FR | 优先级 | 候选页面ID（详细验收组） | 关联Controller类名 | 待核对及补齐 | QA候选验收索引 | 静态状态 |
+|---|---|---|---|---|---|---|
+| FR-DASH-01 | P0 | DASH（PD28-DASH） | BusinessOverviewController | 跨店聚合、字段权限、全成本覆盖 | AC-OPS-01 | 入口已定位；未验收 |
+| FR-DASH-02 | P0 | DASH（PD28-DASH）、DASH-T（PD28-DASH-T） | OperationsController | 跨店趋势与统一待办 | AC-OPS-02 | 入口已定位；未验收 |
+| FR-SHOP-01 | P0 | SHOP（PD27-SHOP） | SellerAccountController, LocalSellerSetupController | 多店启停归档、主体冲突 | AC-IAM-07 | 入口已定位；未验收 |
+| FR-SHOP-02 | P0 | SHOP-M（PD27-SHOP-M） | MarketplaceReadController, SellerVerificationController | 多店站点组合授权 | AC-IAM-07 | 入口已定位；未验收 |
+| FR-SHOP-03 | P0 | SHOP-C（PD27-SHOP-C） | SellerOauthController, PrivateSellerController, SellerKeyRotationController | 真实授权及撤销 | AC-IAM-08 | 入口已定位；未验收 |
+| FR-SHOP-04 | P0 | SHOP-A（PD27-SHOP-A） | AdsReportController | 独立Ads授权/Profile及收费 | AC-IAM-08 / AC-SUP-10 | 入口已定位；未验收 |
+| FR-SHOP-05 | P0 | SHOP（PD27-SHOP） | SellerAccountController, AuthController | 多店筛选、偏好及数据范围 | AC-IAM-06 / AC-OPS-01 | 入口已定位；未验收 |
+| FR-CAT-01 | P0 | CAT-P（PD24-CAT-P） | ProductCatalogController | 共享主数据权限 | AC-CORE-01 | 入口已定位；未验收 |
+| FR-CAT-02 | P0 | CAT-L（PD24-CAT-L） | CatalogSyncController, MarketplaceReadController | 多店检索与真实同步 | AC-CORE-01 | 入口已定位；未验收 |
+| FR-CAT-03 | P0 | CAT-M（PD24-CAT-M） | ProductCatalogController | 跨店映射版本及冲突 | AC-CORE-01 | 入口已定位；未验收 |
+| FR-CAT-04 | P1 | CAT-C（PD24-CAT-C） | — | 分类及单位换算 | AC-PD-12 / AC-ARCH-02 | 待定位；未验收 |
+| FR-CAT-05 | P1 | CAT-I（PD24-CAT-I） | — | 批量预览、错误行、幂等 | AC-OPS-10 / AC-ARCH-05 | 待定位；未验收 |
+| FR-ORD-01 | P0 | ORD（PD24-ORD） | OrdersSyncController | 真实增量、多店权限 | AC-PD-10 | 入口已定位；未验收 |
+| FR-ORD-02 | P0 | ORD（PD24-ORD） | MarketplaceReadController | FBA/FBM、分页与权限 | AC-PD-11 / AC-ARCH-04 | 入口已定位；未验收 |
+| FR-ORD-03 | P0 | ORD-R（PD24-ORD-R） | RefundItemReviewController, CustomerReturnIntakeController | 取消退货及外证 | AC-PD-07 / AC-FIN-04 | 入口已定位；未验收 |
+| FR-ORD-04 | P0 | ORD（PD24-ORD） | MarketplaceReadController, RefundItemReviewController | 三维状态、乱序及历史 | AC-PD-07 | 入口已定位；未验收 |
+| FR-ORD-05 | P0 | DATA-B（PD28-DATA-B） | OrdersSyncController | 历史独立水位、覆盖、断点 | AC-PD-10 | 入口已定位；未验收 |
+| FR-ORD-06 | P0 | ORD（PD24-ORD）、PROF-D（PD24-PROF-D） | OrderContributionController, OrderCostReadinessController | 完整成本、证据回钻 | AC-FIN-04 / AC-FIN-08 | 入口已定位；未验收 |
+| FR-PO-01 | P0 | PO-S（PD25-PO-S）、PO-O（PD25-PO-O） | PurchasingController | 单据审批及跨仓授权 | AC-SUP-02 | 入口已定位；未验收 |
+| FR-PO-02 | P0 | PO-P（PD25-PO-P） | SupplierPurchasePlanController, ReplenishmentPurchaseDraftController | 计划采购闭环 | AC-SUP-01 | 入口已定位；未验收 |
+| FR-PROC-02 | P0 | PO-PAY（PD25-PO-PAY） | PurchasingController | 发票付款及部分核销 | AC-SUP-03 / AC-FIN-07 | 入口已定位；未验收 |
+| FR-PO-03 | P0 | PO-R（PD25-PO-R） | PurchaseDeliveryController, PurchaseQualityController, ReceiptBatchController | 分批质检、外证 | AC-SUP-04 | 入口已定位；未验收 |
+| FR-PO-04 | P0 | PO-T（PD25-PO-T） | LotSupplierReturnTraceController, SupplierDisputeController | 退款及批次冲正 | AC-SUP-05 | 入口已定位；未验收 |
+| FR-PO-05 | P1 | PO-S（PD25-PO-S） | SupplierPerformanceController | 交期质量金额指标 | AC-SUP-06 | 入口已定位；未验收 |
+| FR-INV-01 | P0 | INV-F（PD24-INV-F） | MarketplaceReadController | 真实快照、多店范围 | AC-PD-06 / AC-ARCH-02 | 入口已定位；未验收 |
+| FR-INV-02 | P0 | INV-A（PD24-INV-A） | WarehouseStockAlertController, ReplenishmentController | 统一预警及通知 | AC-OPS-03 | 入口已定位；未验收 |
+| FR-INV-03 | P0 | INV-F（PD24-INV-F） | MarketplaceReadController | 缺失过期冲突负例 | AC-OPS-03 / AC-PD-11 | 入口已定位；未验收 |
+| FR-INV-04 | P0 | INV-W（PD24-INV-W）、INV-B（PD24-INV-B） | ReceiptLotLocationController, ReleasedLotStockController | 多仓及共享权限 | AC-PD-06 / AC-SUP-04 | 入口已定位；未验收 |
+| FR-INV-05 | P0 | INV-M（PD24-INV-M） | WarehouseStockOperationController, ReleasedLotLifecycleController | 调拨盘点审核冲正 | AC-PD-06 / AC-ARCH-02 | 入口已定位；未验收 |
+| FR-INV-06 | P0 | INV-L（PD24-INV-L） | ReleasedLotStockController, FbaInboundController | 本地平台在途独立守恒 | AC-PD-06 / AC-SUP-07 | 入口已定位；未验收 |
+| FR-INV-07 | P0 | INV-B（PD24-INV-B）、INV-S（PD24-INV-S） | OrderCostReadinessController, RefundCostReadinessController | 实发分配及退货证据 | AC-PD-07 / AC-FIN-04 | 入口已定位；未验收 |
+| FR-FBM-02 | P0 | INV-3（PD24-INV-3） | WmsReturnReconciliationController, ReleasedLotStockController | 真实3PL库存出库账单 | AC-SUP-09 | 入口已定位；未验收 |
+| FR-FBA-01 | P0 | LOG-F（PD25-LOG-F） | FbaInboundController, FbaPurchaseReconciliationController | 真实货件与差异 | AC-SUP-07 | 入口已定位；未验收 |
+| FR-FBA-02 | P0 | LOG-H（PD25-LOG-H） | FbaPurchaseLinkController, CostAllocationController | 船次提单及头程原件 | AC-SUP-08 | 入口已定位；未验收 |
+| FR-LOG-01 | P1 | LOG-C（PD25-LOG-C） | — | 承运商与跟踪 | AC-SUP-07 / AC-SUP-08 | 待定位；未验收 |
+| FR-LOG-02 | P0 | LOG-B（PD25-LOG-B） | WmsReturnReconciliationController, CostAllocationController | 拣包配送尾程费 | AC-SUP-09 | 入口已定位；未验收 |
+| FR-ADS-01 | P0 | ADS-R（PD27-ADS-R） | AdsReportController, AdSpendAttributionController | 官方Profile收费去重 | AC-SUP-10 / AC-FIN-02 | 入口已定位；未验收 |
+| FR-ADS-02 | P1 | ADS-A（PD27-ADS-A） | AdsReportController, AdSpendAttributionController | ACOS/TACOS归因窗口 | AC-SUP-10 | 入口已定位；未验收 |
+| FR-COST-01 | P0 | COST-H（PD26-COST-H） | SkuCostController | 版本、批次历史证据 | AC-FIN-01 | 入口已定位；未验收 |
+| FR-COST-02 | P0 | COST-E（PD26-COST-E） | CostSourceReviewController, CostProfitReadinessController | 全成本来源独立核验 | AC-FIN-02 | 入口已定位；未验收 |
+| FR-COST-03 | P0 | COST-A（PD26-COST-A） | CostAllocationController, ItemAllocationController | 批准分摊及守恒 | AC-FIN-03 | 入口已定位；未验收 |
+| FR-COST-04 | P0 | COST-G（PD26-COST-G） | OrderCostReadinessController, RefundCostReadinessController | 计价、批次及回转 | AC-FIN-04 | 入口已定位；未验收 |
+| FR-COST-05 | P0 | COST-C（PD26-COST-C） | CostIdentityReconciliationController, CostProfitReadinessController | 更正影响及重算 | AC-FIN-09 / AC-FIN-10 | 入口已定位；未验收 |
+| FR-FIN-01 | P0 | FIN-T（PD26-FIN-T） | FinanceController, FinancesSyncController | 真实交易与来源 | AC-FIN-05 | 入口已定位；未验收 |
+| FR-FIN-03 | P0 | FIN-R（PD26-FIN-R） | SettlementReportController, SettlementStatementController | 原账单及独立匹配 | AC-FIN-05 | 入口已定位；未验收 |
+| FR-FIN-04 | P0 | FIN-X（PD26-FIN-X） | — | 获批汇率与双币 | AC-FIN-06 | 待定位；未验收 |
+| FR-FIN-05 | P0 | FIN-P（PD26-FIN-P） | BankPayoutController, PurchasingController | 应收应付及核销冲正 | AC-FIN-07 / AC-SUP-03 | 入口已定位；未验收 |
+| FR-PAY-01 | P0 | FIN-B（PD26-FIN-B） | BankPayoutController, BankPayoutManualReviewController | 真实PingPong拆并及银行 | AC-FIN-07 | 入口已定位；未验收 |
+| FR-FIN-06 | P0 | FIN-C（PD26-FIN-C） | ProfitReportJobController | 关账重开及版本 | AC-FIN-09 / AC-FIN-10 | 入口已定位；未验收 |
+| FR-FIN-07 | P2 | FIN-L（PD26-FIN-L） | — | P2总账非首发 | AC-FIN-12 | 待定位；未验收 |
+| FR-FIN-02 | P0 | PROF（PD24-PROF） | OrderContributionController, CostProfitReadinessController | 全成本口径与未知 | AC-FIN-12 / AC-ARCH-06 | 入口已定位；未验收 |
+| FR-RPT-01 | P0 | PROF-D（PD24-PROF-D） | SkuProfitPreviewController, OrderContributionController | 多店ASIN期间回钻 | AC-FIN-08 | 入口已定位；未验收 |
+| FR-RPT-02 | P0 | PROF-P（PD24-PROF-P） | ProfitReportJobController, BankPayoutController | 经营损益及资金流 | AC-FIN-08 / AC-ARCH-06 | 入口已定位；未验收 |
+| FR-RPT-03 | P1 | PROF-I（PD24-PROF-I） | ReleasedLotStockController, SupplierPerformanceController | 库存金额采购原币 | AC-FIN-01 / AC-SUP-06 | 入口已定位；未验收 |
+| FR-RPT-04 | P0 | PROF-E（PD24-PROF-E） | ProfitReportJobController | 下载重验及独立复算 | AC-FIN-09 / AC-FIN-11 | 入口已定位；未验收 |
+| FR-AUTO-01 | P0 | OPS-R（PD28-OPS-R）、OPS-C（PD28-OPS-C） | ReplenishmentController, ReplenishmentPurchaseDraftController | 规则、人工确认 | AC-OPS-03 | 入口已定位；未验收 |
+| FR-AUTO-02 | P0 | OPS-E（PD28-OPS-E） | OperationsExceptionInsightsController, FinanceExceptionQueueController | 跨域待办授权 | AC-OPS-04 | 入口已定位；未验收 |
+| FR-AUTO-03 | P1 | OPS-N（PD28-OPS-N） | OperationsController | 统一通知及订阅 | AC-OPS-05 | 入口已定位；未验收 |
+| FR-SYNC-01 | P0 | DATA-S（PD28-DATA-S） | OrdersSyncController, CatalogSyncController, FinancesSyncController | 30分钟启动独立于续页 | AC-PD-10 | 入口已定位；未验收 |
+| FR-SYNC-02 | P0 | DATA-T（PD28-DATA-T） | SyncTaskMonitorController | 覆盖水位及新鲜度 | AC-PD-10 / AC-IAM-05 | 入口已定位；未验收 |
+| FR-SYNC-03 | P0 | DATA-T（PD28-DATA-T） | OrdersSyncController, FinancesSyncController | 租约、重启、权限竞态 | AC-PD-10 / AC-ARCH-02 | 入口已定位；未验收 |
+| FR-SYNC-04 | P0 | DATA-I（PD28-DATA-I） | BankPayoutController, SettlementReportController | 通用预览与逐行错误 | AC-OPS-07 / AC-OPS-10 | 入口已定位；未验收 |
+| FR-SYNC-05 | P1 | DATA-L（PD28-DATA-L） | SyncTaskMonitorController, ProfitReportJobController | 脱敏日志及导出 | AC-OPS-10 / AC-FIN-11 | 入口已定位；未验收 |
+| FR-MOCK-01 | P0 | DEMO（PD28-DEMO） | DemoController, DemoCoreController, DemoSyncController | 独立虚构及各状态 | AC-OPS-06 | 入口已定位；未验收 |
+| FR-SYS-01 | P0 | SYS-M（PD29-SYS-M）、INST-T（PD29-INST-T） | AuthController, LocalTeamController | 租户生命周期及已有账号加入 | AC-IAM-01 / AC-IAM-03 / AC-IAM-05 | 入口已定位；未验收 |
+| FR-SYS-02 | P0 | SYS-P（PD29-SYS-P） | AuthController, PersonalSecurityController | 会话撤销及本机恢复 | AC-IAM-10 | 入口已定位；未验收 |
+| FR-SYS-03 | P0 | INST-T（PD29-INST-T）、INST-H（PD29-INST-H）、INST-B（PD29-INST-B） | — | 实例运维生命周期UI/API | AC-IAM-09 / AC-ARCH-03 | 待定位；未验收 |
+| FR-SYS-04 | P0 | SYS-R（PD29-SYS-R） | LocalTeamController | 自定义RBAC及委派 | AC-IAM-04 / AC-IAM-06 | 入口已定位；未验收 |
+| FR-SYS-05 | P0 | SYS-S（PD29-SYS-S） | AuthController, LocalTeamController | 资源字段导出任务授权 | AC-IAM-06 / AC-ARCH-03 | 入口已定位；未验收 |
+| FR-SYS-06 | P0 | OPS-A（PD28-OPS-A）、SYS-E（PD29-SYS-E） | OrdersRoleReviewController, FinancesRoleReviewController, CostSourceReviewController | 统一职责分离 | AC-PD-04 / AC-IAM-09 | 入口已定位；未验收 |
+| FR-SYS-07 | P0 | SYS-A（PD29-SYS-A） | LocalTeamController, PersonalSecurityController | 跨域审计及脱敏 | AC-IAM-09 / AC-ARCH-03 | 入口已定位；未验收 |
+| FR-SYS-08 | P1 | SYS-C（PD29-SYS-C）、SYS-E（PD29-SYS-E） | — | 字典参数附件授权 | AC-OPS-07 | 待定位；未验收 |
+| FR-UI-01 | P0 | 全部适用页面/接口（横切） | — | 中英、状态、键盘与响应式 | AC-OPS-08 / AC-OPS-09 | 待定位；未验收 |
+| FR-API-01 | P0 | 全部适用页面/接口（横切） | — | 逐接口OpenAPI/Orval及权限 | AC-OPS-10 / AC-ARCH-05 | 待定位；未验收 |
 
 下一轮逐FR核查方法映射、Service/Repository、实际迁移、UI、专属测试及精确执行证据；映射FR末列验收条件与AC-PD-01～12。候选设计与外部真实性分开。参见 [页面合同](../design/navigation-and-page-states.md)、[IAM](../architecture/tenant-bootstrap.md)、[物理模型](../architecture/physical-data-design.md)。
 
@@ -218,82 +218,7 @@
 
 本表引用已存在/本轮新增候选验收ID；为74FR建立可导航场景索引，不声称单个场景完全覆盖FR所有验收条件。尤其分类/单位、导入、总账、通知、实例备份等缺专属测试合同，需后续细化。实际API/服务证据仍见前五张详细矩阵，表/字段及权限逐端点尚待核对。P2总账仅范围与门禁，不设计为首发。
 
-| FR | 候选页面标识（复用入口矩阵） | 候选验收索引 | 状态 |
-|---|---|---|---|
-| FR-DASH-01 | dashboard | AC-OPS-01 | 未执行；逐端点/字段及测试待核 |
-| FR-DASH-02 | dashboard/tasks | AC-OPS-02 | 未执行；逐端点/字段及测试待核 |
-| FR-SHOP-01 | shops | AC-IAM-07 | 未执行；逐端点/字段及测试待核 |
-| FR-SHOP-02 | shops/marketplaces | AC-IAM-07 | 未执行；逐端点/字段及测试待核 |
-| FR-SHOP-03 | shops/connections | AC-IAM-08 | 未执行；逐端点/字段及测试待核 |
-| FR-SHOP-04 | shops/ads | AC-IAM-08 / AC-SUP-10 | 未执行；逐端点/字段及测试待核 |
-| FR-SHOP-05 | shops | AC-IAM-06 / AC-OPS-01 | 未执行；逐端点/字段及测试待核 |
-| FR-CAT-01 | catalog/products | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
-| FR-CAT-02 | catalog/listings | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
-| FR-CAT-03 | catalog/mappings | AC-CORE-01 | 未执行；逐端点/字段及测试待核 |
-| FR-CAT-04 | catalog/categories | AC-PD-12 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
-| FR-CAT-05 | catalog/import | AC-OPS-10 / AC-ARCH-05 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-01 | orders | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-02 | orders | AC-PD-11 / AC-ARCH-04 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-03 | orders/returns | AC-PD-07 / AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-04 | orders/:id | AC-PD-07 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-05 | data/backfill | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
-| FR-ORD-06 | orders/:id/profit | AC-FIN-04 / AC-FIN-08 | 未执行；逐端点/字段及测试待核 |
-| FR-PO-01 | purchasing/orders | AC-SUP-02 | 未执行；逐端点/字段及测试待核 |
-| FR-PO-02 | purchasing/plans | AC-SUP-01 | 未执行；逐端点/字段及测试待核 |
-| FR-PROC-02 | purchasing/payments | AC-SUP-03 / AC-FIN-07 | 未执行；逐端点/字段及测试待核 |
-| FR-PO-03 | purchasing/receipts | AC-SUP-04 | 未执行；逐端点/字段及测试待核 |
-| FR-PO-04 | purchasing/returns | AC-SUP-05 | 未执行；逐端点/字段及测试待核 |
-| FR-PO-05 | purchasing/suppliers | AC-SUP-06 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-01 | inventory/fba | AC-PD-06 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-02 | inventory/alerts | AC-OPS-03 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-03 | inventory/fba | AC-OPS-03 / AC-PD-11 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-04 | inventory/warehouses | AC-PD-06 / AC-SUP-04 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-05 | inventory/movements | AC-PD-06 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-06 | inventory/balances | AC-PD-06 / AC-SUP-07 | 未执行；逐端点/字段及测试待核 |
-| FR-INV-07 | inventory/allocations | AC-PD-07 / AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
-| FR-FBM-02 | inventory/3pl | AC-SUP-09 | 未执行；逐端点/字段及测试待核 |
-| FR-FBA-01 | logistics/fba | AC-SUP-07 | 未执行；逐端点/字段及测试待核 |
-| FR-FBA-02 | logistics/freight | AC-SUP-08 | 未执行；逐端点/字段及测试待核 |
-| FR-LOG-01 | logistics/carriers | AC-SUP-07 / AC-SUP-08 | 未执行；逐端点/字段及测试待核 |
-| FR-LOG-02 | logistics/fbm | AC-SUP-09 | 未执行；逐端点/字段及测试待核 |
-| FR-ADS-01 | ads/reports | AC-SUP-10 / AC-FIN-02 | 未执行；逐端点/字段及测试待核 |
-| FR-ADS-02 | ads/analysis | AC-SUP-10 | 未执行；逐端点/字段及测试待核 |
-| FR-COST-01 | cost/history | AC-FIN-01 | 未执行；逐端点/字段及测试待核 |
-| FR-COST-02 | cost/expenses | AC-FIN-02 | 未执行；逐端点/字段及测试待核 |
-| FR-COST-03 | cost/allocation | AC-FIN-03 | 未执行；逐端点/字段及测试待核 |
-| FR-COST-04 | cost/cogs | AC-FIN-04 | 未执行；逐端点/字段及测试待核 |
-| FR-COST-05 | cost/corrections | AC-FIN-09 / AC-FIN-10 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-01 | finance/transactions | AC-FIN-05 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-03 | finance/reconciliation | AC-FIN-05 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-04 | finance/fx | AC-FIN-06 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-05 | finance/payments | AC-FIN-07 / AC-SUP-03 | 未执行；逐端点/字段及测试待核 |
-| FR-PAY-01 | finance/payouts | AC-FIN-07 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-06 | finance/periods | AC-FIN-09 / AC-FIN-10 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-07 | finance/ledger | AC-FIN-12 | 未执行；逐端点/字段及测试待核 |
-| FR-FIN-02 | profit | AC-FIN-12 / AC-ARCH-06 | 未执行；逐端点/字段及测试待核 |
-| FR-RPT-01 | profit/details | AC-FIN-08 | 未执行；逐端点/字段及测试待核 |
-| FR-RPT-02 | profit/periods | AC-FIN-08 / AC-ARCH-06 | 未执行；逐端点/字段及测试待核 |
-| FR-RPT-03 | profit/inventory | AC-FIN-01 / AC-SUP-06 | 未执行；逐端点/字段及测试待核 |
-| FR-RPT-04 | profit/exports | AC-FIN-09 / AC-FIN-11 | 未执行；逐端点/字段及测试待核 |
-| FR-AUTO-01 | operations/replenishment | AC-OPS-03 | 未执行；逐端点/字段及测试待核 |
-| FR-AUTO-02 | operations/exceptions | AC-OPS-04 | 未执行；逐端点/字段及测试待核 |
-| FR-AUTO-03 | operations/notifications | AC-OPS-05 | 未执行；逐端点/字段及测试待核 |
-| FR-SYNC-01 | data/schedules | AC-PD-10 | 未执行；逐端点/字段及测试待核 |
-| FR-SYNC-02 | data/tasks | AC-PD-10 / AC-IAM-05 | 未执行；逐端点/字段及测试待核 |
-| FR-SYNC-03 | data/tasks/:id | AC-PD-10 / AC-ARCH-02 | 未执行；逐端点/字段及测试待核 |
-| FR-SYNC-04 | data/imports | AC-OPS-07 / AC-OPS-10 | 未执行；逐端点/字段及测试待核 |
-| FR-SYNC-05 | data/logs | AC-OPS-10 / AC-FIN-11 | 未执行；逐端点/字段及测试待核 |
-| FR-MOCK-01 | demo | AC-OPS-06 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-01 | settings/members | AC-IAM-01 / AC-IAM-03 / AC-IAM-05 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-02 | settings/security | AC-IAM-10 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-03 | instance/tenants | AC-IAM-09 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-04 | settings/roles | AC-IAM-04 / AC-IAM-06 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-05 | settings/scopes | AC-IAM-06 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-06 | operations/approvals | AC-PD-04 / AC-IAM-09 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-07 | settings/audit | AC-IAM-09 / AC-ARCH-03 | 未执行；逐端点/字段及测试待核 |
-| FR-SYS-08 | settings/config | AC-OPS-07 | 未执行；逐端点/字段及测试待核 |
-| FR-UI-01 | all | AC-OPS-08 / AC-OPS-09 | 未执行；逐端点/字段及测试待核 |
-| FR-API-01 | all | AC-OPS-10 / AC-ARCH-05 | 未执行；逐端点/字段及测试待核 |
+原74行候选验收索引已于第三十轮并入本页首表；旧页面标识及原文保留于[精确历史快照](https://github.com/kunlong-luo/merchivra/blob/bdf1ae924458e0d474a6adffaceeb57e6f038e00/docs/requirements/traceability.md)，不再维护第二套FR→页面表。原 orders/:id、orders/:id/profit、data/tasks/:id 表示详情候选入口，现归ORD/PROF-D、DATA-T；是否采用独立子路由仍须原型评审，不新增菜单或声称已实现。
 
 评审门槛：全迁移有效schema及字段字典→逐method端点/授权表达式/页面组件→补齐FR独立正反例/来源与测试→维护者签收产品/架构→高保真原型及签收→开发。财务DEC-06/07/08、真实外部数据/3PL/PingPong、独立财务审核、G1/G2/G3及#104是独立门禁；不靠文档或合成CI解除。
 
@@ -533,3 +458,39 @@ G2 全部为**设计验收规范**，并未执行任何数据库/HTTP 测试，�
 ## 第二十二轮 · FR与数据库实体追踪
 
 基线 [c5babd454891f1ffa3089d9de766dbf2af72a915](https://github.com/kunlong-luo/merchivra/tree/c5babd454891f1ffa3089d9de766dbf2af72a915)，[DATA-003](../architecture/physical-data-design.md)74个唯一FR均映射实际代表实体或明确非持久化/候选缺口，全部实际表名在[DATA-005](../architecture/physical-data-dictionary.md)209表索引中验证。123版本SQL路径/blob SHA与第九轮一致，另核16份重点迁移和8个Service；未重新执行SQL，非逐FR实现证据。IAM、自定义scope、发票应付/运输/FX资金/期间、通知与通用导入导出模型待批准。运行catalog、逐表权限/敏感/保留与迁移验收待办；下一动作页面功能交接，不改变74 FR及477静态API/90码候选。
+
+
+## 第三十轮 · 全量设计一致性与缺口关闭矩阵（PROPOSED）
+
+精确基线 [bdf1ae924458](https://github.com/kunlong-luo/merchivra/commit/bdf1ae924458e0d474a6adffaceeb57e6f038e00)，[CI #47262534951](https://github.com/kunlong-luo/merchivra/actions/runs/47262534951) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED）。本轮以[页面合同](../design/navigation-and-page-states.md)、[FR](functional.md)、[IAM](../architecture/tenant-bootstrap.md)、[API-003](../architecture/api-endpoint-inventory.md)、[DATA-003](../architecture/physical-data-design.md)、[DATA-005](../architecture/physical-data-dictionary.md)、[QA](acceptance.md)为输入。所有静态计算针对该基线及本轮文本更正，非运行时安全证明。
+
+| 检查 | 可复核结果 | 结论 |
+|---|---|---|
+| PD30-C01 页面与FR | 71唯一pageId/路径/四字叶子，15组；71详细标题与字典ID/名称/路径/FR完全一致；74 FR/RTM优先级一致，72直接归属、2横切，10 FR跨多个页面 | 静态通过；FIN-L唯一P2排除，非首发71可用页 |
+| PD30-C02 需求与验收 | 合并74入口和74候选验收行，53不同AC引用均可在QA定位；逐FR关联DATA-003，原历史表保留Git快照 | 静态通过；AC覆盖充分性及实际测试未验 |
+| PD30-C03 权限与API | IAM §20矩阵90唯一权限；API-003 477唯一method/path、末列75种词法码均在IAM；331 Java文件路径/blob与索引基线222ade6abb3003de86fbbf697c2a8e4a234edea9完全一致，0增删改 | 静态通过；75词法码非实际grant；15未直接出现码保留既有IAM追踪 |
+| PD30-C04 页面端点 | 唯一菜单表中可词法提取的33个显式单method+绝对相对API路径（省略/api/v1、路径变量名称规范化）经修正全部匹配；OPS-C POST补/{ruleCode}；实例暂停/恢复使用完整权限码；PO-PAY及OPS-A消除跨域斜线歧义 | 仅该33处静态锚点通过；GET/POST组合、相对路径、Controller锚点及逐按钮条件合同未穷举；不冒称全477页绑定 |
+| PD30-C05 数据 | DATA-003 74 FR均覆盖；124个不同代表表名全部存在DATA-005 209唯一表标题；123版本SQL与7c76895b9d7d15228b3d4a4ca3ec23d83db2488f路径/blob一致、0增删改（两次递归Git Tree均未截断） | 静态通过；不证明pg_catalog、SQL/权限、运行或升级 |
+| PD30-C06 运行与签收 | 全71 PD组和AC-ARCH-01～05仍未逐组运行；G1/G2/G3与维护者签收未取得 | NOT_VERIFIED，不进入原型/生产 |
+
+下表为下一轮可领取的**缺口分组**，覆盖71个页面各一次；优先级以FR原文为准，分组顺序为风险优先建议，不改变P0/P1/P2或新增开发许可。每组关闭必须给出精确pageId/PD、method/path或明确N、请求/返回字段类型与可空/默认/校验、状态转换与错误、完整同grant及独审、实际Service/SQL表/约束和正反例测试引用；未实现合同单列候选，未运行标NOT_VERIFIED，不用菜单可见性或文档CI证明运行安全。引用AC为场景导航，不是完成证明。
+
+| 缺口ID | 范围（唯一pageId） | 优先/约束 | 核心待核与待建 | 最小验收重点 |
+|---|---|---|---|---|
+| PD30-G01 | 系统设置：SYS-M、SYS-R、SYS-S、SYS-P、SYS-C、SYS-A、SYS-E | P0身份授权优先；P1参数/目录按FR | 旧Owner/单店邀请；已有账号加入、多店grant、自定义RBAC、字段/用途、版本及撤权、审计/证据目录、个人会话 | 逐授权正反例、旧grant迁移不扩权、最后Owner/独审/文件下载；AC-PD-01～04、AC-ARCH-M03～08 |
+| PD30-G02 | 实例管理：INST-T、INST-H、INST-B | P0安全与部署 | 目录缺独立read码、实例身份及首Owner/暂停/恢复、最小健康投影、隔离备份恢复；未批准不增加权限 | 实例无业务权、Owner无实例权、停用竞态、错误恢复目标；AC-PD-01、AC-ARCH-DM08 |
+| PD30-G03 | 成本核算：COST-H、COST-E、COST-A、COST-G、COST-C | P0财务 | 真实原币费用/归属、分摊守恒、批次与退款COGS、通用更正；DEC-06/07/08未签 | 重叠费用、缺失证据、错币、分摊/回转/审计不可重复；AC-PD-07/08、AC-ARCH-DM04/06/07 |
+| PD30-G04 | 财务管理：FIN-T、FIN-R、FIN-P、FIN-B、FIN-X、FIN-C、FIN-L | P0核心；P1扩展；P2 FIN-L排除 | 结算/真实收付/PingPong/FX、应收应付及关账；会计总账不进入首发 | 资金归属、跨站错币、未签政策不确认利润/关账；AC-PD-08/09、AC-ARCH-DM06 |
+| PD30-G05 | 利润报表：PROF、PROF-D、PROF-P、PROF-I、PROF-E | P0核心/P1按FR | 全期冻结/覆盖、订单SKU维度、库存计价及导出授权；actual profit null | 原币、完整cohort、未知/遮罩、导出重验；AC-PD-08/11/12 |
+| PD30-G06 | 店铺管理：SHOP、SHOP-M、SHOP-C、SHOP-A | P0 | 店铺/站点生命周期、多店分页、Seller/Ads独立授权版本和完整合法站点 | 撤权及旧job、错误scope、Seller成功≠Ads成功；AC-PD-01/05 |
+| PD30-G07 | 商品管理：CAT-P、CAT-L、CAT-M、CAT-C、CAT-I | P0/P1按FR | 共享SKU/映射有效期、全量分页、分类单位、通用导入 | 同SKU跨店、历史区间重叠、未知字段、导入冲突；AC-PD-01/11、AC-ARCH-DM04 |
+| PD30-G08 | 订单管理：ORD、ORD-R | P0 | 三维状态/金额字段投影、全量订单/退款行、真实履约与退款成本证据 | 已发货且部分退款、PII拒绝、退货不自动回转；AC-PD-07/11 |
+| PD30-G09 | 采购管理：PO-S、PO-P、PO-O、PO-R、PO-T、PO-PAY | P0/P1按FR | 跨仓/供应商授权、草稿审批、分批质检及争议/付款、发票实体 | 收货数量、独审、重复付款/超收及退货；AC-PD-06、AC-ARCH-DM05 |
+| PD30-G10 | 库存管理：INV-F、INV-W、INV-B、INV-L、INV-M、INV-A、INV-S、INV-3 | P0/P1按FR | FBA观测与3PL实物分离，批次/仓复合约束、可售/调拨/盘点及3PL合同 | 旧NULL仓不回填、重复计量、并发超扣、错仓；AC-PD-06/07、AC-ARCH-DM04/05 |
+| PD30-G11 | 物流管理：LOG-F、LOG-H、LOG-B、LOG-C | P0/P1按FR | 货件与采购/仓关联、海运费用/尾程配送及承运商生命周期，3PL未定 | 在途与实收区别、签名不等于实物、FBA/FBM费用不串；AC-PD-06/07 |
+| PD30-G12 | 广告管理：ADS-R、ADS-A | P0/P1按FR | 独立Ads授权、实际收费/归因、完整绩效和版本，现本地观察非账单 | 重叠报告、零分母、来源与扣费不双计；AC-PD-05/08 |
+| PD30-G13 | 经营总览：DASH、DASH-T | P0 | 授权多店/时段汇总、趋势及待办投影，不以有限列表求和 | 未知与0、未授权统计、同scope回钻；AC-PD-01/11 |
+| PD30-G14 | 运营管理：OPS-R、OPS-E、OPS-C、OPS-A、OPS-N | P0/P1按FR | 补货承诺防重、全租户scan与局部权限、版本/专项审批、通知投影 | 旧规则/部分scope不清除全局finding、独审、通知撤权；AC-PD-04/06/11 |
+| PD30-G15 | 数据管理：DATA-S、DATA-T、DATA-B、DATA-I、DATA-L、DEMO | P0/P1按FR | 30分钟持久调度、独立历史水位、retry/cancel、导入/日志与合成隔离 | 重启/429/旧授权/末页水位、文件扫描、真实库拒绝seed；AC-PD-05/10/11 |
+
+状态：全部15组 OPEN；C01～05仅静态子项通过。后续先按G01/G02核身份/授权与实例边界，再G03～05财务高风险合同；其余组按现行计划逐组核对。用户未批准实例目录新增权限，不默认授instance.tenant_read；库存计价/FX/分摊、3PL/PingPong、独立审核和真实授权仍由决策/外部证据关闭。文档治理先保留既有规范与历史不可变快照，不盲删代码、迁移或证据；原型前必须完成矛盾复核与维护者签收。真实OAuth/出站/写入OFF、R0 BLOCKED/R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。

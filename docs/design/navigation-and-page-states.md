@@ -1,6 +1,6 @@
 # UX-001 / UX-002 · 导航与页面状态参考
 
-**历史设计参考（非现行实现清单）**。本文件合并早期低保真导航与页面状态矩阵，保留 UX-001/UX-002 需求追踪标识。实际 Next.js 页面以 [根设计规范](../../DESIGN.md)、[当前事实](../current-status.md) 和 [现行计划](../roadmap/current-plan.md) 为准。不得把原草图的页面、指标、移动端优先级或计划中的交付物解释成当前实现或批准决策。真实净利润未知，不因显示而确认。
+**历史 UX 参考 + 现行候选页面合同（非实现清单）**。前置 UX-001/UX-002 为历史参考；第二十三轮唯一菜单字典及第二十四至二十九轮详细规格为 PRODUCT-DESIGN-01 当前候选，第三十轮一致性更正直接写入相应行；未获维护者签收。实际 Next.js 页面以 [根设计规范](../../DESIGN.md)、[当前事实](../current-status.md) 和 [现行计划](../roadmap/current-plan.md) 为准。不得把原草图的页面、指标、移动端优先级或计划中的交付物解释成当前实现或批准决策。真实净利润未知，不因显示而确认。
 
 ## 导航与业务入口
 
@@ -129,7 +129,7 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 | PO-O /purchasing/orders PO-01 L | 采购管理／采购订单 | 单号、供应商、仓库、币种、订购/实收、总额、预计到货、状态；单号/供应商/状态/仓库 | 新建供应商/仓库/币种/交期/行SKU数量单价、提交/独立审批/取消/收货入口；详情行/收货/争议/付款；草稿→提交→批准→部分/全部收货，执行后冲正不删除 | purchase.read/create/update/submit/approve/receive，金额另field.cost_read；E GET /purchasing/orders/page、POST /purchasing/orders、/{id}/submit、/approve、/cancel、/receive（完整路径见索引）；X 编辑/权限 |
 | PO-R /purchasing/receipts PO-03 L | 采购管理／收货质检 | ASN/收货号、采购单、仓库、SKU、计划/实收/合格/隔离、批次、质检状态；单号/仓库/日期/结果 | 分批登记实收、质检、隔离、申请放行；表单批次/量/差异原因/凭证；详情批次/入库流水，超量/重复/无审核拒绝 | purchase.read/receive+inventory.read/receive/approve及独立证据；E PurchaseDeliveryController/PurchaseQualityController/ReceiptBatchController；X 外部实收 |
 | PO-T /purchasing/returns PO-04 L | 采购管理／采购退货 | 退货/争议号、原采购/批次、数量、原币退款、状态；供应商/批次/状态 | 申请退货/审核/关闭争议，选原批次、数量原因证据；详情退货流水/退款，实物与金额独立 | purchase.read/return/approve+inventory及finance字段；E LotSupplierReturnTraceController/SupplierDisputeController；X 实际退款 |
-| PO-PAY /purchasing/payments PROC-02 L | 采购管理／采购付款 | 采购单、发票号、原币应付/已核付/未核、账期、凭证状态；供应商/到期/币种 | 录入发票/付款候选、申请核销/冲正；金额/日期/凭证必填，详情部分付款；无证不确认实付 | purchase.read+finance.read/reconcile+field.funds_read/field.cost_read；E PurchasingController为采购单锚点；N 完整付款发票 |
+| PO-PAY /purchasing/payments PROC-02 L | 采购管理／采购付款 | 采购单、发票号、原币应付/已核付/未核、账期、凭证状态；供应商/到期/币种 | 录入发票/付款候选、申请核销/冲正；金额/日期/凭证必填，详情部分付款；无证不确认实付 | purchase.read+finance.read/reconcile+field.funds_read+field.cost_read（按返回及用途）；E PurchasingController为采购单锚点；N 完整付款发票 |
 | INV-F /inventory/fba INV-01/03 L | 库存管理／平台库存 | 店铺、站点、Seller SKU、FNSKU、可售、预留、在途、不可售、观测时间、质量；SKU/店铺/质量/时间 | 同步、详情最新/历史快照，跳货件；ZERO/UNKNOWN/STALE/冲突分开，不手改FBA观测 | inventory.read；同步data.sync及API-003动态分支；E GET /seller-marketplaces/{mp}/inventory/fba/page；X 多店 |
 | INV-W /inventory/warehouses INV-04 L | 库存管理／仓库档案 | 仓库编码/名称、类型、区域、状态、货位；名称/类型 | 新建仓库/位置、停用候选；详情货位和批次；无权仓库不可见 | inventory.read；创建仓库精确权限待审，不以receive代替；E GET /purchasing/warehouses/page、POST /purchasing/warehouses；X 生命周期 |
 | INV-B /inventory/batches INV-04/07 L | 库存管理／货位批次 | 批次、SKU、采购/实收来源、仓库货位、余额、隔离/有效期、证据；仓库/SKU/批次/处置 | 上架、拣货预览、查看证据；仓库/货位/批次/量必填；无证不确认成本，隔离不可售 | inventory.read/receive/issue/transfer及证据；E ReleasedLotStockController/ReceiptLotLocationController；X 真实3PL |
@@ -163,8 +163,8 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 | PROF-E /profit/exports RPT-04 L | 利润报表／报表导出 | 任务、筛选摘要、币种、快照版本、状态、到期、创建者；日期/状态 | 创建报表任务、推进/恢复、独立复算、下载；冻结scope/版本；排队/运行/失败/完成/过期，撤权拒绝 | report.read/run/export/download+profit及底层权限；E ProfitReportJobController；X 下载重验及独立复算 |
 | OPS-R /operations/replenishment AUTO-01 L | 运营管理／智能补货 | SKU、销量、现存/在途、交期、阈值、建议量、质量；站点/供应商/SKU | 试算、确认建议、创建采购草稿；阈值/交期/数量必填，详情输入与覆盖；未知/过期阻断 | operations.read/configure+inventory/purchase.read、创建另purchase.create；E ReplenishmentController/ReplenishmentPurchaseDraftController；X 规则 |
 | OPS-E /operations/exceptions AUTO-02 L | 运营管理／异常处理 | 类型、严重性、来源ID、负责人、期限、状态；来源/严重性/负责人/状态 | 认领/释放/暂缓/重开/处理；原因期限、关联证据；关闭待办非财务核实，FBA原能力保留 | operations.read/resolve/configure+源范围；E OperationsController/OperationsExceptionInsightsController/FinanceExceptionQueueController；X 跨域 |
-| OPS-C /operations/rules AUTO-01 L | 运营管理／运营规则 | 规则码、作用域、阈值、版本、状态、最近运行；站点/类型 | 配置规则、预览、启停；表单阈值/单位/有效期；详情审计，不能修改财务政策 | operations.read/configure+源域；E GET/POST /operations/marketplaces/{mp}/rules（POST具体ruleCode见索引）；X 统一规则 |
-| OPS-A /operations/approvals SYS-06 L | 运营管理／审批中心 | 审批类型、申请单、maker、状态、版本、截止；类型/状态 | 查看/批准/拒绝理由及证据；深链原域审批而非新通用授权；不同主体、当前版本 | 源read+对应purchase.approve/inventory.approve/cost.review/finance.review/evidence.approve；E 各域review入口；N 统一投影 |
+| OPS-C /operations/rules AUTO-01 L | 运营管理／运营规则 | 规则码、作用域、阈值、版本、状态、最近运行；站点/类型 | 配置规则、预览、启停；表单阈值/单位/有效期；详情审计，不能修改财务政策 | operations.read/configure+源域；E GET /operations/marketplaces/{mp}/rules、POST /operations/marketplaces/{mp}/rules/{ruleCode}；X 统一规则 |
+| OPS-A /operations/approvals SYS-06 L | 运营管理／审批中心 | 审批类型、申请单、maker、状态、版本、截止；类型/状态 | 查看/批准/拒绝理由及证据；深链原域审批而非新通用授权；不同主体、当前版本 | 源read+对应purchase.approve、inventory.approve、cost.review、finance.review、evidence.approve（各原域独立条件，非任一通行）；E 各域review入口；N 统一投影 |
 | OPS-N /operations/notifications AUTO-03 L | 运营管理／消息通知 | 通知类别、关联资源、时间、已读、订阅；类型/已读 | 标已读、订阅偏好、跳授权原单；同源合并，撤权不通知 | operations.read+源范围；E OperationsController为finding锚点；N 通知/订阅 |
 | DATA-S /data/schedules SYNC-01 L | 数据管理／同步计划 | 店铺/站点、stream、计划频率、最后成功、下次计划、授权；店铺/stream | 设置30分钟增量候选、启停、手动启动；频率/范围/模式必填；触发与续页独立，真实OFF | data.read/sync+域动作；E OrdersSyncController/CatalogSyncController/FinancesSyncController；X 持久计划 |
 | DATA-T /data/tasks SYNC-02/03 L | 数据管理／同步任务 | task/run/stream、scope、进度、watermark、attempt、错误、最后成功；类型/状态/日期 | 查看详情lease/checkpoint/pageCommit、重试/取消候选；原scope冻结、旧worker不推进，取消不回滚 | data.read/retry/cancel+底层；E GET /operations/sync-tasks及各stream状态/step；X 统一cancel |
@@ -179,7 +179,7 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 | SYS-C /settings/config SYS-08 F | 系统设置／参数配置 | 字典、参数、版本、状态；域/名称 | 新增/修改候选字典，影响预览、停用；引用保护，禁止任意SQL/秘密读取及财务政策绕行 | settings.read/configure+源域；N 参数/字典 |
 | SYS-A /settings/audit SYS-07 L | 系统设置／操作审计 | actor、动作、资源、结果、时间、requestId、脱敏差异；日期/动作/结果 | 查看不可变历史、受权导出；源范围及PII屏蔽 | audit.read+底层及report.export；E LocalTeamController/PersonalSecurityController相关审计入口待逐方法核；X 统一审计 |
 | SYS-E /settings/evidence SYS-08/06 L | 系统设置／证据管理 | 文件/证据ID、用途、来源、摘要、隔离/保留/审批状态；用途/状态 | 上传、查看、申请处置/保留、独立审核，禁止删除；详情版本、SHA及来源；SHA匹配非认证 | evidence.read/upload/download/manage/review/approve按域；E Lot proof相关Controller见API-003；X 通用目录 |
-| INST-T /instance/tenants SYS-01/03 L | 实例管理／租户管理 | 租户最小标识、生命周期、创建时间；状态 | 创建/暂停/恢复候选，名称/首Owner邀请/原因/版本；不得默认进入业务，暂停不删除 | instance.tenant_create/suspend/restore；目录缺instance.tenant_read待决定默认拒绝；N |
+| INST-T /instance/tenants SYS-01/03 L | 实例管理／租户管理 | 租户最小标识、生命周期、创建时间；状态 | 创建/暂停/恢复候选，名称/首Owner邀请/原因/版本；不得默认进入业务，暂停不删除 | instance.tenant_create、instance.tenant_suspend、instance.tenant_restore；目录缺instance.tenant_read待决定默认拒绝；N |
 | INST-H /instance/health SYS-03 W | 实例管理／系统健康 | 最小健康状态/版本/资源告警，无经营数据 | 查看健康及诊断；不公开Actuator，不显示秘密 | instance.health；E 私有Actuator不是实例管理员API；N 独立投影 |
 | INST-B /instance/backups SYS-03 L | 实例管理／备份恢复 | 备份ID、时间、验证/演练状态、范围；日期/状态 | 受控CLI/运维候选创建、隔离恢复；独立批准、目标确认、RPO/RTO待签；无普通下载/在线覆盖 | instance.backup/restore；N 形态待评 |
 
@@ -618,3 +618,8 @@ N受控运维/CLI与只读备份元数据投影，不预设普通浏览器备份
 ### 3. 第一遍详细规格覆盖及交接
 
 累计71/71既有候选页（含P2明确排除），10唯一PD29组。只表示每页具有详细候选合同，不是逐字段/逐按钮运行验证或维护者签收。下一轮核本提交精确CI后做全量一致性复核：以唯一71页字典和74 FR/90权限/477 API/物理数据设计为输入，验证ID/路由/名称/FR归属/权限词法及条件分支、现DTO与候选字段/状态/请求区别、源资源与审核资格、SQL可空/关联、错误码/分页/导出/语言/深链；建立可定位的缺口与验收矩阵，不自动新增权限或虚构实现。完成文档去重、冲突及签收后才进入原型；运行/浏览器及真实G1/G2/G3另行。实例目录读取权限、已有账号加入、多店grant/自定义角色、统一审计/证据/参数、会话读及实例运维投影是候选缺口。所有PD29未运行。R0 BLOCKED、R1 NOT_RUN、真实OAuth/出站/写入OFF、realizedNetProfit=null、#104 NO-GO。
+
+
+## 第三十轮 · 页面一致性复核
+
+基线 [bdf1ae924458](https://github.com/kunlong-luo/merchivra/commit/bdf1ae924458e0d474a6adffaceeb57e6f038e00)；[CI #47262534951](https://github.com/kunlong-luo/merchivra/actions/runs/47262534951) SUCCESS。唯一71页字典与71个详细规格ID/名称/路径/FR一致；72个直接FR、2横切，15组四字名称、叶子唯一；FIN-L P2隐藏。运营规则POST实际为 /operations/marketplaces/{mp}/rules/{ruleCode}，已修正字典，并消除实例/采购付款/审批权限简写歧义，不变更权限字典或业务代码。现统一FR→页面ID/PD→验收索引与15组详细缺口在[RTM](../requirements/traceability.md)；不在本文件复制。33个菜单表显式单method锚点静态匹配，不表示逐按钮/所有477 API运行验证。全部PD未逐组运行，维护者待签收。下一动作按现行计划补精确合同，真实门禁不变。
