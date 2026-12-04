@@ -288,3 +288,19 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-E09 | capacity部分授权、阈值越权/审计失败、旧history cursor或跨仓引用；拒绝或批准投影，容量只预警不清理 |
 
 [API-003](../architecture/api-endpoint-inventory.md)40项静态源码及测试入口已读，新候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十六轮 · 供应商与补货验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-P01 | 交付全量分页/汇总与局部授权、旧列表截断、QC未知；拒绝越权或批准明确范围，不以ASN/待检作可售 |
+| AC-ARCH-P02 | PO/ASN差异旧快照、同creator review、错source/重复/超数量索赔；拒绝，无库存或款项入账 |
+| AC-ARCH-P03 | claim动态action权限、creator/候选submitter自审、已批准取消、关闭缺理由；拒绝或按原状态，CREDIT_REQUEST非到账 |
+| AC-ARCH-P04 | 供应商不足3 ASN或3 QC、分子分母非法、部分权限扫描；评分null/拒绝，现行60/40仅provisional，DONE非履约 |
+| AC-ARCH-P05 | 报价读无cost字段、错币/版本/MOQ/pack超限、规则变更后转单；拒绝或原币整箱草稿，历史不可覆盖 |
+| AC-ARCH-P06 | 本地同SKU跨仓未完PO/plan、FBA同观测不同键、跨来源并发承诺、撤权重放；现有规则保持，候选统一承诺防重，不自动下单 |
+| AC-ARCH-P07 | 无ledger/负余额、过期/未来/缺失FBA观测、500条截断、tenant/SKU未交PO重复分摊各仓；UNKNOWN非0，来源数量分列 |
+| AC-ARCH-P08 | 7/28日缺覆盖/缺行、MOCK/LIVE混源、显式0与未知、无订单权限；不给误导需求率或补货量，历史信号非预测 |
+| AC-ARCH-P09 | 旧Listing映射/新观测/报价/策略变化、同键换主体、无金额权限Detail、无approve直接实下单；拒绝或本地唯一DRAFT |
+
+[API-003](../architecture/api-endpoint-inventory.md)49个方法与测试入口静态核查；新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。

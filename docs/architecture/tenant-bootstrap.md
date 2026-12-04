@@ -150,3 +150,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 14. 第十五轮独立证据权限候选（90码）
 
 新增evidence.read（元数据）、upload（元数据或原件提交）、download（原始字节）、review（独立元数据审阅/拒绝）、manage（hold/释放申请/保留提议/处置申请及容量）、approve（hold释放/保留/处置独立批准）6码，84→90，不自动加入默认角色。read不授download，review不授download，manage不授approve，report.export不授原件。所有动作与原receipt/PO/供应商/仓/批次/处置及文件内容资格同grant，敏感信息无法确认时拒绝；审计读取另audit.read，容量完整租户范围及阈值另settings.configure。独立主体按源码逐动作区分（hold释放≠requester；retention≠proposer/uploader；处置评审≠requester/uploader；proof≠submitter/executor）。审批不意味着删除权限，无删除码。库存动作按type分支，盘点观察/申请不授adjust；短缺审批需approve及adjust，盈余仅可绑定已释放未定位量，目的ack不重复入账。过期隔离独立审批和未确认在途可售控制属于候选缺口。详见[API-003](api-endpoint-inventory.md)，276/475候选未实施。
+
+## 15. 第十六轮供应商与补货权限候选
+
+[API-003](api-endpoint-inventory.md)325/475候选、90码不变。采购差异review/close及claim submit/approve/close/cancel按实际action分别校验，拒绝通用purchase.update越权审批；claim现不同creator，候选进一步排除实际submitter。规则报价读取/返回单价和估价需cost.read+field.cost_read，报价写另purchase.update+cost.write，草稿创建不隐含批准；若无金额权限，当前DTO默认拒绝，候选批准无金额投影。补货读取同时绑定站点/Listing/共享SKU、订单覆盖、供应商及本地PO/仓，跨域派生亦不隐含共享资源读；部分授权不得计算全量评分、交期、采购承诺或扫描。阈值配置不授库存调整，审批/索赔不授外部下单/支付/退款。未实施。

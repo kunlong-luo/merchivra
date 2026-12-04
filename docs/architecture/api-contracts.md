@@ -252,3 +252,7 @@
 ## PRODUCT-DESIGN-01 · 第十五轮批次对账与证据治理
 
 [API-003](api-endpoint-inventory.md)40项候选，累计276/475、199待核。COUNT_OBSERVATION无写；独立审短缺原子扣位置和流水，盈余先EVIDENCE_REQUIRED，仅绑定已批准未定位量；目的仓ack非第二次入账（现行TRANSFER即时双端入账，在途可售隔离为待评审缺口）。处置先已扣隔离，审批、执行报告、供应商退货、元数据审阅、原件分开；内部证据不证明外部事实。新增evidence六个独立候选码，metadata、bytes、审核与治理分权，原件AV/SHA/下载审计与安全头保持，未经内容资格拒绝；容量只预警，hold/保留/处置复核为NO_DELETE。未实现新授权或运行验收。
+
+## PRODUCT-DESIGN-01 · 第十六轮供应商、交付及补货合同
+
+[API-003](api-endpoint-inventory.md)49项候选，累计325/475、150待核。交付全量汇总先授权且不将ASN/待检当可售；差异/索赔按动态action分权，关闭不入账；供应商评分现行60/40、本地样本不足null。报价及计划金额需cost.read+field.cost_read，写报价另cost.write；本地计划版本/同SKU未完采购约束与FBA同观测唯一分别保留，仅创建DRAFT，跨来源承诺防重待统一。当地仓未交PO按tenant/SKU非仓；FBA新鲜完整观测与7/28日历史分别保留，不用历史信号直接下单；不宣称统一FBA/FBM预测，500条旧列表不能当全量。90码不变，候选未实现/运行验证。
