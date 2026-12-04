@@ -4,6 +4,8 @@
 build/
 **/build/
 *.class
+# IDE compile output (IDEA/Eclipse copies classes and resources into bin/)
+apps/server/bin/
 # Gradle Wrapper JAR IS tracked; never ignore it.
 # Node
 node_modules/
@@ -18,6 +20,8 @@ apps/web/out/
 .vscode/
 *.iml
 .DS_Store
+# Local coding-agent state (Serena project config, cache, local overrides)
+.serena/
 # Secrets and local state
 /apps/server/config/private/
 .env
