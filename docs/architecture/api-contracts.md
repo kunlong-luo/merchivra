@@ -311,3 +311,8 @@
 ## PD30-G07 · 商品管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD37-P/L/M/C/I。SKU裸after/100条与Listing绑定筛选键集不同；归档仅检查活动映射、无CAS；V2单当前映射不保证历史区间排斥，OrderCost按时间及唯一候选阻断。Catalog同步未知时间更新及同Seller重授revision/worker风险待验。分类单位与C/imports均N，候选PREVIEW_READY与原子提交统一、不循环单行写入；数量精度/文件约束待批。不新增API/Orval/DDL/权限，477端点/90码不变，真实门禁OFF。
+
+
+## PD30-G08 · 订单管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD38-O/R。订单键集及1000行/三状态、现金额字段无独立门禁、24h初窗/末页watermark/PAUSED无恢复、观察旧值和旧授权ABA；V34数量/V35金额/V63复核/V171声明/V172包裹/V173–175签名及QC分别核证，note必填，V121非重用revision与V99去重。完整退款队列/实收及成本回转均X/N，保留DEC/G1与实际利润NULL；不新增API/Orval/DDL/权限，477端点/90码不变。
