@@ -316,3 +316,8 @@
 ## PD30-G08 · 订单管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD38-O/R。订单键集及1000行/三状态、现金额字段无独立门禁、24h初窗/末页watermark/PAUSED无恢复、观察旧值和旧授权ABA；V34数量/V35金额/V63复核/V171声明/V172包裹/V173–175签名及QC分别核证，note必填，V121非重用revision与V99去重。完整退款队列/实收及成本回转均X/N，保留DEC/G1与实际利润NULL；不新增API/Orval/DDL/权限，477端点/90码不变。
+
+
+## PD30-G09 · 采购管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD39-S/P/O/R/T/PAY。供应商90日局部绩效与MOQ/pack、FBA报价成对字段、PO直接创建/收货无幂等、审批/取消/ASN承诺风险；V46新批次QC-HOLD至独立放行与legacy V44负向调整不同；退货reference可空、差异review/close无body、索赔唯一及供应商回执不记款。付款/发票复用PD34-P唯一财务领域，N未实施，DEC/G1未核。477端点/90码不变，不新增API/DDL/权限。
