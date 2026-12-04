@@ -496,3 +496,70 @@ E reviewed-costs与报告Detail提供有限本地花费观察，非真实广告�
 ### 3. 交接
 
 累计48/71既有候选页（含P2明确排除），6唯一PD27组；现Controller/Service DTO、主要请求、边界及API-003静态核对。三站点预置不等于全站点支持；真实Seller与Ads授权独立，Ads现仅本地费用报告、无实际投放或完整绩效；完整店铺/站点生命周期、全量分页、真实Ads连接与分析/归因需扩展。补核SQL可空/校验、Orders/Finances专项审核DTO、真实外部API契约及授权、目标RBAC执行、运行和浏览器测试；所有PD27未运行。剩23页为经营总览2、运营5、数据6、系统7、实例3；下一轮经营总览/运营/数据，再系统/实例，补专项缺口及维护者签收后原型。真实OAuth/出站/写入OFF，R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
+
+
+## PRODUCT-DESIGN-01 · 第二十八轮经营、运营及数据详细合同（PROPOSED）
+
+基线 [770f8cbc8d2f](https://github.com/kunlong-luo/merchivra/commit/770f8cbc8d2fb40c622b8b8fa6c7dfe3c0dd0f33)，[CI #47260370519](https://github.com/kunlong-luo/merchivra/actions/runs/47260370519) SUCCESS（Java/Next/Compose PASS、PG18 SKIPPED）。沿用四字菜单、页面ID、L/W/D及类型约定，E为静态现有、X扩展、N新候选，API相对/api/v1，mp为内部站点UUID。实际读取BusinessOverviewController/Service、OperationsController/AutomationService、SyncTaskMonitorService、ReplenishmentService/PurchaseDraftService、OrdersSyncService、CatalogSyncService、FinancesSyncService；其他入口引用[API-003](../architecture/api-endpoint-inventory.md)，专项DTO/SQL及运行待核。候选权限不是当前执行证明，沿用实际Owner等门禁。
+
+### 1. 经营总览（2页）
+
+**DASH 经营看板 /dashboard · FR-DASH-01/02 · PD28-DASH**
+
+E GET /business-overview：Overview capturedAt:S、sourceSnapshotFrozen/financialSourceComplete/bankVerified/ledgerPosted/crossCurrencyTotalsAvailable/mixedCurrencies:B、marketplaces[]；Marketplace id/marketplaceId/region/currency:S、listings/orders/inventory/latestReport?。Listings(total/unmapped/conflicts/unknownSourceTime:I)、Orders(total/itemsNotObserved/financeNotObserved/unknownRefund/unknownSourceTime:I)、Inventory(skus/observed/partial/unknown/stale/unknownFulfillable/observedZeroFulfillable/unknownSourceTime:I)均含Sources(mock/unverified/live:I)；Report id/state/after/before/currency:S、totalOrders/processedOrders/eligibleOrders/blockedOrders:I、contribution:S?、cohortFrozen/globalSourceSnapshot/financialSourceComplete/bankVerified/ledgerPosted:B。现RR聚合有站点上限保护，不是所选期间销售额。页面授权店铺/站点、时段/原币/更新时间→指标→趋势→风险待办；X销售/退款、日周月对照、跨店聚合及覆盖，禁止把有限列表求和。实际利润UNKNOWN；详情回钻CAT-L/ORD/库存/利润/OPS-E/DATA-T，保留scope及口径；刷新只读。E GET /business-overview/export.csv；dashboard.read+源域read/field、导出另report.export/download。验收0/未知/部分/过期、101站点不静默截断、混币不汇总、无权不泄漏、贡献不等于利润、同scope回钻。
+
+**DASH-T 我的待办 /dashboard/tasks · FR-DASH-02 · PD28-DASH-T**
+
+E GET /operations/findings/page?filter=ACTIVE&limit=50&cursor=…；Finding id/marketplaceId/ruleCode/sourceKey/title/severity/state/dataOrigin/lastSeenAt:S、assignedTo/snoozedUntil:S?。X我的/未认领、域/严重性/到期筛选、到期+ID稳定分页、各域统一sourceType/sourceId及dueAt:T?投影。详情原因、原单、证据、负责人；查看及认领/释放/暂缓跳OPS-E，审批跳OPS-A，不直接关账。operations.read+源域权限。验收跨域同ID不混淆、撤权、游标范围、重复通知不重复待办、到期不自动批准、空与错误分开。
+
+### 2. 运营管理（5页）
+
+**OPS-R 智能补货 /operations/replenishment · FR-AUTO-01 · PD28-OPS-R**
+
+E R=/replenishment/marketplaces/{mp}，GET R/policies、/suggestions；Policy marketplaceId/sellerSku:S、reorderPoint/targetStock/leadTimeDays:I、updatedAt:S；Advice policy、observationId/observationQuality/observedAt:S?、fulfillable/reserved:I?、state:S、suggestedQuantity:I?。列SKU/可售/保留/观察时间/阈值/目标/交期/建议量/覆盖；站点/SKU/状态筛选与全量分页X。E POST/DELETE R/policies（请求参数见API-003），阈值非负、目标不低于阈值、交期合法；版本并发X。现OBSERVED且非负、48小时内且不超未来5分钟，NO_OBSERVATION/STALE_OBSERVATION/INCOMPLETE_OBSERVATION不给量，≤point REORDER=target-fulfillable，否则HEALTHY；reserved不再次扣减。GET /demand-signals、/supplier-quotes、/priorities分别7/28日覆盖、原币报价/MOQ/箱规、示意优先级，不是预测；详情输入快照、在途/未交另列。E POST R/purchase-drafts Request requestKey:U!、sellerSku:S!、supplierId:U!、currency/unitCost/expectedPolicyUpdatedAt:S!、expectedObservationId:U!、expectedQuantity:I!、expectedSupplierRuleUpdatedAt:S?、expectedOrderQuantity:I?；重验政策/观察/报价版本，同观测防重；GET历史最多100。仅本地DRAFT，不自动审批或外发，跨来源承诺防重X。operations.read/configure+inventory.read/order.read/purchase.read，报价cost.read+field.cost_read，创建另purchase.create。验收未知不填0、阈值/时效、MOCK/LIVE、MOQ、重放/冲突/跨站、原币及非实收。
+
+**OPS-E 异常处理 /operations/exceptions · FR-AUTO-02 · PD28-OPS-E**
+
+E GET /operations/findings/page（filter=ACTIVE,limit=50,cursor?）、/operations/summary(open/acknowledged/done/cleared/snoozed:I)；列复用DASH-T，X源/严重性/负责人/站点/时间筛选及跨域投影。详情原单/规则/负责人/暂缓/审计；GET /operations/findings/{id}/attention-audit：action/actorId/createdAt:S、oldAssignee/newAssignee/oldSnoozedUntil/newSnoozedUntil/note:S?。POST /operations/findings/{id}/claim、/release、/snooze(minutes:I! 15..1440,note:S! 10..300)、/unsnooze、/state(state:S!)；Attention id/state/assignedTo?/snoozedUntil?，实际状态转换按Service，CLEARED不是任意手动关闭。POST /operations/scan全租户扫描，不允许部分授权扫描后清除不可见finding；X按scope扫描。FBA /exception-insights/marketplaces/{mp}及/history与财务异常队列保留各自规则。operations.read/resolve/configure+源范围、审计audit.read。验收非负责人、终态/暂缓到期、扫描并发、撤权、FBA专项能力、关闭不解除财务阻断。
+
+**OPS-C 运营规则 /operations/rules · FR-AUTO-01 · PD28-OPS-C**
+
+E GET /operations/marketplaces/{mp}/rules：RuleSetting ruleCode:S、enabled:B、lowStockThreshold:I?、version:I、updatedAt:S?；8码 UNMAPPED_LISTING、INVENTORY_UNKNOWN、LOW_STOCK、REFUND_REVIEW、FBA_INBOUND_REVIEW、ADS_REPORT_REVIEW、FBA_PO_EVIDENCE_CHANGED、FBA_PO_EXCEPTION_OVERDUE。列规则/站点/启用/阈值/版本，X最近运行/生效期/筛选。E POST同路径/{ruleCode} SaveRule enabled:B!、lowStockThreshold:I?、expectedVersion:I! >=0；低库存专用阈值按服务约束。GET /rules/audit 含旧新enabled/threshold/version、actorId/createdAt；FBA优先级另 /exception-insights/marketplaces/{mp}/priority-rules及/audit，专项Change待核。表单展示新旧值及scope、X只读影响预览，保存回读版本；停用不抹原事实或改财务政策。operations.read/configure+源域、audit.read。验收旧版本/规则码/阈值、跨站、FBA授权、审计一次。
+
+**OPS-A 审批中心 /operations/approvals · FR-SYS-06 · PD28-OPS-A**
+
+N统一只读审批投影；E采购/库存/费用/退款/财务证据原域审核见API-003和前轮合同，不造万能approve。候选列approvalType/sourceId、scope、makerId、requestedAt:T、state、version、dueAt:T?、reviewerId?；类型/状态/我的待审/时间筛选。详情版本、提交人、影响范围、证据；批准/拒绝深链原域精确端点及原DTO理由/审计，未核输入不启用按钮。源read及purchase.approve/inventory.approve/cost.review/finance.review/evidence.approve按原域AND，实例管理员无默认权限。验收maker≠checker、旧版本、重放、撤权、跨店、投影关闭不确认利润。
+
+**OPS-N 消息通知 /operations/notifications · FR-AUTO-03 · PD28-OPS-N**
+
+N接收者投影及订阅，现finding仅来源锚点。候选列notificationId:U、sourceType/sourceId、severity、title、createdAt:T、readAt:T?、scope；未读/类别/时间筛选，创建时间+ID分页。详情脱敏摘要/有权原单；标已读/全部已读仅本人，订阅表单类别/渠道/启用/免打扰时区，默认应用内而非外部发送；按接收者及源版本去重。operations.read+源scope，本人偏好写资格待IAM评审。验收跨人篡改、撤权不发且不展示敏感历史、重发、计数、多语言/时区，已读不改原单，通知失败不影响原交易。
+
+### 3. 数据管理（6页）
+
+**DATA-S 同步计划 /data/schedules · FR-SYNC-01 · PD28-DATA-S**
+
+E GET /orders-sync/{mp}、/catalog-sync/{mp}/{stream}（LISTINGS/FBA）、/finances-sync/{mp}及各POST /start、/step；单次启动/单页推进不等于30分钟业务调度。候选列店铺/站点/stream/模式/frequencyMinutes:I/enabled:B/lastSuccessfulAt/nextScheduledAt:T?/授权与覆盖；范围/stream/模式/启停筛选。N持久计划表单授权scope、stream、interval默认30分钟候选、时区（存UTC）、启停/版本/后台委托及授权版本；手动启动复用原域，退避不等于计划。自动不依赖浏览器，单scope防重叠、重启恢复、429退避优先、停用阻止新run、撤权不改归新授权。data.read/sync+order.sync/catalog.import/inventory.read/finance.import实际域资格；真实OFF。验收周期与分页/重试区分、重启/并发/时钟/撤权、MOCK/LIVE隔离。
+
+**DATA-T 同步任务 /data/tasks · FR-SYNC-02/03 · PD28-DATA-T**
+
+E GET /operations/sync-tasks?kind=ALL&state=ALL&limit=50：Snapshot summary/tasks/limit/hasMore；Task jobId/marketplaceId:U、kind/origin/state:S、committedPages/retryCount:I、nextAttemptAt/updatedAt/lastFailureCode:S?、leaseExpired:B；Summary total/ready/running/retrying/paused/succeeded/dueNow/expiredRunningLeases:I。X全量cursor、店铺/站点/时间/来源筛选；hasMore不等于可遍历。详情各stream status：Orders jobId/state/committedPages/leaseEpoch/windowAfter/windowBefore/lastSafeWatermark/nextAttemptAt/lastFailureCode；Catalog jobId/stream/state/committedPages/generation/leaseEpoch/nextRetryAt/lastFailureCode/lastFinishedAt；Finances jobId/state/committedPages/generation/nextRetryAt/lastFailureCode。X安全attempt/pageCommit/授权版本时间线，不输出token/PII。E start/step；X独立retry/cancel，未有合同不提供可执行按钮；取消只阻后续页不回滚，失败不推进水位，旧epoch拒绝。data.read/retry/cancel+源域资格。验收旧worker/撤权/429/跨站、最后页推进安全水位、部分提交、hasMore、财务同步不确认利润。
+
+**DATA-B 历史回补 /data/backfill · FR-ORD-05 · PD28-DATA-B**
+
+E OrdersSync status展示window及lastSafeWatermark，start不接受任意历史区间。X独立历史job、覆盖区间和缺口，列店铺/站点、requestedAfter/Before:T、availableFrom:T?、页数/状态/覆盖；范围/窗口/状态筛选。N创建表单授权scope、起止时间、ORDERS、版本与幂等键；合法最早日期待平台授权核定，不承诺全部历史；拒逆序/未来/超保留期，暂停/恢复/重试原job。详情已覆盖与缺口回钻ORD/DATA-T；独立历史水位，重叠来源身份去重，不回退增量水位。data.read/sync/retry+order.sync。验收重叠、保留期、过期token、部分/失败、撤权、并行增量、无记录不等于完整历史。
+
+**DATA-I 数据导入 /data/imports · FR-SYNC-04 · PD28-DATA-I**
+
+N通用批次投影；E银行 GET /finance/marketplaces/{mp}/bank-payout-imports、POST同路径/{statementRef}（text/plain CSV byte[]）、GET /{batchId}/entries；Ads POST /ads/marketplaces/{mp}/reports为JSON费用；结算报告为内部受控worker及领域读取，不存在通用公开原件上传；商品/成本按CAT-I/COST-E。候选列batchId:U、domain/source/templateVersion、origin、fileSha256、rowCount/errorCount:I、scanState/validationState/state、createdAt:T、actorId；域/来源/日期/状态筛选。表单选择授权域/站点/模板、类型和大小（原域优先）、来源引用，预览脱敏错行；扫描/校验→暂存→确认→原域提交，版本/幂等键/哈希防重，错误下载重验scope/field/download；AV不合格、超限、跨范围、公式注入或部分失败按领域关闭，暂存不等于入账、哈希不认证外部来源。data.read/import+源域写/field/evidence及下载资格。验收重复/冲突/恶意文件/越权、原币未知、批次原子边界、真实材料不进合成库。
+
+**DATA-L 接口日志 /data/logs · FR-SYNC-05 · PD28-DATA-L**
+
+E /operations/sync-tasks仅脱敏lastFailureCode/重试时间计数，非完整请求日志。N候选requestId、taskId?、scope、stream、operation、startedAt:T、durationMs:I、httpStatusClass、failureCode、retryAt:T?、correlationId；域/时间/结果/任务筛选，稳定分页。详情仅许可元数据和任务深链，重试跳DATA-T不重播请求，导出复用PROF-E及data.read+源域/report.export/download，留存待审。禁止存取Authorization/token/签名URL、客户地址、原始报文及财务秘密；服务端脱敏审计。验收400/401/403/429/5xx分类、跨租户、脱敏、日志缺失非成功、留存及导出。
+
+**DEMO 演示数据 /demo · FR-MOCK-01 · PD28-DEMO**
+
+E GET /demo/accounts、/orders、/listings、/inventory/fba、/overview、/core-status、/sync-runs、/sync-runs/{id}；POST /demo/sync-runs（Idempotency-Key，专项Request待核）；/demo/sandbox/{mp}下POST /replay、/pages/advance及GET /pages、/runs。显著MOCK、合成账户/站点/样本与同步时间，场景筛选，详情虚构订单/库存/失败及重放，不称官方Sandbox。现全局Demo/LOCAL-不足证明数据库隔离；X独立合成环境、显式Demo资格、actor审计、生产拒绝；公共Pages与认证入口隔离。data.read/sync仅合成资格及实际Owner/Guard，真实租户授权不自动获得全局Demo权限；禁止持久业务库seed/replay，不自动删除污染。验收OFF、跨租户/非LOCAL、重复键、分页失败、真实/合成分离、独立空态，演示利润非实际利润。
+
+### 4. 交接
+
+累计61/71既有候选页（含P2明确排除），13唯一PD28组；主要字段、筛选、操作、状态、表单、权限与API锚点深化。统一待办/审批/通知、持久调度、回补、通用导入与安全日志属于候选扩展。专项DTO/SQL、全量分页、目标RBAC、运行及浏览器待核，PD28未运行。下一轮先核精确CI，再系统7/实例3；之后补专项缺口、去重及维护者签收，不提前原型或重构。真实OAuth/出站/写入OFF、R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
