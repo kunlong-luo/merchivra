@@ -14,17 +14,19 @@
 
 DEC-PD-02 准入文档精确提交 `acf3dece201f7caf3896a6328b77ab5045c958a5` [CI #47308356315](https://github.com/kunlong-luo/merchivra/actions/runs/47308356315) SUCCESS（Java/Next/Compose PASS、完整 PG18 SKIPPED）。范围签收 64/9/1 FR、62/8/1 页；PD47-C04 部分、运行 0/15、未签财务/安全/外部政策保持 OPEN。详见[RTM PD47](../requirements/traceability.md)与[DEC-PD-02](../governance/decision-register.md)。
 
-## UI-PROTOTYPE-01 · 统一设计系统与高保真原型（DS-01 原型待评审）
+## UI-PROTOTYPE-01 · 统一设计系统与高保真原型（全量原型待评审）
 
 以[DESIGN](../../DESIGN.md)首批设计产物约束及[15组页面合同](../design/navigation-and-page-states.md)为输入。实际交付可打开、可审查设计稿/隔离合成交互原型及评审证据，不另建无实际产物的设计报告；不强制使用付费原型工具。不修改认证ERP、生产路由/CSS、业务API、DDL、权限或开关。单任务闭环，以下依次领取：
+
+2026-12-04 维护者要求连续完成所有设计页面。按 DS-01 已有视觉与组件基线先制作 P0，再补 P1，合并为一次原型交付与集中评审。范围许可记录在此，正式视觉签收仍由维护者完成。
 
 | ID | 任务与验收出口 | 当前状态 |
 |---|---|---|
 | DS-01 | 统一视觉规范板与经营/实例壳、组件样板；DASH/ORD/PO-O/PROF四个代表页实际高保真初稿，明确合成数据、权限与未知状态，桌面/移动样例；可查看产物和评审反馈，不以新文档代替出图 | IMPLEMENTED_PENDING_VERIFICATION，见[原型与评审证据](../design/prototypes/ds-01/evidence.md) |
-| DS-02 | 按DS-01实际评审统一tokens/组件及交互；维护者确认设计方向、导航/密度/状态/可达性，再批量扩展 | QUEUED |
-| DS-03 | P0核心页面原型全量62页（含DS-01四页，逐页按PD/FR验证），权限/状态/回钻/流程、桌面窄屏及中英样例；分组交付，每页一次，非真实API | QUEUED |
-| DS-04 | P1八独立页及混合页P1子功能的设计、正式实施顺序后于P0；P2 FIN-L隐藏不制作可用会计过账；整体验收与重复页面检查 | QUEUED |
-| DS-05 | 维护者签收完整视觉与交互原型（明确未决和禁止操作），记录实际可审查产物、版本、截图及通过/拒绝；未签收留OPEN | QUEUED |
+| DS-02 | 统一视觉变量、导航、状态、表格与卡片、详情抽屉和配置样板，核对密度和可达性 | IMPLEMENTED_PENDING_VERIFICATION，集中视觉回执待验 |
+| DS-03 | P0核心页面原型62页，按PD/FR映射独立页面、样例记录、状态、回钻及桌面和窄屏交互 | IMPLEMENTED_PENDING_VERIFICATION，见[全量原型证据](../design/prototypes/ds-01/evidence.md) |
+| DS-04 | P1八独立页补齐入口及样例。混合页P1子功能在其所属页面复核；FIN-L继续隐藏 | IMPLEMENTED_PENDING_VERIFICATION，八页具备独立原型，混合页子功能验收仍开放 |
+| DS-05 | 维护者签收完整视觉与交互原型，记录未决动作、截图和通过/拒绝 | OPEN，集中评审待完成 |
 
 DS-05签收后才建立Next正式重构/缺失功能实现队列，逐页映射E/X/N、完整method/path/DTO/权限/数据约束与QA；真实门禁和未签DEC另行关闭。UI-QUALITY-01、SEC-PASSWORD-01、CFG-06及V291原业务主任务维持既有状态。评分76/100，不因批准或原型文档加分。
 

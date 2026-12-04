@@ -14,6 +14,69 @@ dialog{width:min(550px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding
 @media(max-width:850px){.shell{display:block}aside{display:none}.mobile-nav{display:inline-flex}.top{padding:8px 12px}.top-group{gap:6px}.top .divider,.top .avatar{display:none}.top .context{font-size:12px}main{padding:16px 14px 28px}h1{font-size:28px}.btn,select,input,textarea{min-height:44px}.panel.pad{padding:16px}.grid,.split{gap:10px}.tablewrap{display:none}.mobilecards{display:grid;gap:0}.rowcard{display:grid;gap:8px;padding:13px 14px;border-bottom:1px solid var(--line)}.rowcard .sectionhead{gap:3px}.rowcard .facts{grid-template-columns:1fr 1fr;gap:3px 10px}.rowcard p{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.navitem{min-height:44px}}
 @media(max-width:440px){.top .chip{font-size:10px;padding:3px 6px}.top .context{max-width:94px}.metric{padding:11px}.metric strong{font-size:22px}.filters{gap:6px}.filters label{flex-wrap:wrap}.sectionhead .seg{margin-top:3px}.dialog-head,.dialog-body{padding-left:14px;padding-right:14px}.waterline{grid-template-columns:minmax(92px,1fr) minmax(26px,1fr) minmax(93px,auto)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.detail-summary {display:grid;gap:12px;padding:16px;background:var(--canvas);border:1px solid var(--line);border-radius:var(--r2)}
+.detail-amount {display:grid;gap:2px;color:var(--quiet)}
+.detail-amount strong {color:var(--ink);font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.detail-section {padding-block:12px;border-bottom:1px solid var(--line)}
+.detail-section:last-child {border-bottom:0}
+.detail-section h3 {font-size:15px}
+.detail-section .facts {margin-block:8px 0}
+.detail-actions {position:sticky;bottom:0;padding-block:12px;background:var(--paper);border-top:1px solid var(--line)}
+.navgroup summary {list-style:none;cursor:pointer}
+.navgroup summary::-webkit-details-marker {display:none}
+.navgroup summary .icon:last-child {margin-inline-start:auto;width:14px}
+.navgroup[open] summary .icon:last-child {transform:rotate(90deg)}
+.navgroup summary:hover {background:#223b55}
+.catalog-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.catalog-card {display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:var(--r2);min-width:0;overflow-wrap:anywhere}
+.catalog-card .textbtn {justify-self:start;text-align:start}
+.catalog-related {display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}
+.catalog-mobile-fields {display:grid;gap:4px;color:var(--quiet);margin-block:8px 0}
+.catalog-mobile-fields div {display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.catalog-mobile-fields dd {margin:0;text-align:end;color:var(--ink)}
+.catalog-summary {margin-block-end:14px}
+
+/* Scroll surfaces use the same thumb treatment in the workspace and drawers. */
+:root {
+ --scroll-thumb:#768ba6;
+ --scroll-thumb-hover:#516884;
+ --scroll-track:#edf2f8;
+}
+aside {
+ --scroll-thumb:#809ab9;
+ --scroll-thumb-hover:#abc0dc;
+ --scroll-track:#20364f;
+}
+dialog {overflow:auto}
+:is(aside,dialog,.tablewrap) {overscroll-behavior:contain}
+@media (forced-colors:none) {
+ select {
+  appearance:none;
+  padding-inline-end:32px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--quiet) 50%),linear-gradient(135deg,var(--quiet) 50%,transparent 50%);
+  background-position:right 15px center,right 10px center;
+  background-repeat:no-repeat;
+  background-size:5px 5px;
+ }
+ :is(html,aside,dialog,.tablewrap) {
+  scrollbar-width:thin;
+  scrollbar-color:var(--scroll-thumb) var(--scroll-track);
+ }
+ @supports selector(::-webkit-scrollbar) {
+  :is(html,aside,dialog,.tablewrap) {scrollbar-width:auto;scrollbar-color:auto}
+  :is(html,aside,dialog,.tablewrap)::-webkit-scrollbar {width:12px;height:12px}
+  :is(html,aside,dialog,.tablewrap)::-webkit-scrollbar-track,
+  :is(html,aside,dialog,.tablewrap)::-webkit-scrollbar-corner {background:var(--scroll-track)}
+  :is(html,aside,dialog,.tablewrap)::-webkit-scrollbar-thumb {
+   min-height:36px;
+   border:3px solid var(--scroll-track);
+   border-radius:999px;
+   background:var(--scroll-thumb);
+  }
+  :is(html,aside,dialog,.tablewrap)::-webkit-scrollbar-thumb:hover {background:var(--scroll-thumb-hover)}
+ }
+}
 </style>
 </head>
 <body>
@@ -24,6 +87,80 @@ dialog{width:min(550px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding
 </div>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="btn" data-action="close" aria-label="关闭">×</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
+<script id="page-catalog" type="application/json">
+[
+{"id":"DASH","key":"dash","zh":"经营看板","en":"Dashboard","group":"经营总览","path":"/dashboard","fr":"DASH-01/02","pd":"PD43-D","layout":"W","priority":"P0","example":null,"records":{}},
+{"id":"DASH-T","key":"dash-t","zh":"我的待办","en":"My tasks","group":"经营总览","path":"/dashboard/tasks","fr":"DASH-02","pd":"PD43-T","layout":"L","priority":"P0","example":{"title":"My tasks","columns":["事项|Task","来源模块|Source","优先级|Priority","截止时间 PST|Due PST"],"rows":[["TASK-004","采购订单|Purchase orders","高|High","12-05 17:00","review"],["TASK-007","退款退货|Returns","中|Medium","12-06 12:00","pending"]],"related":["PO-O","ORD-R","OPS-E"],"draft":null},"records":{"TASK-004":[["PO-O","PO-DEMO-004"]],"TASK-007":[["ORD-R","RET-1048"]]}},
+{"id":"SHOP","key":"shop","zh":"店铺档案","en":"Store directory","group":"店铺管理","path":"/shops","fr":"SHOP-01/05","pd":"PD36-S","layout":"L","priority":"P0","example":{"title":"Store directory","columns":["店铺|Store","Seller ID","区域|Region","站点数|Marketplaces"],"rows":[["Ridge Commerce","DEMO••418","NA","1","active"],["Cedar Supply","DEMO••725","NA","1","draft"]],"related":["SHOP-M","SHOP-C"],"draft":["新增店铺样例|New store sample","店铺名称|Store name","区域|Region"]},"records":{}},
+{"id":"SHOP-M","key":"shop-m","zh":"站点管理","en":"Marketplaces","group":"店铺管理","path":"/shops/marketplaces","fr":"SHOP-02","pd":"PD36-M","layout":"L","priority":"P0","example":{"title":"Marketplaces","columns":["站点|Marketplace","店铺|Store","原币|Currency","时区|Time zone"],"rows":[["Amazon US","Ridge Commerce","USD","America/Los_Angeles","active"],["Amazon CA","Cedar Supply","CAD","America/Toronto","pending"]],"related":["SHOP","SHOP-C"],"draft":null},"records":{}},
+{"id":"SHOP-C","key":"shop-c","zh":"店铺授权","en":"Seller authorization","group":"店铺管理","path":"/shops/connections","fr":"SHOP-03","pd":"PD36-C","layout":"F","priority":"P0","example":{"title":"Seller authorization","columns":["连接|Connection","店铺|Store","能力|Capability","最后验证|Last verification"],"rows":[["SELLER-DEMO-US","Ridge Commerce","订单读取|Order read","待核|Pending","blocked"],["SELLER-DEMO-CA","Cedar Supply","库存读取|Inventory read","—","draft"]],"related":["SHOP-M","DATA-T"],"draft":null},"records":{}},
+{"id":"SHOP-A","key":"shop-a","zh":"广告授权","en":"Ads authorization","group":"店铺管理","path":"/shops/ads","fr":"SHOP-04","pd":"PD36-A","layout":"F","priority":"P0","example":{"title":"Ads authorization","columns":["广告 Profile|Ads profile","店铺|Store","站点|Marketplace","授权来源|Authorization source"],"rows":[["ADS-PROFILE-19","Ridge Commerce","Amazon US","合成配置|Synthetic configuration","blocked"],["ADS-PROFILE-27","Cedar Supply","Amazon CA","未连接|Disconnected","draft"]],"related":["SHOP","ADS-R"],"draft":null},"records":{}},
+{"id":"CAT-P","key":"cat-p","zh":"商品档案","en":"Product catalog","group":"商品管理","path":"/catalog/products","fr":"CAT-01","pd":"PD37-P","layout":"L","priority":"P0","example":{"title":"Product catalog","columns":["内部 SKU|Internal SKU","品名|Product","规格|Variant","基本单位|Base unit"],"rows":[["PK-CUBE-04","旅行收纳袋|Packing cubes","4 件套|4-pack","套|Set","active"],["DESK-MAT-GR","灰色桌垫|Gray desk mat","600 × 300 mm","件|Unit","active"],["CABLE-TIE-12","理线带|Cable ties","12 件装|12-pack","包|Pack","draft"]],"related":["CAT-L","CAT-M","COST-H"],"draft":["新增商品草稿|New product draft","内部 SKU|Internal SKU","商品名称|Product name"]},"records":{}},
+{"id":"CAT-L","key":"cat-l","zh":"平台商品","en":"Marketplace listings","group":"商品管理","path":"/catalog/listings","fr":"CAT-02","pd":"PD37-L","layout":"L","priority":"P0","example":{"title":"Marketplace listings","columns":["Seller SKU","ASIN 样例|Sample ASIN","内部 SKU|Internal SKU","观察来源|Observation"],"rows":[["US-PACK-04","ASIN-DEMO-04","PK-CUBE-04","12-03 18:00 PST","observed"],["US-DESK-GR","ASIN-DEMO-19","DESK-MAT-GR","12-03 18:00 PST","observed"],["US-CABLE-12","ASIN-DEMO-22","未知|Unknown","12-02 18:00 PST","pending"]],"related":["CAT-M","CAT-P","DATA-T"],"draft":null},"records":{}},
+{"id":"CAT-M","key":"cat-m","zh":"商品映射","en":"Listing mappings","group":"商品管理","path":"/catalog/mappings","fr":"CAT-03","pd":"PD37-M","layout":"L","priority":"P0","example":{"title":"Listing mappings","columns":["映射记录|Mapping","Seller SKU","内部 SKU 候选|Candidate internal SKU","版本|Version"],"rows":[["MAP-024","US-PACK-04","PK-CUBE-04","v3","active"],["MAP-029","US-CABLE-12","CABLE-TIE-12","v1","review"]],"related":["CAT-P","CAT-L","COST-H"],"draft":["提出关联草稿|Propose a mapping","Seller SKU","内部 SKU|Internal SKU"]},"records":{}},
+{"id":"CAT-C","key":"cat-c","zh":"分类单位","en":"Categories and units","group":"商品管理","path":"/catalog/categories","fr":"CAT-04","pd":"PD37-C","layout":"L","priority":"P1","example":{"title":"Categories and units","columns":["分类或单位|Category or unit","父级或基准|Parent or basis","换算或引用|Conversion or reference","版本|Version"],"rows":[["CAT-TRAVEL","旅行用品|Travel accessories","3 个 SKU|3 SKUs","v2","active"],["UNIT-PACK12","件|Unit","1 包 = 12 件|1 pack = 12 units","v1","review"]],"related":["CAT-P","CAT-I"],"draft":["新增分类草稿|New category draft","分类名称|Category name","父级名称|Parent name"]},"records":{}},
+{"id":"CAT-I","key":"cat-i","zh":"商品导入","en":"Product imports","group":"商品管理","path":"/catalog/import","fr":"CAT-05","pd":"PD37-I","layout":"L","priority":"P1","example":{"title":"Product imports","columns":["导入批次|Import batch","模板版本|Template","有效行 / 错行|Valid / invalid","来源|Source"],"rows":[["CAT-IMPORT-41","catalog-v2","19 / 1","合成商品表|Synthetic product table","blocked"],["CAT-IMPORT-38","catalog-v1","8 / 0","合成商品表|Synthetic product table","review"]],"related":["CAT-P","DATA-I"],"draft":["预览导入批次草稿|Draft an import preview","批次名称|Batch name","模板版本|Template version"]},"records":{}},
+{"id":"ORD","key":"ord","zh":"全部订单","en":"All orders","group":"订单管理","path":"/orders","fr":"ORD-01/02/04/06","pd":"PD38-O","layout":"L","priority":"P0","example":null,"records":{}},
+{"id":"ORD-R","key":"ord-r","zh":"退款退货","en":"Customer returns","group":"订单管理","path":"/orders/returns","fr":"ORD-03","pd":"PD38-R","layout":"L","priority":"P0","example":{"title":"Customer returns","columns":["退款事件|Refund event","原订单|Order","数量|Quantity","退款原币|Original refund","成本回转|COGS reversal"],"rows":[["RET-1048","DEMO-1048","1","USD 12.00","未知|Unknown","review"],["RET-1079","未知|Unknown","未知|Unknown","USD 24.00","未知|Unknown","pending"]],"related":["ORD","INV-S","COST-G","PROF"],"draft":["提出原行关联|Propose an order-line link","退款事件编号|Refund event ID","订单行引用|Order line reference"]},"records":{"RET-1048":[["ORD","DEMO-1048"],["COST-G","DEMO-1048-L1"]]}},
+{"id":"PO-S","key":"po-s","zh":"供应商库","en":"Supplier directory","group":"采购管理","path":"/purchasing/suppliers","fr":"PO-01/05","pd":"PD39-S","layout":"L","priority":"P0","example":{"title":"Supplier directory","columns":["供应商|Supplier","编码|Code","采购原币|Purchase currency","账期|Terms"],"rows":[["青川包装|Qingchuan Packaging","SUP-QC","CNY","NET 30","active"],["远岸织造|Farshore Textiles","SUP-YA","USD","NET 15","active"]],"related":["PO-P","PO-O","PO-PAY"],"draft":["新增供应商样例|New supplier sample","供应商名称|Supplier name","采购原币|Original currency"]},"records":{}},
+{"id":"PO-P","key":"po-p","zh":"采购计划","en":"Purchase plans","group":"采购管理","path":"/purchasing/plans","fr":"PO-02","pd":"PD39-P","layout":"L","priority":"P0","example":{"title":"Purchase plans","columns":["采购计划|Plan","SKU","建议量|Suggested quantity","供应商|Supplier","预计到货|Expected"],"rows":[["PLAN-821","PK-CUBE-04","240","青川包装|Qingchuan Packaging","12-18","review"],["PLAN-822","DESK-MAT-GR","120","远岸织造|Farshore Textiles","12-12","draft"]],"related":["OPS-R","PO-S","PO-O"],"draft":["提出采购计划草稿|Draft a purchase plan","内部 SKU|Internal SKU","建议数量|Suggested quantity"]},"records":{"PLAN-821":[["PO-O","PO-DEMO-004"],["OPS-R","PK-CUBE-04"]]}},
+{"id":"PO-O","key":"po","zh":"采购订单","en":"Purchase orders","group":"采购管理","path":"/purchasing/orders","fr":"PO-01","pd":"PD39-O","layout":"L","priority":"P0","example":null,"records":{}},
+{"id":"PO-R","key":"po-r","zh":"收货质检","en":"Receiving and QC","group":"采购管理","path":"/purchasing/receipts","fr":"PO-03","pd":"PD39-R","layout":"L","priority":"P0","example":{"title":"Receiving and QC","columns":["收货批次|Receipt lot","采购单|Purchase order","仓库|Warehouse","实收 / 合格|Received / accepted","库存处理|Stock disposition"],"rows":[["LOT-321","PO-DEMO-003","美国西部 3PL|US West 3PL","48 / 未知|48 / Unknown","隔离|Quarantine","review"],["LOT-318","PO-DEMO-001","FBA 海运备货区|FBA staging","160 / 160","放行样例|Sample released","observed"]],"related":["PO-O","INV-B","PO-T"],"draft":["登记收货候选草稿|Draft a receipt candidate","采购单编号|Purchase order ID","拟登记数量|Proposed quantity"]},"records":{"LOT-321":[["PO-O","PO-DEMO-003"],["INV-B","LOT-321"]],"LOT-318":[["PO-O","PO-DEMO-001"],["INV-B","LOT-318"]]}},
+{"id":"PO-T","key":"po-t","zh":"采购退货","en":"Supplier returns","group":"采购管理","path":"/purchasing/returns","fr":"PO-04","pd":"PD39-T","layout":"L","priority":"P0","example":{"title":"Supplier returns","columns":["退货争议|Return case","采购 / 批次|Purchase / lot","申请数量|Requested quantity","原币退款|Original refund"],"rows":[["SUP-RET-012","PO-DEMO-003 / LOT-321","2","未知|Unknown","review"],["SUP-RET-016","PO-DEMO-001 / LOT-318","1","CNY 46.25","pending"]],"related":["PO-R","PO-O","FIN-P"],"draft":null},"records":{}},
+{"id":"PO-PAY","key":"po-pay","zh":"采购付款","en":"Purchase payments","group":"采购管理","path":"/purchasing/payments","fr":"PROC-02","pd":"PD39-PAY","layout":"L","priority":"P0","example":{"title":"Purchase payments","columns":["采购付款|Purchase payment","采购单|Purchase order","发票参考|Invoice reference","原币应付|Original payable","已核实付|Verified paid"],"rows":[["PP-303","PO-DEMO-003","INV-DEMO-303","USD 960.00","未知|Unknown","pending"],["PP-301","PO-DEMO-001","INV-DEMO-301","CNY 7,400.00","未知|Unknown","review"]],"related":["PO-O","FIN-P","FIN-B"],"draft":null},"records":{}},
+{"id":"INV-F","key":"inv-f","zh":"平台库存","en":"FBA inventory","group":"库存管理","path":"/inventory/fba","fr":"INV-01/03","pd":"PD40-F","layout":"L","priority":"P0","example":{"title":"FBA inventory","columns":["Seller SKU","FNSKU","可售 / 预留|Available / reserved","在途|Inbound","观测时间 PST|Observed PST"],"rows":[["US-PACK-04","FN-DEMO-04","146 / 9","80","12-03 18:00","observed"],["US-DESK-GR","FN-DEMO-19","0 / 7","未知|Unknown","12-02 18:00","stale"]],"related":["CAT-L","LOG-F","INV-L"],"draft":null},"records":{}},
+{"id":"INV-W","key":"inv-w","zh":"仓库档案","en":"Warehouse directory","group":"库存管理","path":"/inventory/warehouses","fr":"INV-04","pd":"PD40-W","layout":"L","priority":"P0","example":{"title":"Warehouse directory","columns":["仓库编码|Warehouse code","仓库名称|Warehouse","类型|Type","样例货位|Sample location"],"rows":[["WH-USW","美国西部 3PL|US West 3PL","海外仓|3PL","A-02","active"],["WH-FBA-STAGE","FBA 海运备货区|FBA staging","备货区|Staging","F-01","active"]],"related":["INV-B","INV-L"],"draft":["新增仓库样例|New warehouse sample","仓库编码|Warehouse code","仓库名称|Warehouse name"]},"records":{}},
+{"id":"INV-B","key":"inv-b","zh":"货位批次","en":"Stock lots and locations","group":"库存管理","path":"/inventory/batches","fr":"INV-04/07","pd":"PD40-B","layout":"L","priority":"P0","example":{"title":"Stock lots and locations","columns":["批次|Lot","SKU","货位|Location","批次余额|Lot balance","来源|Source"],"rows":[["LOT-321","DESK-MAT-GR","WH-USW / A-02","48","PO-DEMO-003","review"],["LOT-318","DESK-MAT-GR","WH-FBA-STAGE / F-01","160","PO-DEMO-001","observed"]],"related":["PO-R","INV-W","INV-S"],"draft":null},"records":{"LOT-321":[["PO-R","LOT-321"]],"LOT-318":[["PO-R","LOT-318"]]}},
+{"id":"INV-L","key":"inv-l","zh":"库存余额","en":"Stock balances","group":"库存管理","path":"/inventory/balances","fr":"INV-06","pd":"PD40-L","layout":"L","priority":"P0","example":{"title":"Stock balances","columns":["SKU","库存归属|Stock owner","现存 / 可用|On hand / available","预留 / 隔离|Reserved / held","来源|Source"],"rows":[["DESK-MAT-GR","WH-USW","48 / 未知|48 / Unknown","0 / 48","LOT-321","review"],["PK-CUBE-04","Amazon US FBA","未知 / 146|Unknown / 146","9 / 未知|9 / Unknown","FBA snapshot","observed"]],"related":["INV-F","INV-3","INV-M"],"draft":null},"records":{}},
+{"id":"INV-M","key":"inv-m","zh":"库存流水","en":"Stock movements","group":"库存管理","path":"/inventory/movements","fr":"INV-05","pd":"PD40-M","layout":"L","priority":"P0","example":{"title":"Stock movements","columns":["库存流水|Movement","类型|Type","货位或仓|Location","批次|Lot","数量|Quantity"],"rows":[["MOV-452","实收登记|Receipt","WH-USW / A-02","LOT-321","+48","observed"],["MOV-453","盘点候选|Count candidate","WH-FBA-STAGE / F-01","LOT-318","未知|Unknown","draft"]],"related":["INV-B","INV-L"],"draft":["拟登记库存动作|Draft a stock action","SKU 或批次|SKU or lot","动作与数量|Action and quantity"]},"records":{}},
+{"id":"INV-A","key":"inv-a","zh":"库存预警","en":"Stock alerts","group":"库存管理","path":"/inventory/alerts","fr":"INV-02","pd":"PD40-A","layout":"L","priority":"P0","example":{"title":"Stock alerts","columns":["SKU","仓库或平台|Warehouse or platform","阈值|Threshold","观察可用量|Observed availability","可售天数|Days of cover"],"rows":[["US-DESK-GR","Amazon US FBA","20","0","未知|Unknown","stale"],["PK-CUBE-04","WH-FBA-STAGE","100","86","9","pending"]],"related":["OPS-R","INV-L","OPS-E"],"draft":null},"records":{}},
+{"id":"INV-S","key":"inv-s","zh":"批次分配","en":"Lot allocations","group":"库存管理","path":"/inventory/allocations","fr":"INV-07","pd":"PD40-S","layout":"L","priority":"P0","example":{"title":"Lot allocations","columns":["订单行|Order line","SKU","候选出库批次|Candidate lot","出库数量|Issued quantity","成本证据|Cost evidence"],"rows":[["DEMO-1048-L1","PK-CUBE-04","未知|Unknown","未知|Unknown","原销售批次缺失|Sale lot missing","blocked"],["DEMO-1044-L1","DESK-MAT-GR","LOT-318","1","待独立核证|Independent review pending","review"]],"related":["ORD","INV-B","COST-G"],"draft":null},"records":{"DEMO-1048-L1":[["ORD","DEMO-1048"],["COST-G","DEMO-1048-L1"]]}},
+{"id":"INV-3","key":"inv-3","zh":"海外库存","en":"Overseas inventory","group":"库存管理","path":"/inventory/3pl","fr":"FBM-02","pd":"PD40-3","layout":"L","priority":"P0","example":{"title":"Overseas inventory","columns":["外部仓 SKU|3PL SKU","内部 SKU|Internal SKU","仓库|Warehouse","外部观察|External observation","费用核对|Fee verification"],"rows":[["3PL-DESK-GR","DESK-MAT-GR","WH-USW","48 件待质检|48 pending QC","未知|Unknown","review"],["3PL-CABLE-12","未知|Unknown","WH-USW","未映射|Unmapped","未知|Unknown","pending"]],"related":["INV-W","INV-L","LOG-B"],"draft":null},"records":{}},
+{"id":"LOG-F","key":"log-f","zh":"入仓货件","en":"FBA inbound shipments","group":"物流管理","path":"/logistics/fba","fr":"FBA-01","pd":"PD41-F","layout":"L","priority":"P0","example":{"title":"FBA inbound shipments","columns":["货件号|Shipment","站点|Marketplace","SKU","计划 / 发运 / 实收|Planned / shipped / received","目标仓|Destination"],"rows":[["FBA-DEMO-381","Amazon US","PK-CUBE-04","240 / 80 / 未知|240 / 80 / Unknown","ONT-DEMO","review"],["FBA-DEMO-382","Amazon US","CABLE-TIE-12","100 / 0 / 未知|100 / 0 / Unknown","LAX-DEMO","draft"]],"related":["PO-O","INV-F","LOG-H"],"draft":["创建货件草稿|Draft a shipment","货件名称|Shipment name","目标仓|Destination"]},"records":{"FBA-DEMO-381":[["PO-O","PO-DEMO-004"],["LOG-H","BOL-DEMO-88"]]}},
+{"id":"LOG-H","key":"log-h","zh":"海运头程","en":"Ocean freight","group":"物流管理","path":"/logistics/freight","fr":"FBA-02","pd":"PD41-H","layout":"L","priority":"P0","example":{"title":"Ocean freight","columns":["船次或提单|Voyage or bill","货件|Shipment","起讫|Route","原币费用|Original charge","分摊证据|Allocation evidence"],"rows":[["BOL-DEMO-88","FBA-DEMO-381","Yantian – Los Angeles","USD 520.00","未核|Unverified","review"],["BOL-DEMO-96","FBA-DEMO-382","Ningbo – Long Beach","未知|Unknown","无原件|Document missing","blocked"]],"related":["LOG-F","LOG-C","COST-E"],"draft":null},"records":{}},
+{"id":"LOG-B","key":"log-b","zh":"尾程配送","en":"FBM last mile","group":"物流管理","path":"/logistics/fbm","fr":"LOG-02","pd":"PD41-B","layout":"L","priority":"P0","example":{"title":"FBM last mile","columns":["配送记录|Delivery","订单|Order","仓库|Warehouse","跟踪样例|Tracking sample","费用|Fee"],"rows":[["FBM-DEMO-1047","DEMO-1047","WH-USW","未实发|Dispatch unverified","未知|Unknown","pending"],["FBM-DEMO-1044","DEMO-1044","WH-USW","TRK-DEMO-44","USD 6.80","review"]],"related":["ORD","INV-3","COST-E"],"draft":null},"records":{}},
+{"id":"LOG-C","key":"log-c","zh":"承运商库","en":"Carrier directory","group":"物流管理","path":"/logistics/carriers","fr":"LOG-01","pd":"PD41-C","layout":"L","priority":"P1","example":{"title":"Carrier directory","columns":["承运商|Carrier","模式|Mode","覆盖区域|Coverage","追踪来源|Tracking source"],"rows":[["Harbor Sample Logistics","海运|Ocean","CN → US","证据样例|Sample evidence","active"],["West Sample Parcel","尾程|Last mile","US West","未连接|Disconnected","draft"]],"related":["LOG-H","LOG-B"],"draft":["新增承运商草稿|New carrier draft","承运商名称|Carrier name","运输方式|Transport mode"]},"records":{}},
+{"id":"ADS-R","key":"ads-r","zh":"广告报表","en":"Ads reports","group":"广告管理","path":"/ads/reports","fr":"ADS-01","pd":"PD42-R","layout":"L","priority":"P0","example":{"title":"Ads reports","columns":["报表号|Report","Profile","归因窗口|Attribution window","观察花费|Observed spend","收费核证|Charge verified"],"rows":[["AD-RPT-119","ADS-PROFILE-19","7 日|7 days","USD 189.40","未知|Unknown","review"],["AD-RPT-123","ADS-PROFILE-19","14 日|14 days","USD 204.50","未知|Unknown","review"]],"related":["SHOP-A","ADS-A","COST-E"],"draft":null},"records":{"AD-RPT-119":[["COST-E","SRC-ADS-119"]]}},
+{"id":"ADS-A","key":"ads-a","zh":"广告分析","en":"Advertising analytics","group":"广告管理","path":"/ads/analysis","fr":"ADS-02","pd":"PD42-A","layout":"W","priority":"P1","example":{"title":"Advertising analytics","columns":["观察窗口|Window","曝光|Impressions","点击|Clicks","归因销售|Attributed sales","观察花费|Observed spend","ACOS"],"rows":[["11-27 – 12-03 / 7d","12,408","320","USD 1,047.00","USD 189.40","18.09%","observed"],["12-04 / incomplete","未知|Unknown","未知|Unknown","未知|Unknown","USD 16.20","未知|Unknown","stale"]],"related":["ADS-R","PROF","COST-E"],"draft":null},"records":{}},
+{"id":"COST-H","key":"cost-h","zh":"商品成本","en":"Product cost history","group":"成本核算","path":"/cost/history","fr":"COST-01","pd":"PD33-H","layout":"L","priority":"P0","example":{"title":"Product cost history","columns":["成本版本|Cost version","SKU","生效时间|Effective","候选原币单价|Candidate unit cost","来源批次|Source lot"],"rows":[["COST-PACK-V3","PK-CUBE-04","2026-12-01","CNY 62.00","采购候选|Purchase candidate","review"],["COST-MAT-V2","DESK-MAT-GR","2026-11-24","USD 8.00","LOT-321","pending"]],"related":["CAT-P","PO-O","COST-G"],"draft":["新增成本候选草稿|Draft a cost candidate","SKU","原币单价与币种|Unit cost and currency"]},"records":{}},
+{"id":"COST-E","key":"cost-e","zh":"费用归集","en":"Expense sources","group":"成本核算","path":"/cost/expenses","fr":"COST-02","pd":"PD33-E","layout":"L","priority":"P0","example":{"title":"Expense sources","columns":["费用来源|Expense source","类型|Type","原币观察金额|Observed original amount","发生日期|Event date","核证|Verification"],"rows":[["SRC-FRT-88","海运|Ocean freight","USD 520.00","2026-12-01","原件待核|Document pending","review"],["SRC-ADS-119","广告报告|Ads report","USD 189.40","2026-12-03","账单未知|Billing unknown","blocked"]],"related":["LOG-H","ADS-R","COST-A"],"draft":["暂存费用来源草稿|Draft an expense source","来源参考|Source reference","原币金额与币种|Amount and currency"]},"records":{"SRC-FRT-88":[["LOG-H","BOL-DEMO-88"],["COST-A","ALLOC-081"]]}},
+{"id":"COST-A","key":"cost-a","zh":"费用分摊","en":"Cost allocations","group":"成本核算","path":"/cost/allocation","fr":"COST-03","pd":"PD33-A","layout":"L","priority":"P0","example":{"title":"Cost allocations","columns":["候选分摊|Allocation","费用来源|Source","拟分摊原币|Proposed amount","对象|Target","规则签署|Policy approval"],"rows":[["ALLOC-081","SRC-FRT-88","USD 160.00","FBA-DEMO-381","未签|Unsigned","blocked"],["ALLOC-083","SRC-ADS-119","未知|Unknown","ADS-PROFILE-19","未签|Unsigned","draft"]],"related":["COST-E","COST-G","PROF"],"draft":null},"records":{}},
+{"id":"COST-G","key":"cost-g","zh":"销售成本","en":"Sales COGS","group":"成本核算","path":"/cost/cogs","fr":"COST-04","pd":"PD33-G","layout":"L","priority":"P0","example":{"title":"Sales COGS","columns":["订单行|Order line","SKU","原销售批次|Original lot","实际 COGS|Actual COGS","退货回转|Return reversal"],"rows":[["DEMO-1048-L1","PK-CUBE-04","未知|Unknown","未知|Unknown","未知|Unknown","blocked"],["DEMO-1044-L1","DESK-MAT-GR","LOT-318","未知|Unknown","无退款观察|No refund observed","review"]],"related":["INV-S","ORD-R","PROF-D"],"draft":null},"records":{}},
+{"id":"COST-C","key":"cost-c","zh":"成本更正","en":"Cost corrections","group":"成本核算","path":"/cost/corrections","fr":"COST-05","pd":"PD33-C","layout":"L","priority":"P0","example":{"title":"Cost corrections","columns":["更正申请|Correction","原记录|Original record","原因|Reason","候选差额原币|Candidate delta","基线版本|Base version"],"rows":[["CORR-036","COST-PACK-V3","补充采购凭证|Missing purchase document","未知|Unknown","v3","draft"],["CORR-038","SRC-FRT-88","重复费用待核|Possible duplicate","USD 12.00","v1","review"]],"related":["COST-H","COST-E","SYS-A"],"draft":["申请更正草稿|Draft a correction","原记录编号|Original record ID","更正原因|Correction reason"]},"records":{}},
+{"id":"FIN-T","key":"fin-t","zh":"财务交易","en":"Financial transactions","group":"财务管理","path":"/finance/transactions","fr":"FIN-01","pd":"PD34-T","layout":"L","priority":"P0","example":{"title":"Financial transactions","columns":["交易观察|Event","类型|Type","关联订单|Order","原币金额|Original amount","入账观察日|Observed posted date"],"rows":[["EVENT-441","商品退款|Product refund","DEMO-1048","USD −12.00","2026-12-03","review"],["EVENT-442","平台费用|Platform fee","DEMO-1046","USD −2.45","2026-12-03","observed"]],"related":["ORD","ORD-R","FIN-R"],"draft":null},"records":{"EVENT-441":[["ORD","DEMO-1048"],["ORD-R","RET-1048"]]}},
+{"id":"FIN-R","key":"fin-r","zh":"结算对账","en":"Settlement reconciliation","group":"财务管理","path":"/finance/reconciliation","fr":"FIN-03","pd":"PD34-R","layout":"L","priority":"P0","example":{"title":"Settlement reconciliation","columns":["结算报告|Settlement report","期间|Period","原币报告总额|Reported total","核证差异|Verified difference","归属|Attribution"],"rows":[["STMT-DEMO-71","11-27 – 12-03","USD 7,432.10","未知|Unknown","待核|Pending","review"],["STMT-DEMO-68","11-20 – 11-26","USD 6,981.18","未知|Unknown","证据缺失|Evidence missing","blocked"]],"related":["FIN-T","FIN-B","FIN-C"],"draft":null},"records":{}},
+{"id":"FIN-P","key":"fin-p","zh":"往来款项","en":"Receivables and payables","group":"财务管理","path":"/finance/payments","fr":"FIN-05","pd":"PD34-P","layout":"L","priority":"P0","example":{"title":"Receivables and payables","columns":["往来单据|Open item","关联方|Counterparty","金额方向|Direction","原币应收应付|Original amount due","已核|Verified"],"rows":[["AP-DEMO-303","远岸织造|Farshore Textiles","应付|Payable","USD 960.00","未知|Unknown","pending"],["AR-DEMO-071","Amazon US","应收|Receivable","USD 7,432.10","未知|Unknown","review"]],"related":["PO-PAY","FIN-R","FIN-B"],"draft":null},"records":{}},
+{"id":"FIN-B","key":"fin-b","zh":"回款核对","en":"Payout matching","group":"财务管理","path":"/finance/payouts","fr":"PAY-01","pd":"PD34-B","layout":"L","priority":"P0","example":{"title":"Payout matching","columns":["回款参考|Payout reference","关联结算|Settlement","报告原币|Reported amount","银行入账|Bank receipt","差异|Difference"],"rows":[["PPG-DEMO-071","STMT-DEMO-71","USD 7,432.10","未知|Unknown","未知|Unknown","review"],["PPG-DEMO-068","STMT-DEMO-68","USD 6,981.18","未知|Unknown","未知|Unknown","blocked"]],"related":["FIN-R","FIN-X","FIN-P"],"draft":null},"records":{"PPG-DEMO-071":[["FIN-R","STMT-DEMO-71"]],"PPG-DEMO-068":[["FIN-R","STMT-DEMO-68"]]}},
+{"id":"FIN-X","key":"fin-x","zh":"汇率管理","en":"FX rates","group":"财务管理","path":"/finance/fx","fr":"FIN-04","pd":"PD34-X","layout":"L","priority":"P0","example":{"title":"FX rates","columns":["币对|Currency pair","日期|Date","候选汇率|Candidate rate","来源|Source","政策|Policy"],"rows":[["USD → CNY","2026-12-03","7.1200","合成参考|Synthetic reference","未签|Unsigned","blocked"],["CNY → USD","2026-12-03","未知|Unknown","无批准来源|No approved source","未签|Unsigned","draft"]],"related":["FIN-B","PROF-P"],"draft":null},"records":{}},
+{"id":"FIN-C","key":"fin-c","zh":"期间结账","en":"Period close","group":"财务管理","path":"/finance/periods","fr":"FIN-06","pd":"PD34-C","layout":"L","priority":"P0","example":{"title":"Period close","columns":["关账范围|Close candidate","期间|Period","原币|Currency","未决证据|Open evidence","冻结版本|Frozen version"],"rows":[["PERIOD-US-NOV","2026-11","USD","结算与成本|Settlement and cost","未知|Unknown","blocked"],["PERIOD-US-DEC","2026-12","USD","期间未结束|Period still open","—","draft"]],"related":["FIN-R","FIN-B","PROF-P"],"draft":null},"records":{}},
+{"id":"PROF","key":"profit","zh":"利润总览","en":"Profit overview","group":"利润报表","path":"/profit","fr":"FIN-02","pd":"PD35-O","layout":"W","priority":"P0","example":null,"records":{}},
+{"id":"PROF-D","key":"prof-d","zh":"利润明细","en":"Profit details","group":"利润报表","path":"/profit/details","fr":"RPT-01 ORD-06","pd":"PD35-D","layout":"L","priority":"P0","example":{"title":"Profit details","columns":["订单行|Order line","SKU","净销售原币|Original net sales","已知贡献|Known contribution","实际净利润|Realized net profit"],"rows":[["DEMO-1048-L1","PK-CUBE-04","USD 27.90","未知|Unknown","未知|Unknown","blocked"],["DEMO-1046-L1","CABLE-TIE-12","USD 16.50","USD 6.18","未知|Unknown","review"]],"related":["ORD","COST-G","PROF-E"],"draft":null},"records":{"DEMO-1048-L1":[["ORD","DEMO-1048"],["COST-G","DEMO-1048-L1"]]}},
+{"id":"PROF-P","key":"prof-p","zh":"期间损益","en":"Period performance","group":"利润报表","path":"/profit/periods","fr":"RPT-02","pd":"PD35-P","layout":"W","priority":"P0","example":{"title":"Period performance","columns":["期间口径|Period view","净销售原币|Original net sales","已知贡献|Known contribution","核证到账|Verified cash received","实际净利润|Realized net profit"],"rows":[["11-27 – 12-03 / USD","USD 18,480.00","USD 5,720.00","未知|Unknown","未知|Unknown","review"],["12-04 / incomplete","未知|Unknown","未知|Unknown","未知|Unknown","未知|Unknown","stale"]],"related":["PROF-D","FIN-B","FIN-C"],"draft":null},"records":{}},
+{"id":"PROF-I","key":"prof-i","zh":"库存报表","en":"Inventory reports","group":"利润报表","path":"/profit/inventory","fr":"RPT-03","pd":"PD35-I","layout":"L","priority":"P1","example":{"title":"Inventory reports","columns":["库存报告行|Report line","仓库或平台|Warehouse or platform","批次或 SKU|Lot or SKU","采购参考原币|Original purchase reference","核准计价|Approved valuation"],"rows":[["INV-RPT-318","WH-FBA-STAGE","LOT-318","CNY 7,400.00","未知|Unknown","review"],["INV-RPT-381","Amazon US FBA","PK-CUBE-04","未知|Unknown","未知|Unknown","blocked"]],"related":["INV-L","PO-O","COST-H"],"draft":null},"records":{}},
+{"id":"PROF-E","key":"prof-e","zh":"报表导出","en":"Report exports","group":"利润报表","path":"/profit/exports","fr":"RPT-04","pd":"PD35-E","layout":"L","priority":"P0","example":{"title":"Report exports","columns":["导出任务|Export job","范围|Scope","冻结版本|Snapshot version","到期|Expires","下载状态|Download state"],"rows":[["EXPORT-DEMO-08","Amazon US / USD","v1","12-07 18:00 PST","合成元数据|Synthetic metadata","observed"],["EXPORT-DEMO-09","Amazon US / USD","未冻结|Not frozen","—","不可用|Unavailable","blocked"]],"related":["PROF-D","PROF-P"],"draft":["创建导出候选草稿|Draft an export request","范围说明|Scope description","输出格式|Output format"]},"records":{}},
+{"id":"OPS-R","key":"ops-r","zh":"智能补货","en":"Replenishment","group":"运营管理","path":"/operations/replenishment","fr":"AUTO-01","pd":"PD44-R","layout":"L","priority":"P0","example":{"title":"Replenishment","columns":["SKU","覆盖|Coverage","现存 / 在途|On hand / inbound","建议量|Suggested quantity","前置期|Lead time"],"rows":[["PK-CUBE-04","14 日|14 days","146 / 80","240","32 日|32 days","review"],["DESK-MAT-GR","不足|Incomplete","未知 / 0|Unknown / 0","未知|Unknown","未知|Unknown","blocked"]],"related":["INV-A","PO-P","OPS-C"],"draft":null},"records":{}},
+{"id":"OPS-E","key":"ops-e","zh":"异常处理","en":"Exception handling","group":"运营管理","path":"/operations/exceptions","fr":"AUTO-02","pd":"PD44-E","layout":"L","priority":"P0","example":{"title":"Exception handling","columns":["异常编号|Exception","来源|Source","严重性|Severity","负责人|Assignee","待处理原因|Reason"],"rows":[["INC-081","退款成本|Refund COGS","高|High","DEMO-CHECKER","原批次缺失|Original lot missing","pending"],["INC-085","平台库存|FBA stock","中|Medium","未分配|Unassigned","来源过期|Stale observation","stale"]],"related":["ORD-R","INV-A","OPS-A"],"draft":["记录处理草稿|Draft a resolution","异常编号|Exception ID","处理说明|Resolution note"]},"records":{}},
+{"id":"OPS-C","key":"ops-c","zh":"运营规则","en":"Operations rules","group":"运营管理","path":"/operations/rules","fr":"AUTO-01","pd":"PD44-C","layout":"L","priority":"P0","example":{"title":"Operations rules","columns":["规则|Rule","范围|Scope","阈值样例|Threshold sample","版本|Version","最后运行|Last run"],"rows":[["RULE-REPL-02","Amazon US / PK-CUBE-04","20 件|20 units","v3","12-03 18:00 PST","active"],["RULE-STALE-07","Amazon US / Inventory","24 h","v1","未运行|Not run","draft"]],"related":["OPS-R","OPS-E"],"draft":["编辑规则草稿|Draft a rule change","规则编号|Rule ID","阈值与单位|Threshold and unit"]},"records":{}},
+{"id":"OPS-A","key":"ops-a","zh":"审批中心","en":"Approval center","group":"运营管理","path":"/operations/approvals","fr":"SYS-06","pd":"PD44-A","layout":"L","priority":"P0","example":{"title":"Approval center","columns":["审批任务|Review","原域申请|Source request","提交人|Maker","版本|Version","独立复核|Independent review"],"rows":[["REVIEW-004","PO-DEMO-004","DEMO-MAKER","v1","待处理|Pending","review"],["REVIEW-081","ALLOC-081","DEMO-MAKER","v2","政策未签|Policy unsigned","blocked"]],"related":["PO-O","COST-A","SYS-A"],"draft":null},"records":{"REVIEW-004":[["PO-O","PO-DEMO-004"]],"REVIEW-081":[["COST-A","ALLOC-081"]]}},
+{"id":"OPS-N","key":"ops-n","zh":"消息通知","en":"Notifications","group":"运营管理","path":"/operations/notifications","fr":"AUTO-03","pd":"PD44-N","layout":"L","priority":"P1","example":{"title":"Notifications","columns":["通知|Notification","关联资源|Resource","时间 PST|Time PST","类别|Category"],"rows":[["NOTICE-DEMO-12","INC-081","12-03 18:05","退款证据|Refund evidence","pending"],["NOTICE-DEMO-08","REVIEW-004","12-03 16:50","审批提醒|Review reminder","observed"]],"related":["OPS-E","OPS-A"],"draft":null},"records":{}},
+{"id":"DATA-S","key":"data-s","zh":"同步计划","en":"Sync schedules","group":"数据管理","path":"/data/schedules","fr":"SYNC-01","pd":"PD45-S","layout":"L","priority":"P0","example":{"title":"Sync schedules","columns":["同步计划|Schedule","店铺 / 站点|Store / marketplace","数据流|Stream","规划频率|Planned interval","下次运行|Next run"],"rows":[["SYNC-ORD-US","Ridge Commerce / US","Orders","30 min","真实出站关闭|Live outbound off","blocked"],["SYNC-INV-US","Ridge Commerce / US","Inventory","30 min","未启用|Disabled","draft"]],"related":["DATA-T","DATA-B","SHOP-C"],"draft":null},"records":{}},
+{"id":"DATA-T","key":"data-t","zh":"同步任务","en":"Sync tasks","group":"数据管理","path":"/data/tasks","fr":"SYNC-02/03","pd":"PD45-T","layout":"L","priority":"P0","example":{"title":"Sync tasks","columns":["任务|Task","数据流|Stream","范围|Scope","安全水位|Safe watermark","尝试|Attempt"],"rows":[["RUN-DEMO-032","Orders","Amazon US","12-03 17:30 PST","1","observed"],["RUN-DEMO-033","Finances","Amazon US","未推进|Not advanced","2","blocked"]],"related":["DATA-S","DATA-L","DATA-B"],"draft":null},"records":{}},
+{"id":"DATA-B","key":"data-b","zh":"历史回补","en":"Historical backfill","group":"数据管理","path":"/data/backfill","fr":"ORD-05","pd":"PD45-B","layout":"L","priority":"P0","example":{"title":"Historical backfill","columns":["回补窗口|Backfill window","站点|Marketplace","候选时间区间|Proposed range","历史下限|Earliest eligible","缺口|Coverage gap"],"rows":[["BACKFILL-DEMO-01","Amazon US","11-01 – 11-26","待授权核对|Authorization pending","24 天|24 days","draft"],["BACKFILL-DEMO-02","Amazon US","10-01 – 10-31","未知|Unknown","未评估|Unassessed","blocked"]],"related":["DATA-T","ORD","SHOP-C"],"draft":["规划回补草稿|Draft a backfill window","候选开始日期|Proposed start date","候选结束日期|Proposed end date"]},"records":{}},
+{"id":"DATA-I","key":"data-i","zh":"数据导入","en":"Data imports","group":"数据管理","path":"/data/imports","fr":"SYNC-04","pd":"PD45-I","layout":"L","priority":"P0","example":{"title":"Data imports","columns":["批次|Batch","数据域|Domain","通过 / 错误|Valid / rejected","隔离或校验|Staging or validation","内容摘要|Content digest"],"rows":[["IMPORT-DEMO-883","结算报告|Settlement report","56 / 2","隔离预览|Staging preview","SHA 样例|Sample SHA","review"],["IMPORT-DEMO-884","商品|Catalog","19 / 1","校验拦截|Validation blocked","SHA 样例|Sample SHA","blocked"]],"related":["CAT-I","FIN-R","SYS-E"],"draft":["填写导入预检草稿|Draft an import preflight","数据域|Domain","合成批次参考|Synthetic batch reference"]},"records":{}},
+{"id":"DATA-L","key":"data-l","zh":"接口日志","en":"API logs","group":"数据管理","path":"/data/logs","fr":"SYNC-05","pd":"PD45-L","layout":"L","priority":"P1","example":{"title":"API logs","columns":["请求编号|Request ID","数据流|Stream","耗时|Duration","HTTP","脱敏结果|Redacted result"],"rows":[["REQ-DEMO-442","Orders","481 ms","200","合成成功|Synthetic success","observed"],["REQ-DEMO-447","Finances","1,318 ms","429","等待退避|Awaiting backoff","pending"]],"related":["DATA-T","SYS-A","PROF-E"],"draft":null},"records":{"REQ-DEMO-442":[["DATA-T","RUN-DEMO-032"]],"REQ-DEMO-447":[["DATA-T","RUN-DEMO-033"]]}},
+{"id":"DEMO","key":"demo","zh":"演示数据","en":"Synthetic data scenarios","group":"数据管理","path":"/demo","fr":"MOCK-01","pd":"PD45-M","layout":"W","priority":"P0","example":{"title":"Synthetic data scenarios","columns":["演示场景|Scenario","范围|Scope","样例数量|Sample records","数据类型|Data kind"],"rows":[["DEMO-BASE-US","Amazon US","128","完全虚构|Synthetic only","active"],["DEMO-PARTIAL-US","Amazon US","76 条纳入贡献|76 qualifying","完全虚构|Synthetic only","review"]],"related":["DASH","ORD","PROF"],"draft":null},"records":{}},
+{"id":"SYS-M","key":"sys-m","zh":"成员管理","en":"Members","group":"系统设置","path":"/settings/members","fr":"SYS-01","pd":"PD31-M","layout":"L","priority":"P0","example":{"title":"Members","columns":["成员|Member","角色|Role","授权范围|Scope","邀请期限|Invitation expiration"],"rows":[["demo-owner","Owner","Ridge Commerce / US","—","active"],["demo-checker","Reviewer","采购审批样例|Sample purchase review","12-07 18:00 PST","review"]],"related":["SYS-R","SYS-S","SYS-A"],"draft":["邀请候选草稿|Draft an invitation","样例账号名|Sample account name","角色名称|Role name"]},"records":{}},
+{"id":"SYS-R","key":"sys-r","zh":"角色管理","en":"Roles","group":"系统设置","path":"/settings/roles","fr":"SYS-04","pd":"PD31-R","layout":"L","priority":"P0","example":{"title":"Roles","columns":["角色|Role","类型|Type","候选动作数|Candidate actions","成员|Members","版本|Version"],"rows":[["Owner","内置|Built-in","按范围核对|Scope-specific","1","v2","active"],["Purchase reviewer","自定义候选|Custom candidate","3","1","v1","draft"]],"related":["SYS-M","SYS-S"],"draft":["新增角色草稿|Draft a new role","角色名称|Role name","职责说明|Responsibilities"]},"records":{}},
+{"id":"SYS-S","key":"sys-s","zh":"授权范围","en":"Authorization scopes","group":"系统设置","path":"/settings/scopes","fr":"SYS-05","pd":"PD31-S","layout":"L","priority":"P0","example":{"title":"Authorization scopes","columns":["授权绑定|Grant","主体|Member","资源范围|Resource scope","字段授权|Field scope","版本|Version"],"rows":[["GRANT-DEMO-02","demo-checker","Ridge Commerce / US","采购参考额|Purchase reference amount","v2","review"],["GRANT-DEMO-07","demo-operator","WH-USW","最小库存投影|Minimum stock view","v1","active"]],"related":["SYS-M","SYS-R","SYS-A"],"draft":null},"records":{}},
+{"id":"SYS-P","key":"sys-p","zh":"个人安全","en":"Personal security","group":"系统设置","path":"/settings/security","fr":"SYS-02","pd":"PD31-P","layout":"F","priority":"P0","example":{"title":"Personal security","columns":["本人状态|Personal security","观察范围|Scope","样例结果|Sample result","最近观察 PST|Last observation PST"],"rows":[["SESSION-DEMO-11","仅本人|Self only","样例会话|Sample session","12-04 09:00","observed"],["PASSWORD-POLICY","仅本人|Self only","变更需验证旧密码|Current password required","—","blocked"]],"related":["SYS-A"],"draft":null},"records":{}},
+{"id":"SYS-C","key":"sys-c","zh":"参数配置","en":"Configuration dictionary","group":"系统设置","path":"/settings/config","fr":"SYS-08","pd":"PD31-C","layout":"F","priority":"P1","example":{"title":"Configuration dictionary","columns":["参数|Parameter","业务域|Domain","样例值|Sample value","版本|Version"],"rows":[["display.locale","界面|Interface","zh-CN","v1","active"],["reading.page-size","列表|Lists","20","v2","draft"]],"related":["SYS-A","DATA-S"],"draft":["变更参数草稿|Draft a setting change","参数名称|Parameter name","候选值|Candidate value"]},"records":{}},
+{"id":"SYS-A","key":"sys-a","zh":"操作审计","en":"Audit trail","group":"系统设置","path":"/settings/audit","fr":"SYS-07","pd":"PD31-A","layout":"L","priority":"P0","example":{"title":"Audit trail","columns":["审计编号|Audit event","操作人|Actor","资源|Resource","动作|Action","时间 UTC|Time UTC"],"rows":[["AUDIT-DEM-097","demo-maker","PO-DEMO-004","提交|Submit","12-04 01:10","observed"],["AUDIT-DEM-098","demo-checker","GRANT-DEMO-02","查看|View","12-04 01:12","observed"]],"related":["SYS-S","SYS-E","OPS-A"],"draft":null},"records":{"AUDIT-DEM-097":[["PO-O","PO-DEMO-004"]],"AUDIT-DEM-098":[["SYS-S","GRANT-DEMO-02"]]}},
+{"id":"SYS-E","key":"sys-e","zh":"证据管理","en":"Evidence records","group":"系统设置","path":"/settings/evidence","fr":"SYS-08/06","pd":"PD31-E","layout":"L","priority":"P0","example":{"title":"Evidence records","columns":["证据记录|Evidence","用途|Purpose","来源|Source","指纹状态|Digest status","隔离|Quarantine"],"rows":[["EVID-DEMO-301","退款原批次|Refund sale lot","内部样例|Internal sample","尚未取得|Unavailable","隔离待核|Pending review","blocked"],["EVID-DEMO-318","采购实收|Purchase receipt","合成收货记录|Synthetic receipt","样例指纹|Sample digest","待复核|Awaiting review","review"]],"related":["SYS-A","COST-G","PO-R"],"draft":null},"records":{}},
+{"id":"INST-T","key":"inst-t","zh":"租户管理","en":"Tenant directory","group":"实例管理","path":"/instance/tenants","fr":"SYS-01/03","pd":"PD32-T","layout":"L","priority":"P0","example":{"title":"Tenant directory","columns":["租户标识|Tenant ID","最小名称|Minimum name","创建日期|Created","生命周期|Lifecycle"],"rows":[["TENANT-DEMO-A","Sample tenant A","2026-11-20","活动候选|Sample active","active"],["TENANT-DEMO-B","Sample tenant B","2026-12-01","暂停候选|Sample paused","blocked"]],"related":["INST-H","INST-B"],"draft":null},"records":{}},
+{"id":"INST-H","key":"instance","zh":"系统健康","en":"System health","group":"实例管理","path":"/instance/health","fr":"SYS-03","pd":"PD32-H","layout":"W","priority":"P0","example":null,"records":{}},
+{"id":"INST-B","key":"inst-b","zh":"备份恢复","en":"Backups and restore","group":"实例管理","path":"/instance/backups","fr":"SYS-03","pd":"PD32-B","layout":"L","priority":"P0","example":{"title":"Backups and restore","columns":["备份标识|Backup","生成时间 UTC|Created UTC","最小范围|Minimum scope","恢复验证|Restore validation"],"rows":[["BK-DEMO-20261203","12-03 22:00","本地合成快照|Local synthetic snapshot","待演练|Rehearsal pending","review"],["BK-DEMO-20261202","12-02 22:00","本地合成快照|Local synthetic snapshot","审批未取得|Approval missing","blocked"]],"related":["INST-H","INST-T"],"draft":null},"records":{}}
+]
+</script>
 <script>
 /*
 ISC License
@@ -96,26 +233,40 @@ const ICONS = {
 };
 
 const $ = id => document.getElementById(id);
-const fixture = {
-  dash:['经营总览','经营看板','Overview','Dashboard','grid','PD43-D / FR-DASH-01/02'],
-  ord:['订单管理','全部订单','Orders','All orders','receipt','PD38-O / FR-ORD-01/02/04/06'],
-  po:['采购管理','采购订单','Purchasing','Purchase orders','cart','PD39-O / FR-PO-01'],
-  profit:['利润报表','利润总览','Profit reports','Profit overview','chart','PD35-O / FR-FIN-02'],
-  instance:['实例管理','系统健康','Instance administration','System health','shield','PD32-H / FR-SYS-03'],
-  design:['原型评审','设计系统','Prototype review','Design system','palette','UI-PROTOTYPE-01 / DS-01']
-};
-const groups = [
- ['经营总览','Overview','grid','dash'],['订单管理','Orders','receipt','ord'],
- ['商品管理','Catalog','box'],['库存管理','Inventory','layers'],
- ['采购管理','Purchasing','cart','po'],['物流管理','Logistics','truck'],
- ['成本核算','Costing','calculator'],['财务管理','Finance','wallet'],
- ['利润报表','Profit reports','chart','profit'],['广告管理','Advertising','megaphone'],
- ['店铺管理','Stores','store'],['运营管理','Operations','activity'],
- ['数据管理','Data management','database'],['系统设置','Settings','settings']
-];
+const catalog=JSON.parse($('page-catalog').textContent);
+const pagesByKey=new Map(catalog.map(entry=>[entry.key,entry]));
+const pagesById=new Map(catalog.map(entry=>[entry.id,entry]));
+const keysByPath=new Map(catalog.map(entry=>[entry.path,entry.key]));
+const groups = new Map([
+ ['经营总览',['Overview','grid']],['订单管理',['Orders','receipt']],
+ ['商品管理',['Catalog','box']],['库存管理',['Inventory','layers']],
+ ['采购管理',['Purchasing','cart']],['物流管理',['Logistics','truck']],
+ ['成本核算',['Costing','calculator']],['财务管理',['Finance','wallet']],
+ ['利润报表',['Profit reports','chart']],['广告管理',['Advertising','megaphone']],
+ ['店铺管理',['Stores','store']],['运营管理',['Operations','activity']],
+ ['数据管理',['Data management','database']],['系统设置',['Settings','settings']],
+ ['实例管理',['Instance administration','shield']]
+]);
+const fixture=Object.fromEntries(catalog.map(entry=>{
+ const [groupEn,glyph]=groups.get(entry.group);
+ return [entry.key,[entry.group,entry.zh,groupEn,entry.en,glyph,entry.pd+' / '+entry.fr]];
+}));
+fixture.design=['原型评审','设计系统','Prototype review','Design system','palette','UI-PROTOTYPE-01'];
+fixture.directory=['原型评审','页面目录','Prototype review','Page directory','search','UI-PROTOTYPE-01'];
+const isInstancePage=key=>pagesByKey.get(key)?.group==='实例管理';
 const icon = name => ICONS[name] || ICONS.grid;
 let locale = 'zh', page = 'dash', scenario = 'normal', grain = 'day', listPage = 0;
 let query = '', filter = '', actor = 'maker', toastTimer, restoreFocus, nextPurchase = 5;
+let designPage = 'ord', designState = 'denied';
+let directoryPriority = '';
+let periodView = 'performance';
+const catalogDrafts = new Map();
+const orderFilters = [
+ ['fulfillment',4,'履约状态','Fulfillment',['已发货','待发货']],
+ ['refund',5,'退款状态','Refund',['部分退款','无退款','未观察']],
+ ['finance',6,'财务状态','Finance',['已观察','未核对']]
+];
+const orderStatus = new Map();
 const t = (zh,en) => locale === 'zh' ? zh : en;
 const code = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const orders = [
@@ -139,62 +290,86 @@ const status = value => chip(t(value,enStatus[value] || value),stateKind[value])
 const chip = (label,kind='') => `<span class="chip ${kind}">${label}</span>`;
 const btn = (label,action,style='',glyph='',extra='') => `<button type="button" class="btn ${style}" data-action="${action}" ${extra}>${glyph?icon(glyph):''}${label}</button>`;
 const link = (label,action) => `<button type="button" class="textbtn" data-action="${action}">${label}${icon('chevron')}</button>`;
+function selectField(attributes,options,selected='') {
+ const choices=options.map(([value,label=value])=>`<option value="${code(value)}"${value===selected?' selected':''}>${code(label)}</option>`);
+ return `<select ${attributes}>${choices.join('')}</select>`;
+}
+function labelledSelect(label,attributes,options,selected='',layout='') {
+ return `<label class="${layout}">${label} ${selectField(`${attributes} aria-label="${code(label)}"`,options,selected)}</label>`;
+}
 const navLabel = (key,level) => fixture[key][level + (locale==='zh'?0:2)];
 const navLink = (key,label,glyph,leaf=false) => `<a class="navitem ${leaf?'nav-secondary':''}" href="#${key}"${leaf&&page===key?' aria-current="page"':''}>${glyph?icon(glyph):''}${label}</a>`;
 function navigation() {
-  const inst = page==='instance';
-  const menu = inst
-    ? `${navLink('instance',navLabel('instance',1),'activity',true)}<button class="navitem" disabled>${icon('layers')}${t('租户管理','Tenants')}<span>${t('无权','Restricted')}</span></button><button class="navitem" disabled>${icon('database')}${t('备份恢复','Backups')}<span>${t('未开放','Unavailable')}</span></button>`
-    : groups.map(([zh,en,glyph,key]) => key
-      ? `${navLink(key,t(zh,en),glyph)}${page===key?navLink(key,navLabel(key,1),'',true):''}`
-      : `<button class="navitem" disabled>${icon(glyph)}${t(zh,en)}<span>${t('待设计','Pending')}</span></button>`).join('');
+  const inst=isInstancePage(page);
+  const menu=[...groups].filter(([group])=>(group==='实例管理')===inst).map(([group,[en,glyph]])=>{
+   const entries=catalog.filter(entry=>entry.group===group);
+   const links=entries.map(entry=>navLink(entry.key,navLabel(entry.key,1),'',true)).join('');
+   return `<details class="navgroup"${entries.some(entry=>entry.key===page)?' open':''}><summary class="navitem">${icon(glyph)}${t(group,en)}${icon('chevron')}</summary>${links}</details>`;
+  }).join('');
   return `<div class="brand"><span class="mark">${icon('box')}</span>Merchivra</div>
-  <nav aria-label="${t('主导航','Main navigation')}"><div class="rail-label">${inst?t('实例管理','Instance administration'):t('经营工作台','Seller workspace')}</div>${menu}</nav>
+  <nav aria-label="${t('主导航','Main navigation')}"><div class="rail-label">${inst?t('实例管理','Instance administration'):t('经营工作台','Seller workspace')}</div>${navLink('directory',navLabel('directory',1),'search',true)}${menu}</nav>
   <div class="rail-foot"><nav aria-label="${t('评审入口','Review tools')}">${navLink(inst?'dash':'instance',inst?t('返回经营壳','Seller shell'):t('预览实例壳','Instance shell'),'shield')}${navLink('design',navLabel('design',1),'palette',true)}</nav></div>`;
 }
 function renderShell() {
   $('sidebar').innerHTML = navigation();
   $('top').innerHTML = `<div class="top-group">${btn('', 'menu','mobile-nav','menu',`aria-label="${t('打开导航','Open navigation')}"`)}
-  <span class="context">${page==='instance'?t('独立实例','Standalone instance'):t('远山商贸 · 样例','Ridge Commerce')}</span>
-  ${page==='instance'?'':`<span class="divider"></span><span class="chip info">Amazon US</span>`}</div>
-  <div class="top-group">${chip(t('合成演示','Synthetic'),'info')}${btn(t('EN','中文'),'language','','',`aria-label="${t('切换英文','Switch to Chinese')}"`)}<span class="avatar" aria-hidden="true">${page==='instance'?'I':'R'}</span></div>`;
+  <span class="context">${isInstancePage(page)?t('独立实例','Standalone instance'):t('远山商贸 · 样例','Ridge Commerce')}</span>
+  ${isInstancePage(page)?'':`<span class="divider"></span><span class="chip info">Amazon US</span>`}</div>
+  <div class="top-group">${chip(t('合成演示','Synthetic'),'info')}${btn(t('EN','中文'),'language','','',`aria-label="${t('切换英文','Switch to Chinese')}"`)}<span class="avatar" aria-hidden="true">${isInstancePage(page)?'I':'R'}</span></div>`;
 }
 const labels = {
  normal:['正常','Default'],empty:['无数据','Empty'],setup:['未配置','Unconfigured'],
  loading:['加载中','Loading'],error:['服务错误','Service error'],denied:['无权限','No access'],
  partial:['部分覆盖','Partial coverage'],stale:['来源过期','Stale source'],redacted:['字段受限','Restricted fields']
 };
+const reviewExamples=['dash','ord','po','profit'];
+const scenarioPages = new Set(catalog.map(entry=>entry.key));
+const stateOptions = () => Object.entries(labels).map(([key,[zh,en]])=>[key,t(zh,en)]);
 const source = () => t('远山商贸 / Amazon US · 11月27日–12月3日 · PST · USD','Ridge Commerce / Amazon US · Nov 27–Dec 3 · PST · USD');
 function footer() {
  return `<footer class="review"><span>DS-01 v0.1 · ${fixture[page][5]}</span>
- ${!['design','instance'].includes(page)?`<label>${t('预览状态','Preview state')} <select id="scenario">${Object.entries(labels).map(([key,[zh,en]])=>`<option value="${key}" ${scenario===key?'selected':''}>${t(zh,en)}</option>`).join('')}</select></label>`:''}
+ ${scenarioPages.has(page)?labelledSelect(t('预览状态','Preview state'),'id="scenario"',stateOptions(),scenario):''}
  ${btn(t('记录评审意见','Review notes'),'feedback')}</footer>`;
 }
-function stateView() {
+function statePanel(title,description,{glyph='',action='',error=false,busy=false,inset=false}={}) {
+ const tag=inset?'div':'section';
+ return `<${tag} class="${inset?'state':'panel state'}" role="${error?'alert':'status'}"${busy?' aria-busy="true"':''}>${glyph?icon(glyph):''}<h2>${title}</h2><p>${description}</p>${action}</${tag}>`;
+}
+function stateView(current=scenario,{inset=false,restore='restore'}={}) {
+ const instanceScope=isInstancePage(page);
  const states = {
   empty:[t('当前范围暂无记录','No records in this scope'),t('记录数为 0，金额仍未知。','Record count is 0. Amounts remain unknown.'),'box'],
-  setup:[t('尚未配置可用站点','No marketplace configured'),t('请联系租户管理员配置并授权站点。','Ask a tenant administrator to configure and grant a marketplace.'),'store'],
+  setup:instanceScope?[t('运维观察尚未配置','Service observation is unconfigured'),t('请核对实例维护范围。','Check the instance administration scope.'),'activity']:
+   [t('尚未配置可用站点','No marketplace configured'),t('请联系租户管理员配置并授权站点。','Ask a tenant administrator to configure and grant a marketplace.'),'store'],
   loading:[t('正在读取页面','Loading view'),t('等待当前授权范围内的样例快照。','Waiting for the sample snapshot.'),'refresh'],
   error:[t('暂时无法读取数据','Could not load data'),t('请重试。请求编号 DEMO-503-01。','Retry the request. Request ID DEMO-503-01.'),'alert'],
-  denied:[t('你无权访问此页面','Access restricted'),t('请联系租户管理员核对操作与资源范围。','Ask a tenant administrator to check access and resource scope.'),'shield'],
+  denied:[t('你无权访问此页面','Access restricted'),instanceScope?t('当前样例缺少对应实例操作授权。','The sample lacks the required instance access.'):
+   t('请联系租户管理员核对操作与资源范围。','Ask a tenant administrator to check access and resource scope.'),'shield'],
   redacted:[t('这些字段需要单独授权','Separate field access is required'),t('当前身份无法查看此页的敏感字段。','Sensitive fields are restricted for this actor.'),'shield']
  };
- if (!states[scenario]) return '';
- const [title,description,glyph]=states[scenario];
- return `<section class="panel state" role="${scenario==='error'?'alert':'status'}"${scenario==='loading'?' aria-busy="true"':''}>${icon(glyph)}<h2>${title}</h2><p>${description}</p>${['error','loading'].includes(scenario)?btn(t('读取样例','Load sample'),'restore','primary'):''}</section>`;
+ if (!states[current]) return '';
+ const [title,description,glyph]=states[current];
+ return statePanel(title,description,{glyph,inset,error:current==='error',busy:current==='loading',
+  action:['error','loading'].includes(current)?btn(t('读取样例','Load sample'),restore,'primary'):''});
 }
 function headline(description,actions='') {
  return `<div class="crumb">${navLabel(page,0)} / ${navLabel(page,1)}</div><div class="pagehead"><div><h1>${navLabel(page,1)}</h1><p>${description}</p></div><div class="actions">${actions}</div></div>`;
 }
-function banner() {
+function banner(current=scenario) {
  const copy = {
  partial:t('部分来源已覆盖，缺项继续标为未知。','Some sources are covered. Missing values remain unknown.'),
  stale:t('来源已过期。当前快照保留为历史观察。','Source is stale. This snapshot is historical.')
  };
- return copy[scenario]?`<div class="notice" role="status">${icon('alert')} ${copy[scenario]}</div>`:'';
+ return copy[current]?`<div class="notice" role="status">${icon('alert')} ${copy[current]}</div>`:'';
 }
 function metric(name,value,note,glyph) {
  return `<div class="panel metric"><div class="sectionhead"><span>${name}</span><span class="ic">${icon(glyph)}</span></div><strong>${value}</strong><small>${note}</small></div>`;
+}
+function panel(title,body,{description='',actions=''}={}) {
+ return `<section class="panel pad"><div class="sectionhead"><div><h2>${title}</h2>${description?`<p>${description}</p>`:''}</div>${actions}</div>${body}</section>`;
+}
+function signal(title,detail,action) {
+ return `<div class="signal"><div><h3>${title}</h3>${detail?`<small>${detail}</small>`:''}</div>${action}</div>`;
 }
 const views = {
  day:{values:[1640,2330,1890,3060,2230,2870,4460],ticks:['11/27','11/28','11/29','11/30','12/01','12/02','12/03'],max:5000},
@@ -203,6 +378,7 @@ const views = {
 };
 function dashboard() {
  const chart = views[grain];
+ const pendingPurchase = purchases.find(po=>po.state==='已提交');
  const bars = chart.values.map((v,i)=>`<div class="bar ${i===chart.values.length-1?'hot':''}" style="--height:${v/chart.max*100}%" title="${chart.ticks[i]} · USD ${v.toLocaleString('en-US')}"></div>`).join('');
  const trends = [['day','日','Day'],['week','周','Week'],['month','月','Month']].map(([key,zh,en])=>`<button data-action="grain:${key}" aria-pressed="${grain===key}">${t(zh,en)}</button>`).join('');
  return `<div class="grid">
@@ -210,24 +386,30 @@ function dashboard() {
  ${metric(t('订单数','Orders'),'128',link(t('查看订单样例','View order sample'),'go:ord'),'receipt')}
  ${metric(t('已知贡献','Known contribution'),'USD 5,720.00',t('76 / 128 笔符合计算条件','76 / 128 qualifying orders'),'chart')}
  ${metric(t('实际净利润','Realized net profit'),'—',t('未知 · 等待外部证据与财务签署','Unknown · verification pending'),'shield')}</div>
- <div class="split"><section class="panel pad"><div class="sectionhead"><div><h2>${t('净销售趋势','Net sales trend')}</h2><p>USD · ${t('同一站点与期间，按所选粒度分组','Same scope and period, grouped by interval')}</p></div><div class="seg" aria-label="${t('趋势粒度','Trend interval')}">${trends}</div></div>
+ <div class="split">${panel(t('净销售趋势','Net sales trend'),`
  ${scenario==='partial'||scenario==='stale'?`<div class="state"><p>${t('覆盖或时效不足，趋势暂不可比较。','Trend comparison requires current coverage.')}</p></div>`:`<div class="trend" style="--bars:${chart.values.length}" role="img" aria-label="${chart.values.map((v,i)=>chart.ticks[i]+' USD '+v).join(', ')}"><div class="axis">${[1,.75,.5,.25,0].map(n=>`<small>${chart.max*n/1000}k</small>`).join('')}</div><div class="plot">${bars}</div><div class="day">${chart.ticks.map(d=>`<span>${d}</span>`).join('')}</div></div>`}
- </section><section class="panel pad"><h2>${t('需要关注','Needs attention')}</h2>
- <div class="signal"><div><h3>${t('采购待独立审批','Purchase review due')}</h3><small>PO-DEMO-004</small></div>${link(t('查看','View'),'go:po')}</div>
- <div class="signal"><div><h3>${t('退款成本证据缺失','Refund cost evidence missing')}</h3><small>${t('实际净利润待核','Realized profit pending')}</small></div>${link(t('查看','View'),'go:profit')}</div>
- <div class="signal"><div><h3>${t('库存来源时效','Inventory freshness')}</h3><small>${t('FBA 样例 · 截至 12/03','FBA fixture · through Dec 3')}</small></div>${chip(t('待核','Pending'),'warning')}</div>
- <div class="signal"><div><h3>${t('订单来源截止','Order source cutoff')}</h3><small>12/03 18:00 PST</small></div>${chip(t('样例','Sample'),'info')}</div>
- </section></div><section class="panel pad"><div class="sectionhead"><div><h2>${t('最近订单','Recent orders')}</h2><p>${t('履约、退款与财务状态独立展示','Fulfillment, refunds and finance are shown separately')}</p></div>${link(t('全部订单','All orders'),'go:ord')}</div>${orderTable(orders.slice(0,3))}</section>`;
+ `,{description:t('USD · 同一站点与期间，按所选粒度分组','USD · Same scope and period, grouped by interval'),actions:`<div class="seg" aria-label="${t('趋势粒度','Trend interval')}">${trends}</div>`})}
+ ${panel(t('需要关注','Needs attention'),`
+ ${signal(t('采购待独立审批','Purchase review due'),pendingPurchase?.id||t('暂无待审批采购单','No purchase orders awaiting review'),pendingPurchase?link(t('查看采购单','View purchase order'),'po:'+pendingPurchase.id):'')}
+ ${signal(t('退款成本证据缺失','Refund cost evidence missing'),t('实际净利润待核','Realized profit pending'),link(t('查看退款证据','View refund evidence'),'go:profit?evidence=returns'))}
+ ${signal(t('库存来源时效','Inventory freshness'),t('FBA 样例 · 截至 12/03','FBA fixture · through Dec 3'),chip(t('待核','Pending'),'warning'))}
+ ${signal(t('订单来源截止','Order source cutoff'),'12/03 18:00 PST',chip(t('样例','Sample'),'info'))}`)}</div>
+ ${panel(t('最近订单','Recent orders'),orderTable(orders.slice(0,3),t('最近订单','Recent orders')),{description:t('履约、退款与财务状态独立展示','Fulfillment, refunds and finance are shown separately'),actions:link(t('全部订单','All orders'),'go:ord')})}`;
 }
 function columns(items) {return items.map(([zh,en])=>t(zh,en));}
 const orderHeaders = [['订单号 / SKU','Order / SKU'],['下单时间 PST','Ordered PST'],['渠道','Channel'],['履约','Fulfillment'],['退款','Refund'],['财务','Finance'],['原币金额','Original amount']];
 const poHeaders = [['采购单 / 供应商','PO / supplier'],['收货仓','Destination'],['订购 / 实收','Ordered / received'],['预计到货','Expected'],['状态','Status'],['合同参考额','Contract amount']];
-function table(headers,rows) {
- return `<div class="tablewrap" role="region" aria-label="${navLabel(page,1)}" tabindex="0"><table><thead><tr>${columns(headers).map((h,i)=>`<th scope="col" ${i===headers.length-1?'class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,i)=>`<td ${i===row.length-1?'class="num"':''}>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function recordList(label,headers,rows) {
+ const desktopRows=rows.map(({title,subtitle,amount,cells})=>`<tr><td>${title}<small>${subtitle}</small></td>${cells.map(cell=>`<td>${cell}</td>`).join('')}<td class="num"><b>${amount}</b></td></tr>`).join('');
+ const mobileRows=rows.map(({title,amount,mobileDetail,mobileStatus})=>`<article class="rowcard"><div class="sectionhead">${title}<b>${amount}</b></div>${mobileDetail}${mobileStatus?`<p>${mobileStatus}</p>`:''}</article>`).join('');
+ return `<div class="tablewrap" role="region" aria-label="${label}" tabindex="0"><table><thead><tr>${columns(headers).map((h,i)=>`<th scope="col" ${i===headers.length-1?'class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${desktopRows}</tbody></table></div><div class="mobilecards">${mobileRows}</div>`;
 }
-function orderTable(rows) {
- return table(orderHeaders,rows.map(([id,sku,date,channel,fulfill,refund,finance,amount])=>[`${link(id,'order:'+id)}<small>${sku}</small>`,date,channel,status(fulfill),status(refund),status(finance),`<b>${amount}</b>`]))+
- `<div class="mobilecards">${rows.map(([id,sku,date,channel,fulfill,refund,finance,amount])=>`<article class="rowcard"><div class="sectionhead">${link(id,'order:'+id)}<b>${amount}</b></div><small>${sku} · ${date} PST · ${channel}</small><p>${status(fulfill)}${status(refund)}${status(finance)}</p></article>`).join('')}</div>`;
+function orderTable(rows,label=navLabel('ord',1)) {
+ return recordList(label,orderHeaders,rows.map(([id,sku,date,channel,fulfill,refund,finance,amount])=>{
+  const statuses=[fulfill,refund,finance].map(status);
+  return {title:link(id,'order:'+id),subtitle:sku,amount,cells:[date,channel,...statuses],
+   mobileDetail:`<small>${sku} · ${date} PST · ${channel}</small>`,mobileStatus:statuses.join('')};
+ }));
 }
 function purchaseAmount(po) {
  const [whole,frac=''] = po.cost.split('.');
@@ -236,21 +418,37 @@ function purchaseAmount(po) {
  return po.currency+' '+(total/100n).toLocaleString('en-US')+'.'+String(total%100n).padStart(2,'0');
 }
 function purchaseTable(rows) {
- return table(poHeaders,rows.map(po=>[`${link(po.id,'po:'+po.id)}<small>${po.vendor}</small>`,po.warehouse,po.quantity+' / '+po.received,po.eta,status(po.state),`<b>${purchaseAmount(po)}</b>`]))+
- `<div class="mobilecards">${rows.map(po=>`<article class="rowcard"><div class="sectionhead">${link(po.id,'po:'+po.id)}<b>${purchaseAmount(po)}</b></div><small>${po.vendor} · ${po.warehouse}</small><p>${status(po.state)} ${t('订购 / 实收','Ordered / received')} ${po.quantity} / ${po.received}</p></article>`).join('')}</div>`;
+ return recordList(navLabel('po',1),poHeaders,rows.map(po=>{
+  const receipt=`${po.quantity} / ${po.received}`;
+  const state=status(po.state);
+  return {title:link(po.id,'po:'+po.id),subtitle:po.vendor,amount:purchaseAmount(po),cells:[po.warehouse,receipt,po.eta,state],
+   mobileDetail:`<small>${po.vendor} · ${po.warehouse} · ${t('预计到货','Expected')} ${po.eta}</small>`,
+   mobileStatus:`${state} ${t('订购 / 实收','Ordered / received')} ${receipt}`};
+ }));
 }
 function listing() {
  const orderMode = page==='ord';
  const values = orderMode?['FBA','FBM']:['草稿','已提交','已批准','部分收货','全部收货','已取消'];
- const rows = orderMode?orders.filter(row=>(!filter||row[3]===filter)&&[row[0],row[1]].some(v=>v.includes(query))):purchases.filter(po=>(!filter||po.state===filter)&&po.id.includes(query));
+ const rows = orderMode
+  ? orders.filter(row=>(!filter||row[3]===filter)&&(row[0].startsWith(query)||row[1].includes(query))&&orderFilters.every(([name,column])=>!orderStatus.get(name)||row[column]===orderStatus.get(name)))
+  : purchases.filter(po=>(!filter||po.state===filter)&&po.id.startsWith(query));
  const size=5;
+ const pageCount=Math.max(1,Math.ceil(rows.length/size));
+ listPage=Math.min(listPage,pageCount-1);
  const shown = rows.slice(listPage*size,(listPage+1)*size);
+ const filterLabel=orderMode?t('履约渠道','Fulfillment channel'):t('采购状态','Purchase status');
+ const choices=[['',orderMode?t('全部渠道','All channels'):t('全部状态','All statuses')],...values.map(value=>[value,t(value,enStatus[value]||value)])];
+ const extraFilters=orderMode?orderFilters.map(([name,,zh,en,statuses])=>selectField(
+  `id="order-${name}" data-order-filter="${name}" aria-label="${t(zh,en)}"`,
+  [['',t('全部'+zh,'All '+en.toLowerCase()+' statuses')],...statuses.map(value=>[value,t(value,enStatus[value])])],orderStatus.get(name))).join(''):'';
+ const empty=statePanel(t('没有匹配的记录','No matching records'),t('试试其他关键词或筛选条件。','Try a different search or filter.'),
+  {inset:true,action:btn(t('清空筛选','Clear filters'),'reset')});
  return `<div class="filters"><form class="filters" id="search-form" style="margin:0;flex:1">
  <input name="query" aria-label="${orderMode?t('订单号或 SKU','Order ID or SKU'):t('采购单号','PO number')}" placeholder="${orderMode?t('搜索订单号或 SKU','Search order ID or SKU'):t('搜索采购单号','Search PO number')}" value="${code(query)}" maxlength="80">
- <select id="list-filter" aria-label="${t('筛选','Filter')}"><option value="">${orderMode?t('全部渠道','All channels'):t('全部状态','All statuses')}</option>${values.map(v=>`<option ${filter===v?'selected':''} value="${v}">${t(v,enStatus[v]||v)}</option>`).join('')}</select>
+ ${selectField(`id="list-filter" aria-label="${filterLabel}"`,choices,filter)}${extraFilters}
  <button class="btn" type="submit">${icon('search')}${t('查询','Search')}</button>${btn(t('清空','Reset'),'reset')}</form></div>
- <section class="panel">${shown.length?(orderMode?orderTable(shown):purchaseTable(shown)):`<div class="state"><h2>${t('没有匹配的记录','No matching records')}</h2><p>${t('当前查询返回 0 条记录。','This search returned 0 records.')}</p></div>`}
- <div class="listfoot"><small>${rows.length} ${t('条样例记录','sample records')} · ${Math.min(listPage+1,Math.max(1,Math.ceil(rows.length/size)))} / ${Math.max(1,Math.ceil(rows.length/size))}</small><div class="actions">${btn(t('上一页','Previous'),'prev','','',listPage?'':'disabled')}${btn(t('下一页','Next'),'next','','',(listPage+1)*size>=rows.length?'disabled':'')}</div></div></section>`;
+ <section class="panel">${shown.length?(orderMode?orderTable(shown):purchaseTable(shown)):empty}
+ <div class="listfoot"><small>${rows.length} ${t('条样例记录','sample records')} · ${listPage+1} / ${pageCount}</small><div class="actions">${btn(t('上一页','Previous'),'prev','','',listPage?'':'disabled')}${btn(t('下一页','Next'),'next','','',listPage+1>=pageCount?'disabled':'')}</div></div></section>`;
 }
 const costs = [
  ['净销售','Net sales','18,480.00',100,'sales'],
@@ -269,22 +467,39 @@ function profits() {
  ${metric(t('实际净利润','Realized net profit'),'—',t('未知 · 未核证','Unknown · unverified'),'shield')}</div>
  <div class="split"><section class="panel pad"><h2>${t('费用与贡献','Costs and contribution')}</h2><p class="muted">${t('原币 USD · 选择一项查看来源','Original USD · select an item to inspect its source')}</p>
  ${costs.map(([zh,en,amount,width,key])=>`<div class="waterline">${link(t(zh,en),'evidence:'+key)}<div class="track ${!amount?'unknown':amount.startsWith('−')?'negative':''}"><span style="--width:${width}%"></span></div><b>${amount?'USD '+amount:t('未知','Unknown')}</b></div>`).join('')}</section>
- <section class="panel pad"><h2>${t('证据完整度','Evidence coverage')}</h2>
- <div class="signal"><div><h3>${t('纳入贡献计算','Included in contribution')}</h3><small>76 / 128 ${t('笔订单','orders')}</small></div>${chip(t('部分','Partial'),'warning')}</div>
- <div class="signal"><div><h3>${t('外部费用核证','External cost verification')}</h3><small>${t('缺广告账单与头程凭证','Missing ads and freight evidence')}</small></div>${link(t('查看','View'),'evidence:ads')}</div>
- <div class="signal"><div><h3>${t('退款成本回转','Refund cost reversal')}</h3><small>${t('缺原销售批次与实物处置','Original lot and disposition pending')}</small></div>${link(t('查看','View'),'evidence:returns')}</div>
- <div class="signal"><div><h3>${t('收款归属','Settlement attribution')}</h3><small>${t('银行与 PingPong 待核','Bank and PingPong pending')}</small></div>${chip(t('未知','Unknown'))}</div>
- </section></div>`;
+ ${panel(t('证据完整度','Evidence coverage'),`
+ ${signal(t('纳入贡献计算','Included in contribution'),'76 / 128 '+t('笔订单','orders'),chip(t('部分','Partial'),'warning'))}
+ ${signal(t('外部费用核证','External cost verification'),t('缺广告账单与头程凭证','Missing ads and freight evidence'),link(t('查看广告费用证据','View ads cost evidence'),'evidence:ads'))}
+ ${signal(t('退款成本回转','Refund cost reversal'),t('缺原销售批次与实物处置','Original lot and disposition pending'),link(t('查看退款证据','View refund evidence'),'evidence:returns'))}
+ ${signal(t('收款归属','Settlement attribution'),t('银行与 PingPong 待核','Bank and PingPong pending'),chip(t('未知','Unknown')))}`)}</div>`;
 }
 function instance() {
- return `<section class="panel pad"><div class="sectionhead"><div><h2>${t('基础服务观测','Service observations')}</h2><p>${t('最小实例投影 · 评审样例','Minimal instance projection · review sample')}</p></div>${chip(t('整体未知','Overall unknown'),'warning')}</div>
- ${[['Next.js',t('样例正常','Sample healthy'),'good'],['Spring Boot',t('样例正常','Sample healthy'),'good'],['PostgreSQL',t('未采集','Unobserved'),''],['Redis',t('未启用','Disabled'),'']].map(([name,state,kind])=>`<div class="signal"><h3>${name}</h3>${chip(state,kind)}</div>`).join('')}</section>`;
+ const services=[['Next.js',t('样例正常','Sample healthy'),'good'],['Spring Boot',t('样例正常','Sample healthy'),'good'],['PostgreSQL',t('未采集','Unobserved'),''],['Redis',t('未启用','Disabled'),'']];
+ return panel(t('基础服务观测','Service observations'),services.map(([name,state,kind])=>signal(name,'',chip(state,kind))).join(''),{description:t('最小实例投影 · 评审样例','Minimal instance projection · review sample'),actions:chip(t('整体未知','Overall unknown'),'warning')});
 }
 const tokens=[
  ['画布','Canvas','canvas','#F2F5F9'],['表面','Surface','paper','#FFFFFF'],['正文','Text','ink','#14243A'],['次要文字','Secondary','quiet','#51637C'],['分隔线','Border','line','#D9E2EC'],['导航底色','Navigation','rail','#14283F'],['主操作','Accent','blue','#224FC3'],['键盘焦点','Focus','focus','#1556DB'],['成功','Success','success','#12624C'],['预警','Warning','warn','#854B04'],['危险','Danger','danger','#9B233E'],['未知','Unknown','unknown','#48566A'],['禁用','Disabled','disabled','#58667A']
 ];
+function designStateSample() {
+ const sample=stateView(designState,{inset:true,restore:'design-restore'});
+ return `<p class="muted">${navLabel(designPage,1)} · ${fixture[designPage][5]}</p>${sample||banner(designState)||
+  statePanel(t('数据可用','Data available'),t('完整示例保留该页面的主要操作和数据。','The full example includes this page’s primary actions and data.'),{inset:true,glyph:'activity'})}`;
+}
+function designStateGallery() {
+ return panel(t('页面状态样板','Page state examples'),`
+ <form class="filters" id="design-preview-form">
+ ${labelledSelect(t('样例页面','Example page'),'id="design-page" name="example-page"',reviewExamples.map(key=>[key,navLabel(key,1)]),designPage)}
+ ${labelledSelect(t('样例状态','Example state'),'id="design-state" name="example-state"',stateOptions(),designState)}
+ <button class="btn" type="submit">${t('打开完整页面','Open full page')}</button>
+ </form>
+ <div id="design-state-sample">${designStateSample()}</div>`);
+}
 function design() {
- return `<div class="stack"><section class="panel pad"><h2>${t('色彩与状态','Color and state')}</h2>
+ const templates=panel(t('可复用的页面模板','Reusable page templates'),`
+ ${signal(t('分析工作台','Analytics workspace'),t('共用指标区和信息面板，趋势与财务证据按页面呈现。','Shared metrics and panels with page-specific trends or evidence.'),`<div class="actions">${link(navLabel('dash',1),'go:dash')}${link(navLabel('profit',1),'go:profit')}</div>`)}
+ ${signal(t('记录列表与详情','Record list and detail'),t('共用筛选、分页、桌面表格和手机卡片，明细保留各自字段与操作。','Shared filters, pagination, desktop table and mobile cards with record-specific details and actions.'),`<div class="actions">${link(navLabel('ord',1),'go:ord')}${link(navLabel('po',1),'go:po')}</div>`)}
+ ${signal(t('服务状态面板','Service status panel'),t('共用状态行组件，独立实例壳只显示运维观测。','Shared status rows in the standalone administration shell.'),link(navLabel('instance',1),'go:instance'))}`);
+ return `<div class="stack">${templates}${designStateGallery()}<section class="panel pad"><h2>${t('色彩与状态','Color and state')}</h2>
  <div class="token-grid">${tokens.map(([zh,en,key,hex])=>`<div class="token"><i style="background:var(--${key})"></i><div><b>${t(zh,en)}</b><br><small>${hex}</small></div></div>`).join('')}</div>
  <div class="inline">${chip(t('已核对','Verified'),'good')}${chip(t('部分覆盖','Partial coverage'),'warning')}${chip(t('服务错误','Service error'),'danger')}${chip(t('未知','Unknown'))}${chip(t('已隐藏','Restricted'),'disabled')}</div></section>
  <div class="split"><section class="panel pad"><h2>${t('字体与数字','Type and numerals')}</h2><p class="muted">System UI · PingFang SC · Microsoft YaHei · Noto Sans CJK SC</p>
@@ -293,6 +508,127 @@ function design() {
  <div class="spec-row">${[6,10,16].map(n=>`<div class="radius" style="border-radius:${n}px">${n} px</div>`).join('')}</div><small>${t('桌面行高 56 px · 桌面控件 40 px · 手机控件 44 px','Desktop row 56 px · desktop control 40 px · mobile control 44 px')}</small></section></div>
  <section class="panel pad"><h2>${t('图标、导航与组件','Icons, navigation and components')}</h2><p class="muted">${t('Lucide 线性图标。桌面固定顶栏与滚动侧栏，手机使用导航抽屉。','Lucide line icons. Sticky header and scrollable sidebar on desktop, navigation drawer on mobile.')}</p>
  <div class="spec-row">${['grid','receipt','cart','chart','shield','search','alert','refresh'].map(key=>`<span class="control">${icon(key)}</span>`).join('')}</div><div class="actions">${btn(t('主操作','Primary action'),'create','primary','plus')}${btn(t('次操作','Secondary action'),'go:ord','','receipt')}${btn(t('当前不可用','Unavailable'),'','','','disabled')}${btn(t('查看详情样板','Detail sample'),'order:DEMO-1048')}</div></section></div>`;
+}
+const catalogStatuses={
+ active:['启用样例','Sample active','good'],observed:['已观察','Observed','info'],draft:['草稿','Draft',''],
+ review:['待复核','Awaiting review','warning'],pending:['待处理','Pending','warning'],
+ stale:['来源过期','Stale source','warning'],blocked:['有阻断','Blocked','danger']
+};
+const catalogText=value=>t(...(value.includes('|')?value.split('|',2):[value,value]));
+const catalogLabel=value=>code(catalogText(value));
+function catalogStatus(key) {
+ const [zh,en,kind]=catalogStatuses[key];
+ return chip(t(zh,en),kind);
+}
+function catalogLinks(entry) {
+ return `<div class="catalog-related">${entry.example.related.map(id=>{
+  const target=pagesById.get(id);
+  return link(navLabel(target.key,1),'go:'+target.key);
+ }).join('')}</div>`;
+}
+function catalogDirectory() {
+ const found=catalog.filter(entry=>(!directoryPriority||entry.priority===directoryPriority)&&
+  [entry.id,entry.zh,entry.en,entry.group,entry.path,entry.fr,entry.pd].some(value=>value.toUpperCase().includes(query)));
+ return `<div class="stack"><form id="directory-form" class="filters">
+ <input name="query" value="${code(query)}" placeholder="${t('页面、编号、路径或需求','Page, ID, path or requirement')}" aria-label="${t('搜索页面','Search pages')}" maxlength="80">
+ ${labelledSelect(t('优先级','Priority'),'id="directory-priority"',[['',t('全部','All')],['P0'],['P1']],directoryPriority)}
+ <button class="btn" type="submit">${icon('search')}${t('查询','Search')}</button>
+ </form>${found.length?[...groups].filter(([group])=>found.some(entry=>entry.group===group)).map(([group,[en]])=>panel(t(group,en),
+  `<div class="catalog-columns">${found.filter(entry=>entry.group===group).map(entry=>`<article class="catalog-card" data-page-id="${entry.id}">
+  ${link(navLabel(entry.key,1),'go:'+entry.key)}<p>${entry.id} · ${entry.priority} · ${entry.pd}</p><small>${entry.path}</small></article>`).join('')}</div>`)).join(''):
+  statePanel(t('没有匹配页面','No matching pages'),t('请更换关键词或优先级。','Try a different search or priority.'))}</div>`;
+}
+function catalogRows(entry) {
+ const {columns,rows}=entry.example;
+ const filtered=rows.map((row,index)=>({row,index})).filter(({row})=>(!filter||row.at(-1)===filter)&&row.some(value=>value.toUpperCase().includes(query)));
+ const size=5, pageCount=Math.max(1,Math.ceil(filtered.length/size));
+ listPage=Math.min(listPage,pageCount-1);
+ const shown=filtered.slice(listPage*size,(listPage+1)*size);
+ const headers=columns.map(column=>[catalogText(column),catalogText(column)]).concat([[t('状态','Status'),t('状态','Status')]]);
+ const records=shown.map(({row,index})=>{
+  const cells=row.slice(1,-1).map(catalogLabel);
+  return {title:link(catalogLabel(row[0]),'catalog-record:'+index),subtitle:'',amount:catalogStatus(row.at(-1)),cells,
+   mobileDetail:`<dl class="catalog-mobile-fields">${cells.map((value,i)=>`<div><dt>${catalogLabel(columns[i+1])}</dt><dd>${value}</dd></div>`).join('')}</dl>`};
+ });
+ const statusOptions=[['',t('全部','All')],...[...new Set(rows.map(row=>row.at(-1)))].map(key=>[key,t(...catalogStatuses[key].slice(0,2))])];
+ return `<form class="filters" id="catalog-search-form"><input name="query" aria-label="${t('搜索记录','Search records')}" value="${code(query)}" maxlength="80" placeholder="${t('搜索样例记录','Search sample records')}">
+ ${labelledSelect(t('业务状态','Record status'),'id="catalog-status"',statusOptions,filter)}
+ <button class="btn" type="submit">${icon('search')}${t('查询','Search')}</button>${btn(t('清空','Reset'),'reset')}</form>
+ <section class="panel">${records.length?recordList(navLabel(entry.key,1),headers,records):statePanel(t('没有匹配的记录','No matching records'),t('试试其他关键词或筛选条件。','Try a different search or filter.'),{inset:true,action:btn(t('清空筛选','Clear filters'),'reset')})}
+ <div class="listfoot"><small>${filtered.length} ${t('条样例记录','sample records')} · ${listPage+1} / ${pageCount}</small><div class="actions">${btn(t('上一页','Previous'),'prev','','',listPage?'':'disabled')}${btn(t('下一页','Next'),'next','','',listPage+1>=pageCount?'disabled':'')}</div></div></section>`;
+}
+const configurationNotes={
+ 'SHOP-C':['真实连接关闭。可核对样例能力与验证结果。','Live connections are off. Inspect sample capabilities and verification.'],
+ 'SHOP-A':['广告授权单独审查，店铺授权不代表广告已连接。','Ads authorization is reviewed independently from seller authorization.'],
+ 'SYS-P':['这里只展示本人样例会话与密码规则，不接收真实密码。','Review sample sessions and password rules. Do not enter a real password.'],
+ 'SYS-C':['候选参数可暂存为样例草稿，配置和审计仍按候选合同区分。','Draft candidate settings locally. Configuration and audit remain separate.']
+};
+const protectedOperations={
+ 'SHOP-C':['真实授权','Authorize live','真实 Seller 授权关闭。','Live Seller authorization is off.'],
+ 'SHOP-A':['真实广告授权','Authorize Ads','广告授权按独立审核流程处理。','Ads authorization requires independent review.'],
+ 'PO-PAY':['确认实付','Confirm payment','实付仍待核证。','Actual payment is unverified.'],
+ 'INV-F':['同步平台库存','Sync FBA inventory','真实出站关闭。','Live outbound requests are off.'],
+ 'INV-3':['提交海外仓指令','Send 3PL instruction','外部仓库连接未接入。','The external warehouse connection is unavailable.'],
+ 'LOG-B':['确认实际发货','Confirm dispatch','实发须有独立仓库证据。','Dispatch requires independent warehouse evidence.'],
+ 'COST-A':['确认分摊','Confirm allocation','分摊规则尚未签署。','The allocation policy is unsigned.'],
+ 'COST-G':['确认销售成本','Confirm sales COGS','实际成本与回转需要独立证据。','Actual COGS and reversals require independent evidence.'],
+ 'FIN-B':['确认银行入账','Confirm bank receipt','银行与 PingPong 归属待核。','Bank and PingPong attribution is unverified.'],
+ 'FIN-X':['启用汇率','Activate exchange rate','汇率政策未签，保留原币观察。','FX policy is unsigned. Observations retain their original currency.'],
+ 'FIN-C':['正式关账','Close period','仍有待核差异和外部证据。','Open differences and evidence remain.'],
+ 'PROF-E':['下载正式报表','Download official report','当前范围只有合成任务状态。','Only synthetic job states are available here.'],
+ 'DATA-S':['真实启动同步','Start live sync','30 分钟是候选频率，真实出站关闭。','The 30-minute interval is proposed. Live outbound requests are off.'],
+ 'DATA-T':['真实重试','Retry live task','原任务授权与续页状态须由后端复核。','The original authorization and checkpoint require server-side verification.'],
+ 'SYS-P':['修改真实密码','Change real password','密码修改仅在本人认证系统内办理。','Password changes require the authenticated application.'],
+ 'INST-T':['暂停真实租户','Suspend live tenant','实例生命周期动作需独立审批。','Instance lifecycle actions require independent approval.'],
+ 'INST-B':['执行恢复','Restore backup','仅展示演练与审批状态。','Only rehearsal and approval states are shown.']
+};
+function genericPage(entry) {
+ const {columns,rows,draft}=entry.example;
+ const localDraft=catalogDrafts.get(entry.id);
+ const draftPanel=localDraft?panel(t('本次会话草稿','Draft in this session'),facts(draft.slice(1).map((label,index)=>[catalogLabel(label),code(localDraft[index])])),
+  {actions:btn(t('重新编辑','Edit draft'),'catalog-draft')}):'';
+ const stats=entry.layout==='W'?'<div class="grid catalog-summary">'+columns.slice(1,5).map((column,index)=>metric(catalogLabel(column),catalogLabel(rows[0][index+1]),catalogLabel(rows[0][0]),fixture[entry.key][4])).join('')+'</div>':'';
+ const configuration=entry.layout==='F'?panel(t('配置范围','Configuration scope'),
+  `<p>${t(...configurationNotes[entry.id])}</p>${rows.map((row,index)=>signal(catalogLabel(row[0]),catalogLabel(row[1]),link(t('查看配置样例','Inspect sample settings'),'catalog-record:'+index))).join('')}`):'';
+ const restriction=protectedOperations[entry.id];
+ const boundary=restriction?panel(t('操作条件','Action conditions'),`<p>${t(...restriction.slice(2))}</p>`,
+  {actions:btn(t(...restriction.slice(0,2)),'','','','disabled')}):'';
+ const related=panel(t('关联页面','Related pages'),catalogLinks(entry));
+ const optional=entry.id==='PO-S'?panel(t('供应商绩效样例','Supplier performance sample'),
+  facts([[t('统计窗口','Window'),'11-27 – 12-03 PST'],[t('已观察收货批次','Observed receipt lots'),'2'],[t('准时率','On-time rate'),t('待核','Unverified')],[t('质量覆盖','QC coverage'),'1 / 2']]),
+  {actions:link(navLabel('po-r',1),'go:po-r')}):entry.id==='SYS-E'?panel(t('证据保留与隔离','Evidence retention and quarantine'),
+  facts([[t('留存政策','Retention policy'),t('待签署','Awaiting approval')],[t('样例来源','Sample provenance'),t('内部合成','Internal synthetic')],[t('隔离记录','Quarantined records'),'1']]),
+  {actions:link(navLabel('sys-a',1),'go:sys-a')}):'';
+ const periodNavigation=entry.id==='PROF-P'?`<div class="seg" aria-label="${t('期间视图','Period view')}">${[['performance','期间损益','Performance'],['cash','资金流','Cash flow']].map(([key,zh,en])=>`<button type="button" data-action="period-view:${key}" aria-pressed="${periodView===key}">${t(zh,en)}</button>`).join('')}</div>`:'';
+ const cash=entry.id==='PROF-P'&&periodView==='cash';
+ const content=cash?panel(t('资金流与到账核证','Cash flow and receipt verification'),
+  facts([[t('期间','Period'),rows[0][0]],[t('银行核证到账','Verified bank receipts'),t('未知','Unknown')],[t('资金流证据','Cash flow evidence'),t('结算、收款和银行归属待核。','Settlement, payout and bank attribution require verification.')]]),
+  {actions:link(navLabel('fin-b',1),'go:fin-b')}):stats+configuration+catalogRows(entry);
+ return `<div class="stack" data-prototype-page="${entry.id}">${periodNavigation}${content}${boundary}${draftPanel}${optional}${related}</div>`;
+}
+function catalogRecord(entry,index) {
+ const row=entry.example.rows[index];
+ if(!row) return;
+ const direct=(entry.records[row[0]]??[]).map(([id,reference])=>{
+  const target=pagesById.get(id);
+  return link(navLabel(target.key,1)+' · '+code(reference),'go:'+target.key+'?record='+encodeURIComponent(reference));
+ }).join('');
+ detailDrawer(catalogLabel(row[0]),{
+  amountLabel:t('记录标识','Record reference'),amount:catalogLabel(row[0]),statuses:catalogStatus(row.at(-1)),
+  sourceLabel:entry.pd+' / '+entry.fr+' · '+t('合成样例','Synthetic example'),
+  sections:[
+   [t('观察与来源','Observation and source'),facts(entry.example.columns.slice(1).map((column,i)=>[catalogLabel(column),catalogLabel(row[i+1])]))],
+   [t('查看相关页面','Inspect related pages'),(direct?`<div class="catalog-related">${direct}</div>`:'')+catalogLinks(entry)]
+  ]
+ });
+}
+function openCatalogDraft(entry) {
+ const [title,...fields]=entry.example.draft;
+ const values=catalogDrafts.get(entry.id)??[];
+ modal(catalogLabel(title),`<form id="catalog-draft-form" class="formgrid">
+ ${fields.map((field,index)=>`<label class="wide">${catalogLabel(field)}<input name="field-${index}" value="${code(values[index]??'')}" maxlength="120" required></label>`).join('')}
+ <p class="wide muted">${t('草稿只保留在此浏览会话。','This draft is kept in this browser session only.')}</p>
+ <div class="actions wide">${btn(t('取消','Cancel'),'close')}<button class="btn primary" type="submit">${t('保存样例草稿','Save sample draft')}</button></div></form>`);
 }
 function render() {
  document.documentElement.lang=locale==='zh'?'zh-CN':'en';
@@ -303,7 +639,8 @@ function render() {
  dash:source(),ord:t('Amazon US · 11月27日–12月3日 · PST · 平台观察原币','Amazon US · Nov 27–Dec 3 · PST · Original currency'),
  po:t('远山商贸 · 采购合同原币与仓库实收进度','Ridge Commerce · Contract currency and warehouse receipts'),
  profit:source(),instance:t('2026-12-04 09:20 UTC · 合成观测','2026-12-04 09:20 UTC · Synthetic observations'),
- design:t('蓝灰经营工作台 · DS-01 视觉与组件样板','Blue-gray seller workspace · DS-01 design kit')
+ design:t('蓝灰经营工作台 · 视觉与组件样板','Blue-gray seller workspace · Design kit'),
+ directory:t('70 个页面 · P0 62 个 / P1 8 个','70 pages · 62 P0 / 8 P1')
  };
  const empty=stateView();
  const actions = {
@@ -313,8 +650,11 @@ function render() {
  profit: btn(t('查看核证条件','Verification requirements'),'evidence:returns','','shield'),
  instance:btn(t('刷新样例','Refresh sample'),'refresh','','refresh')
  };
- const pageViews = {dash:dashboard,ord:listing,po:listing,profit:profits,instance,design};
- $('main').innerHTML = headline(descriptions[page],empty?'':actions[page])+banner()+(empty||pageViews[page]())+footer();
+ const pageViews = {dash:dashboard,ord:listing,po:listing,profit:profits,instance,design,directory:catalogDirectory};
+ const entry=pagesByKey.get(page);
+ const description=descriptions[page]??(entry.id+' · '+entry.pd+' · '+entry.fr+' · '+entry.path);
+ const primary=entry?.example?.draft?btn(catalogLabel(entry.example.draft[0]),'catalog-draft','primary','plus'):actions[page];
+ $('main').innerHTML = headline(description,empty?'':primary)+banner()+(empty||(pageViews[page]?pageViews[page]():genericPage(entry)))+footer();
 }
 const dlg=$('dialog');
 function modal(title,body,drawer=false) {
@@ -324,9 +664,14 @@ function modal(title,body,drawer=false) {
  dlg.classList.toggle('drawer',drawer);
  if(!dlg.open) dlg.showModal();
  dlg.scrollTop=0;
- $('dialog-body').querySelector('input,textarea,select,button:not(:disabled)')?.focus();
+ const bodyContent=$('dialog-body');
+ (bodyContent.querySelector('[autofocus],[data-dialog-start]')||bodyContent.querySelector('input,textarea,select,button:not(:disabled),a[href]'))?.focus();
 }
-dlg.addEventListener('close',()=>{if(restoreFocus?.isConnected) restoreFocus.focus();else $('main').focus({preventScroll:true});});
+dlg.addEventListener('close',()=>{
+ if(dlg.open) return;
+ if(restoreFocus?.isConnected) restoreFocus.focus();
+ else $('main').focus({preventScroll:true});
+});
 function toast(message){
  $('toast').textContent=message;
  $('toast').hidden=false;
@@ -336,34 +681,54 @@ function toast(message){
 function facts(pairs) {
  return `<dl class="facts">${pairs.map(([name,value])=>`<dt>${name}</dt><dd>${value}</dd>`).join('')}</dl>`;
 }
+function detailDrawer(title,{amountLabel,amount,statuses='',sourceLabel='',sections,actions=''}) {
+ modal(title,`<div class="detail-summary" data-dialog-start tabindex="-1">
+ ${statuses?`<div class="inline">${statuses}</div>`:''}
+ <div class="detail-amount"><span>${amountLabel}</span><strong>${amount}</strong></div>
+ ${sourceLabel?`<small>${sourceLabel}</small>`:''}</div>
+ <div>${sections.map(([heading,body])=>`<section class="detail-section"><h3>${heading}</h3>${body}</section>`).join('')}</div>
+ ${actions?`<div class="detail-actions actions">${actions}</div>`:''}`,true);
+}
 function orderDetail(id) {
  const row=orders.find(item=>item[0]===id);
  if (!row) return;
  const [orderId,sku,date,channel,fulfill,refund,finance,amount]=row;
- modal(orderId,`<p>${source()}</p><div class="inline">${status(fulfill)}${status(refund)}${status(finance)}</div>
- ${facts([[t('订单渠道','Channel'),channel],[t('下单时间','Ordered'),date+' PST'],[t('订单观察金额','Observed amount'),amount],[t('数据来源','Source'),t('订单合成快照','Synthetic order observation')]])}
- <h3>${t('商品行','Order lines')}</h3><p>${sku} · ${t('1 件','1 unit')}</p>
- <h3>${t('履约与退款','Fulfillment and refunds')}</h3><p>${enStatus[refund] ? t(refund,enStatus[refund]) : refund} · ${t('退款 COGS 未知','Refund COGS unknown')}</p>
- <h3>${t('财务与利润','Finance and profit')}</h3><p>${t('结算归属未知，实际净利润未知。','Settlement attribution and realized net profit are unknown.')}</p>
- ${btn(t('查看同范围利润','View scoped profit'),'go:profit')}`,true);
+ detailDrawer(orderId,{
+  amountLabel:t('订单观察金额','Observed order amount'),amount,sourceLabel:source(),
+  statuses:[fulfill,refund,finance].map(status).join(''),
+  sections:[
+   [t('订单与商品行','Order and items'),facts([[t('下单时间','Ordered'),date+' PST'],['SKU',sku],[t('样例数量','Sample quantity'),t('1 件','1 unit')]])],
+   [t('履约与退款','Fulfillment and refunds'),facts([[t('订单渠道','Channel'),channel],[t('履约状态','Fulfillment status'),status(fulfill)],[t('退款状态','Refund status'),status(refund)]])],
+   [t('财务观察','Financial observation'),facts([[t('财务状态','Financial status'),status(finance)],[t('退款 COGS','Refund COGS'),t('未知','Unknown')],[t('结算归属','Settlement attribution'),t('未知','Unknown')],[t('实际净利润','Realized net profit'),t('未知','Unknown')]])]
+  ],
+  actions:btn(t('查看同范围利润','View scoped profit'),'go:profit')+(refund==='部分退款'?btn(t('查看退款证据','View refund evidence'),'go:profit?evidence=returns'):'')
+ });
 }
 function purchaseDetail(id) {
  const po=purchases.find(item=>item.id===id);
  if(!po) return;
  const review=po.state==='已提交';
  const canReview=review&&actor==='checker';
- modal(po.id,`<div class="inline">${status(po.state)}${chip(t('合成样例','Synthetic example'),'info')}</div>
- ${facts([[t('供应商','Supplier'),po.vendor],[t('收货仓候选','Proposed destination'),po.warehouse],[t('预计到货','Expected arrival'),po.eta],[t('订购 / 实收','Ordered / received'),po.quantity+' / '+po.received],[t('合同参考额','Contract amount'),purchaseAmount(po)],[t('采购行','PO line'),po.sku],[t('创建与提交人','Maker and submitter'),t('样例录入员','Sample maker')],[t('实际付款','Actual payment'),t('未知','Unknown')]])}
- ${review?`<div class="notice">${t('当前评审身份','Current review actor')} · ${canReview?t('独立复核人','Independent reviewer'):t('创建与提交人，无自审权限','Maker and submitter, self-approval blocked')}</div><div class="actions">${btn(canReview?t('切换录入员','Switch to maker'):t('切换独立复核人','Switch to reviewer'),'actor:'+id)}${btn(t('独立审批','Approve independently'),'approval:'+id,'primary','shield',canReview?'':'disabled')}</div>`:''}
- ${po.state==='草稿'?btn(t('提交样例草稿','Submit sample draft'),'submit:'+id,'primary'):''}`,true);
+ const actorNotice=review?`<p class="notice">${t('当前评审身份','Current review actor')} · ${canReview?t('独立复核人','Independent reviewer'):t('创建与提交人，无自审权限','Maker and submitter, self-approval blocked')}</p>`:'';
+ const reviewActions=review?btn(canReview?t('切换录入员','Switch to maker'):t('切换独立复核人','Switch to reviewer'),'actor:'+id)+
+  btn(t('独立审批','Approve independently'),'approval:'+id,'primary','shield',canReview?'':'disabled'):'';
+ detailDrawer(po.id,{
+  amountLabel:t('合同参考额','Contract amount'),amount:purchaseAmount(po),
+  statuses:status(po.state)+chip(t('合成样例','Synthetic example'),'info'),
+  sections:[
+   [t('采购与收货','Purchase and receiving'),facts([[t('供应商','Supplier'),po.vendor],['SKU',po.sku],[t('收货仓候选','Proposed destination'),po.warehouse],[t('预计到货','Expected arrival'),po.eta],[t('订购 / 实收','Ordered / received'),po.quantity+' / '+po.received]])],
+   [t('审批与付款','Review and payment'),facts([[t('创建与提交人','Maker and submitter'),t('样例录入员','Sample maker')],[t('实际付款','Actual payment'),t('未知','Unknown')]])+actorNotice]
+  ],
+  actions:reviewActions+(po.state==='草稿'?btn(t('提交样例草稿','Submit sample draft'),'submit:'+id,'primary'):'')
+ });
 }
 function create() {
  modal(t('新建采购单','New purchase order'),`<form class="formgrid" id="purchase-form">
- <label>${t('供应商','Supplier')}<select name="vendor" required><option value="">${t('请选择','Choose')}</option><option>青川包装</option><option>远岸织造</option></select></label>
- <label>${t('收货仓候选','Proposed destination')}<select name="warehouse" required><option>FBA 海运备货区</option><option>美国西部 3PL</option></select></label>
- <label>${t('原币','Original currency')}<select name="currency"><option>CNY</option><option>USD</option></select></label>
+ ${labelledSelect(t('供应商','Supplier'),'name="vendor" required',[['',t('请选择','Choose')],['青川包装'],['远岸织造']])}
+ ${labelledSelect(t('收货仓候选','Proposed destination'),'name="warehouse" required',[['FBA 海运备货区'],['美国西部 3PL']])}
+ ${labelledSelect(t('原币','Original currency'),'name="currency"',[['CNY'],['USD']])}
  <label>${t('预计到货候选','Proposed arrival')}<input name="eta" type="date" required></label>
- <label class="wide">SKU <select name="sku"><option>PK-CUBE-04</option><option>DESK-MAT-GR</option><option>CABLE-TIE-12</option></select></label>
+ ${labelledSelect('SKU','name="sku"',[['PK-CUBE-04'],['DESK-MAT-GR'],['CABLE-TIE-12']],'','wide')}
  <label>${t('数量','Quantity')}<input name="quantity" type="number" min="1" max="1000000" step="1" required></label>
  <label>${t('原币单价','Original unit price')}<input name="cost" inputmode="decimal" pattern="[0-9]{1,10}([.][0-9]{1,2})?" required></label>
  <small class="wide">${t('原型表单 · 草稿仅保存在本次页面会话。','Prototype form · drafts last for this page session.')}</small>
@@ -381,29 +746,71 @@ function evidence(key) {
  ads:[t('广告报告花费与实际账单收费分别核证。实际广告费用未知。','Ad report spend and actual billed charges require separate evidence. Actual ads cost is unknown.')],
  returns:[t('原销售批次、实物退货处置及退款 COGS 回转证据待核。','Original sale lot, physical return disposition and refund COGS reversal evidence are pending.')]
  };
- modal(t(zh,en),`<p>${source()}</p>${facts([[t('金额','Amount'),amount?'USD '+amount:t('未知','Unknown')],[t('来源说明','Evidence'),explanations[key][0]]])}${btn(t('关闭','Close'),'close')}`,true);
+ detailDrawer(t(zh,en),{
+  amountLabel:t('金额','Amount'),amount:amount?'USD '+amount:t('未知','Unknown'),sourceLabel:source(),
+  sections:[[t('来源说明','Evidence'),`<p>${explanations[key][0]}</p>`]]
+ });
 }
 function go(key){
  if(dlg.open) dlg.close();
  if(location.hash==='#'+key){ activate(key); }
  else location.hash=key;
 }
-function activate(key, focusMain=true) {
+function activate(route, focusMain=true) {
+ const [routeName,queryString]=route.split('?');
+ const key=keysByPath.get(routeName)??routeName;
+ const params=new URLSearchParams(queryString);
+ const preview=params.get('state');
  if (!Object.hasOwn(fixture,key)) {
   page='design'; scenario='normal'; render();
   $('main').innerHTML=`<section class="panel state"><h1>${t('原型页面未找到','Prototype page not found')}</h1><p>${t('请从导航选择页面。','Choose a prototype page from navigation.')}</p><a href="#dash">${t('返回经营看板','Back to dashboard')}</a></section>`;
  } else {
-  page=key;scenario='normal';listPage=0;query='';filter='';actor='maker';render();
+  page=key;
+  scenario=scenarioPages.has(key)&&Object.hasOwn(labels,preview)?preview:defaultScenario(key);
+  listPage=0;query='';filter='';directoryPriority='';periodView='performance';orderStatus.clear();actor='maker';render();
  }
  if(dlg.open) dlg.close();
  scrollTo(0,0);
  if(focusMain) $('main').focus({preventScroll:true});
+ if(key==='profit'&&scenario==='normal'&&params.get('evidence')==='returns') evidence('returns');
+ const entry=pagesByKey.get(key);
+ const record=params.get('record');
+ if(scenario==='normal'&&record){
+  if(entry?.example){
+   const index=entry.example.rows.findIndex(row=>row[0]===record);
+   if(index!==-1) catalogRecord(entry,index);
+  }else if(key==='ord') orderDetail(record);
+  else if(key==='po') purchaseDetail(record);
+ }
+}
+const defaultScenario=key=>key==='inst-t'?'denied':'normal';
+function setScenario(next,focusId) {
+ scenario=next;
+ const reference='#'+page+(next===defaultScenario(page)?'':'?state='+next);
+ history.replaceState(null,'',reference);
+ render();
+ $(focusId).focus();
+}
+function reviewNotes() {
+ const reference=scenario==='normal'&&page==='profit'&&location.hash==='#profit?evidence=returns'
+  ? location.hash : '#'+page+(scenario===defaultScenario(page)?'':'?state='+scenario);
+ modal(t('评审意见','Review notes'),`<form id="feedback-form" class="formgrid">
+ <label class="wide">${t('针对','For')} <input readonly name="review-target" value="${code(navLabel(page,1))} · ${code(fixture[page][5])}"></label>
+ <label class="wide">${t('复现位置','Reproduction reference')} <input readonly name="review-reference" value="${code(reference)}"></label>
+ <label class="wide">${t('意见草稿','Review draft')}<textarea name="note" autofocus required maxlength="2000" rows="5" placeholder="${t('描述现象及预期表现','Describe what happened and what you expected')}"></textarea></label>
+ <button class="btn primary wide" type="submit">${t('下载评审意见','Download notes')}</button></form>`);
 }
 $('skip-link').addEventListener('click',event=>{
  event.preventDefault();
  $('main').focus();
 });
 document.addEventListener('click',event=>{
+ const currentNavLink=event.target.closest('#dialog-body nav a');
+ if(currentNavLink?.hash===(location.hash.split('?')[0]||'#dash')){
+  event.preventDefault();
+  dlg.close();
+  return;
+ }
  const button=event.target.closest('[data-action]');
  if(!button) return;
  const [action,value]=button.dataset.action.split(':');
@@ -412,16 +819,22 @@ document.addEventListener('click',event=>{
   case 'menu':modal(t('导航','Navigation'),`<aside style="display:flex;position:static;height:auto;margin:-20px -14px">${navigation()}</aside>`,true);break;
   case 'language':locale=locale==='zh'?'en':'zh';render();$('top').querySelector('[data-action=language]').focus();break;
   case 'grain':grain=value;render();document.querySelector('[aria-pressed=true]')?.focus();break;
-  case 'restore':scenario='normal';render();$('main').focus();break;
+  case 'period-view':periodView=value;render();document.querySelector('[data-action^="period-view:"][aria-pressed=true]').focus();break;
+  case 'restore':setScenario('normal','main');break;
+  case 'design-restore':
+   designState='normal';$('design-state').value=designState;
+   $('design-state-sample').innerHTML=designStateSample();$('design-state').focus();break;
   case 'close':dlg.close();break;
   case 'refresh':toast(t('合成快照已重读','Synthetic snapshot refreshed'));break;
-  case 'reset':query='';filter='';listPage=0;render();document.querySelector('[name=query]').focus();break;
+  case 'reset':query='';filter='';orderStatus.clear();listPage=0;render();document.querySelector('[name=query]').focus();break;
   case 'next':listPage++;render();document.querySelector('[data-action=prev]').focus();break;
   case 'prev':listPage--;render();document.querySelector('[data-action=next]').focus();break;
   case 'order':orderDetail(value);break;
   case 'po':purchaseDetail(value);break;
   case 'create':create();break;
-  case 'actor':actor=actor==='maker'?'checker':'maker';purchaseDetail(value);break;
+  case 'catalog-record':catalogRecord(pagesByKey.get(page),Number(value));break;
+  case 'catalog-draft':openCatalogDraft(pagesByKey.get(page));break;
+  case 'actor':actor=actor==='maker'?'checker':'maker';purchaseDetail(value);$('dialog-body').querySelector('[data-action^="actor:"]').focus();break;
   case 'submit': {
    const po=purchases.find(item=>item.id===value);
    if (po?.state==='草稿') {po.state='已提交';actor='maker';render();purchaseDetail(value);}
@@ -439,21 +852,53 @@ document.addEventListener('click',event=>{
    break;
   }
   case 'evidence':evidence(value);break;
-  case 'feedback':modal(t('评审意见','Review notes'),`<form id="feedback-form" class="formgrid"><label class="wide">${t('针对','For')} <input readonly name="review-target" value="${page.toUpperCase()} · ${code(navLabel(page,1))}"></label><label class="wide">${t('意见草稿','Review draft')}<textarea name="note" required maxlength="2000" rows="5" placeholder="${t('描述页面、状态及预期表现','Describe the page, state and expected behavior')}"></textarea></label><small class="wide">${t('下载文本后可用于回传评审意见。','Download notes to share your feedback.')}</small><button class="btn primary wide" type="submit">${t('下载评审意见','Download notes')}</button></form>`);break;
+  case 'feedback':reviewNotes();break;
  }
 });
 document.addEventListener('change',event=>{
  if(event.target.id==='scenario'){
-  scenario=event.target.value;render();$('scenario').focus();
+  setScenario(event.target.value,'scenario');
+  return;
  }
- if(event.target.id==='list-filter'){
-  filter=event.target.value; listPage=0;render();$('list-filter').focus();
+ const {id,value,dataset}=event.target;
+ if(id==='design-page'||id==='design-state'){
+  if(id==='design-page') designPage=value;
+  else designState=value;
+  $('design-state-sample').innerHTML=designStateSample();
+  return;
+ }
+ if(id==='directory-priority'){
+  directoryPriority=value;
+  query=$('directory-form').elements.query.value.trim().toUpperCase();
+  render();$(id).focus();return;
+ }
+ if(id==='list-filter'||id==='catalog-status'||dataset.orderFilter){
+  if(dataset.orderFilter) orderStatus.set(dataset.orderFilter,value);
+  else filter=value;
+  query=document.querySelector('[name=query]').value.trim().toUpperCase();
+  listPage=0;render();$(id).focus();
  }
 });
 document.addEventListener('submit',event=>{
  event.preventDefault();
  const form=event.target, data=new FormData(form);
- if(form.id==='search-form'){query=String(data.get('query')).trim().toUpperCase();listPage=0;render();document.querySelector('[name=query]').focus();}
+ if(form.id==='design-preview-form'){
+  const target=data.get('example-page'), state=data.get('example-state');
+  if(scenarioPages.has(target)&&Object.hasOwn(labels,state)) go(target+(state==='normal'?'':'?state='+state));
+  return;
+ }
+ if(['search-form','catalog-search-form','directory-form'].includes(form.id)){
+  query=String(data.get('query')).trim().toUpperCase();listPage=0;render();document.querySelector('[name=query]').focus();
+ }
+ if(form.id==='catalog-draft-form'){
+  const values=['field-0','field-1'].map(key=>String(data.get(key)).trim());
+  if(values.some(value=>!value)){
+   toast(t('请填写草稿中的所有字段','Complete all draft fields'));return;
+  }
+  catalogDrafts.set(pagesByKey.get(page).id,values);
+  dlg.close();render();$('main').focus();
+  toast(t('样例草稿已保存','Sample draft saved'));
+ }
  if(form.id==='purchase-form'){
   const id='PO-DEMO-'+String(nextPurchase++).padStart(3,'0');
   purchases.unshift({id,vendor:data.get('vendor'),warehouse:data.get('warehouse'),currency:data.get('currency'),quantity:Number(data.get('quantity')),received:0,cost:data.get('cost'),eta:data.get('eta').slice(5),state:'草稿',sku:data.get('sku')});
@@ -461,7 +906,10 @@ document.addEventListener('submit',event=>{
   purchaseDetail(id);
  }
  if(form.id==='feedback-form'){
-  const notes=new Blob(['Merchivra DS-01 v0.1\n'+data.get('review-target')+'\n'+labels[scenario][0]+'\n\n'+data.get('note')+'\n'],{type:'text/plain;charset=utf-8'});
+  const [stateZh,stateEn]=labels[scenario];
+  const lines=['Merchivra DS-01 v0.1',data.get('review-target'),data.get('review-reference'),
+   `${t(stateZh,stateEn)} · ${document.documentElement.lang} · ${innerWidth} CSS px`,'',data.get('note'),''];
+  const notes=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(notes), anchor=document.createElement('a');
   anchor.href=url;anchor.download='merchivra-ds-01-feedback.txt';anchor.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);

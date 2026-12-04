@@ -169,6 +169,30 @@ Owner 的核心业务数据负责基础资料，不再复制商品目录；独�
 
 首批设计成果见 [DS-01 v0.1 高保真原型](docs/design/prototypes/ds-01/merchivra-ds-01.html)和[评审证据](docs/design/prototypes/ds-01/evidence.md)。统一 token 候选采用冷灰画布 #F2F5F9、白色表面、深蓝导航 #14283F、主操作蓝 #224FC3，系统 CJK 字体与等宽数字，间距 4/8/12/16/24/32 px，圆角 6/10/16 px，桌面表格行高 56 px。以桌面 Web 为主，在同一页面复核窄屏布局。生产 CSS 迁移以视觉签收为前提。
 
+原型的「设计系统」页可直接打开各模板的实际示例，并从「页面状态样板」切换四个经营页面的九种状态。状态样板复用正式评审页的提示组件，可就地操作错误恢复，也可打开对应状态的完整页面。模板复用布局与交互，页面按合同提供字段、来源、权限和动作。
+
+| 模板 | 已使用页面 | 复用部分 |
+|---|---|---|
+| 分析工作台 | 经营看板、利润总览 | 指标区、分区面板、带状态或操作的提示行 |
+| 记录列表与详情 | 全部订单、采购订单；看板最近订单复用记录列表 | 筛选、分页、桌面表格、手机卡片、详情抽屉 |
+| 服务状态面板 | 实例管理 | 区块标题、服务状态行、总体状态，置于独立实例壳 |
+
+页面、侧栏、抽屉和溢出表格共享滚动条样式。浅色工作区和深色导航分别使用有对比度的轨道与滑块，高对比度模式交给系统配色。保留浏览器的滚动行为及键盘、触屏操作。
+
+#### 复用组件与页面接入
+
+| 组件 | 共用行为 | 页面提供 |
+|---|---|---|
+| 摘要面板、指标卡、状态行 | 一致的标题层级、说明、状态和操作位置 | 指标口径、原币、来源范围及允许的回钻 |
+| 响应式记录列表 | 从同一组记录生成带列头的桌面表格和手机卡片，末列金额右对齐 | 列顺序、窄屏优先字段、详情入口、分页和筛选条件 |
+| 下拉选择 | 共用外观、选项渲染和选中态，保留可访问名称、键盘操作和表单校验 | 可选值及其本地化标签、初始值、必填与不可用条件 |
+| 状态面板 | 全页异常和列表空结果共享标题、说明及恢复动作。错误用警报语义，加载标记忙碌 | 区分未配置、无数据、无匹配、无权限和来源受限，提供适用的恢复动作 |
+| 详情抽屉、确认弹窗 | 共用标题、关闭、Esc 和焦点回归。详情抽屉从金额摘要进入分区，操作条停靠在底部，窄屏显示同一套内容 | 业务字段、来源证据、权限判断、金额口径与操作确认文案 |
+
+接入页面时，先从[页面总纲](docs/design/navigation-and-page-states.md)找对应合同，再选择模板并核对桌面表格与手机卡片的主操作和必读字段。页面的来源、权限、财务语义以各自合同为准。DS-01 在单个离线 HTML 内组织组件函数，浏览器可从文件系统直接打开；正式 Next 组件映射按[现行计划](docs/roadmap/current-plan.md)执行。
+
+评审入口记录页面、预览状态及证据位置。下载评审意见时附上页面合同、地址片段、语言和视口宽度，方便复现布局或状态问题。片段格式见 [DS-01 本地评审路径](docs/design/prototypes/ds-01/evidence.md#本地评审路径)，回归命令和维护者回执见 [可重复验收](docs/design/prototypes/ds-01/evidence.md#可重复验收)。
+
 ### 现有组件与token审查
 
 精确基线 `50e991d043112a0b5c2644cee6c851efc1d03091`：实际读取 [package.json](apps/web/package.json)、[Next layout](apps/web/app/layout.tsx)、[旧样式](apps/web/src/style.css)、[Next design-system.css](apps/web/app/design-system.css)、[视觉覆盖](apps/web/src/visual-refresh.css)、[导航](apps/web/src/components/NextWorkbenchNavigation.tsx)、[业务录入弹窗](apps/web/src/components/BusinessEntryDialog.tsx)。Next样式顺序style.css → design-system.css → visual-refresh.css，存在--ui-*、--mv-*、--mv2-*三组token及重复响应式覆盖；例如交互蓝#245f9f/#315fea/#365be8、canvas #f3f6fa/#f6f8fc/#f4f6f9。此为静态CSS声明，未测实际computed style、视觉对比或全部组件状态。目标统一语义token映射，而非继续追加第四套覆盖；待视觉稿确认才迁移代码。复用Next16/React19/TypeScript、Base UI 1.9.0 Dialog/Select及可用原语、TanStack Query/Table、Lucide、Orval/Zod与原生语义HTML；不引入Vue、额外框架、外部字体或未批准付费依赖。现导航11 view，不冒称71页已实现。
