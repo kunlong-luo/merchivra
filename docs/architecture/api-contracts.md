@@ -334,3 +334,7 @@
 ## PD30-G12 · 广告管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD42-R/A。V64本地SP_CAMPAIGN_DAILY、50/100/500有限查询、规范化SHA非原件、独审重叠主键；V36手工source独立key、租户SKU候选、basisPoints≤10000、逐行舍入差异、缺独审/CAS及重建ABA。绩效、实际收费、分配、订单收入独立；跨V64/V36/V91及结算行统一收费身份尚未核，不可重复扣费，真实OAuth/外证/DEC/G1不关闭。477端点/90码不变，无新API/DDL/权限。
+
+## PD30-G13 · 经营总览精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD43-D/T。V89质量概览全租户无日期/店铺参数、101站点拒绝、最新任务非选期成功报告、RR非持久快照，质量CSV另取；V95实时队列ACTIVE/ACTIONABLE/ALL及tenant/actor/filter游标、V85专项FBA过滤、snoozed交集非独立计数。统一多店期间指标及跨域待办X/N，现状态动作未绑责任人/版本，禁止替代独审；477端点/90码不变，无新API/DDL/权限。
