@@ -452,3 +452,47 @@ P2非首发页面，N完整会计总账、法定报表、科目与复式过账�
 BIZ-005为唯一候选财务口径：净销售→商品毛利（实际销售COGS与获批退款回转）→已知费用贡献→获批全成本经营利润；资金链单列。采购、海运、关税资本化入COGS后不重复扣期间费，Ads报告花费不等于账单收费，平台结算不等于银行到账；退款销售额与COGS分别守恒，UNKNOWN不等于0，实际利润未核仍null。页面显示原币、覆盖与缺口、归属/规则版本、时间轴、独立审核和签发来源。当前以[财务规则](../product/finance-rulebook.md)、[决策登记](../governance/decision-register.md)、[API索引](../architecture/api-endpoint-inventory.md)为准，不另造公式与政策。
 
 累计42/71页面详细候选（含P2明确排除），12唯一PD26验收组；E现DTO字段/主要动作静态对照，仍需逐字段SQL可空/验证边界、真实端点运行、目标权限、专项签名和原始费用证据、分页、全量数据与浏览器验收。未找到通用更正、应收应付、获批FX、正式关账和总账接口不造路由；真实Seller/Ads/银行关闭，G1/DEC-06/07/08未签，realizedNetProfit=null，#104 NO-GO。下轮店铺/广告，之后经营运营/数据及系统实例剩余29页、专项补缺与维护者评审，先功能文档签收再原型与前端重构。
+
+
+## PRODUCT-DESIGN-01 · 第二十七轮店铺及广告详细合同（PROPOSED）
+
+基线 [e313f4844fe5](https://github.com/kunlong-luo/merchivra/tree/e313f4844fe5e92ad4dbb5b44b65fe4e4f3c3731)，[CI #47259688479](https://github.com/kunlong-luo/merchivra/actions/runs/47259688479) SUCCESS，完整PG18跳过。沿用PD24–26字段、E/X/N及四字菜单，六页不增路由/权限码。S=/seller-accounts，M=/seller-marketplaces，A=/ads/marketplaces/{marketplaceId}；以下API均相对/api/v1。marketplaceId路径参数为内部站点UUID，不是Amazon外部Marketplace ID；两种身份不可互换。E=静态源码存在，X=扩展候选，N=尚未定位完整实现。API-003、IAM为权限权威；当前主要Owner/有限授权读取与目标细粒度RBAC分别核验，同一grant须完整匹配动作和资源；凭据、授权URL一次性参数、原始回调与token不进入普通日志、报表、浏览器缓存或导出。所有PD27运行验收NOT_RUN。
+
+### 1. 店铺管理（4页）
+
+**SHOP 店铺档案 /shops · FR-SHOP-01/05 · PD27-SHOP**
+
+E GET S，SellerAccountView id:U、displayName:S、region:Enum(NA/EU/FE)、connectionStatus:S；列表只返回当前授权店铺，shop.read。X名称/区域/生命周期/连接状态服务端过滤分页、店铺的授权站点数和最后成功同步（按各stream单独展示），不从连接状态推导实时同步或完整覆盖。E POST S，CreateAccount displayName:S!（trim后2..100、拒控制字符）、region:Enum!，Idempotency-Key header 8..128安全字符；shop.create及租户级创建资格，创建本地档案不等于Amazon授权。不得在该DTO添加Seller ID、凭据或任意外部站点字段。X编辑名称、停用/恢复、店铺生命周期与连接状态分列，停用阻断新同步与写入、在途旧任务失效、历史原始事实保留；N完整店铺生命周期专属写契约，未获批不显示可执行按钮。E GET S/audit，AuditEvent id/actorUserId/resourceId:U、action/resourceType:S、createdAt:T；现最近30条非全量，audit.read及源范围。详情站点、连接、授权能力、数据时效、审计；分别深链SHOP-M/C/A及DATA-T。验收：同key重放同结果/变更冲突、名称格式、区域拒绝、未授权店铺不泄漏名称或数量、同一合法Seller不能静默换归租户、停用不删除订单/费用/证据、单店与多店切换一致。
+
+**SHOP-M 站点管理 /shops/marketplaces · FR-SHOP-02 · PD27-SHOP-M**
+
+E GET M，MarketplaceView id:U、sellerAccountId:U、marketplaceId:S（外部ID）、region:S、currency:S、timezone:S、connectionStatus:S；shop.read，按同一授权店铺/站点返回；X店铺/区域/状态分页。E POST S/{accountId}/marketplaces，AddMarketplace marketplaceId:S!（外部ID），shop.update及目标店铺授权；后端从预置目录决定地区/币种/时区，而非信任前端自填。现LocalSellerSetupService只包含US ATVPDKIKX0DER/NA/USD/America/Los_Angeles、DE A1PA6795UKMFR9/EU/EUR/Europe/Berlin、JP A1VC38T7YXB528/FE/JPY/Asia/Tokyo三项预置，其他站点X合法目录扩展，不能宣称已支持全部Amazon市场。区域不匹配拒绝、同店同站点重复不新增；本地登记与真实参与状态分离。详情原始站点身份、币种、时区、店铺授权能力及同步时间轴。X站点停用/恢复、动态合法参与站点目录和多店选择器，N专属生命周期端点。切换站点不自动换算原币；跨站统计须授权完整性与DEC-08获批，站点Day与UTC明确。验收：同一外部Marketplace ID在不同店铺数据严格分开、错误region/内部UUID/跨租户拒绝、币种/时区不能任意覆盖、重复添加、未授权列表与直接深链、站点切换旧游标/表单/任务清理。
+
+**SHOP-C 店铺授权 /shops/connections · FR-SHOP-03 · PD27-SHOP-C**
+
+页面状态分本地档案、凭据存在、验证状态、可用API能力及全局真实门禁五层；禁止显示单一“已连接”推断所有API可用。E GET S/{accountId}/oauth/status，Connection status:S、sellerId:S?、region:S；GET /private-authorization/status，Status另authorizationMethod:S；shop.read及店铺范围，目标Seller ID最小披露，授权历史GET /oauth/audit与/private-authorization/audit（type/occurredAt），audit.read。OAuth和PRIVATE_SELF不是两个可任意替换的凭据来源，状态与实际method一致。
+- 私有自授权：E PrivateSellerGrantService存储受控凭据，现PrivateSellerController仅GET status/audit、POST revoke，不存在网页上传refresh token的POST合同；按现行安全本机流程及R0/R1独立批准操作，不设计明文token表单或任意secret复制。公开OAuth E POST S/{accountId}/oauth/start?beta=false（StartLink authorizationUrl:S、expiresAt:T），shop.connect；协议GET /spapi/oauth/login 与 /spapi/oauth/callback为受控一次性state/handoff cookie及Seller身份校验，不作为普通菜单动作、不得重播或在URL中持久化敏感参数。实际OAuth仍OFF，按钮显示未启用及原因；beta不代表可绕过真实门禁。
+- E POST S/{accountId}/oauth/verify（无业务表单字段），Result status:S、verifiedMarketplaceCount:I；shop.connect及现Owner资格，核全局开关与合法scope。实际grant PENDING_VERIFICATION→VERIFYING→VERIFIED或VERIFICATION_FAILED，档案AUTHORIZATION_PENDING→CONNECTED仅验证成功；中断/并发/旧验证结果拒绝，不重新归属。E POST /oauth/rotate-key，Result status:S、keyVersion:I；shop.connect候选且现Owner，单独密钥轮换资格、影响提示、独立审批待核；不回显密钥或把版本轮换等同重新授权。
+- 撤销E POST /oauth/revoke或/private-authorization/revoke按method唯一入口，shop.revoke；候选确认显示目标店铺、受影响站点/stream及待审批，不删历史事实；当前撤销清空密文/nonce、connectionStatus REVOKED、在途审核失效，旧任务不得换归新授权。重新连接锁原Seller身份/region，失败关闭。Orders/Finances能力独立：E GET/POST S/{accountId}/orders-role-review、/finances-role-review；POST S/orders-role-review/{reviewId}/approve、/reject及对应finances路径；POST S/{accountId}/orders-role-review/revoke与finances对应。现专项独立复核，精确请求DTO、候选权限及资格以API-003/专项合同为准，未逐字段核不开放统一审核按钮；Owner不得自审，Seller OAuth验证不能替代角色授权。
+- 验收：禁用开关拒绝真实出站、过期/重复state、cookie缺失、Seller/region错配、撤权/轮换与在途校验竞态、权限变更、token不回显不日志、独立角色申请/批准、已连接但未获Finance/Orders能力单独提示。真实联调R1仍NOT_RUN。
+
+**SHOP-A 广告授权 /shops/ads · FR-SHOP-04 · PD27-SHOP-A**
+
+E GET A/authorization，Capability status、sellerOauthReused:B、adsTokenStored:B、adsApiVerified:B、profitPosted:B；当前固定DISABLED_PENDING_LOCAL_OWNER_AUTHORIZATION，四个布尔均false，不能显示“已授权”。E GET A/profiles，Profile id:U、profileReference:S、origin:Enum(MOCK/MANUAL_UNVERIFIED)、authorizationStatus:S、createdAt:T，现最多50条；ads.read及站点/Profile范围。E POST A/profiles，ProfileInput profileReference:S!、origin:Enum!，ads.connect候选，登记本地Profile不等于实际Amazon Ads授权；同reference不同scope/origin冲突，不可复用Seller refresh token。X授权有效期、Profile账号类型/时区/币种与合法独立授权发现、授权版本、撤权/重连、轮换、可用能力；N真正Ads OAuth/Token存储、验证及撤销专属API，禁止造真实按钮、手动粘贴秘密、冒称已连接。广告报表与分析分别深链ADS-R/A；权限ads.read/connect/revoke为候选，实际权限以IAM/API-003核验，不能通过店铺读自动获得Ads操作权。验收：Seller CONNECTED但Ads OFF、Profile跨店/站点/租户冲突、同键重放、MANUAL/MOCK分离、无授权禁止真实同步、撤销后历史证据不变且旧任务不再推进、凭据保密。
+
+### 2. 广告管理（2页）
+
+**ADS-R 广告报表 /ads/reports · FR-ADS-01 · PD27-ADS-R**
+
+E GET A/reports，Batch id/profileId:U、reportReference:S、origin:S、reportType:S、currency:S、fromDate/throughDate:Day（闭区间）、rowCount:I、state:S、importedBy/reviewedBy:S?、reviewNote:S?、reportSha256:S、importedAt/reviewedAt:T?、adsApiVerified/profitPosted:B；现最近100条，X按站点/Profile/日期/来源/状态全量分页。列表元数据ads.read，详情E GET A/reports/{reportId}返回Detail batch、rows:[{rowNumber:I,businessDate:Day,campaignReference:S,spendAmount:D,currency:S}]、reportTotal:D；ads.read+cost.read+field.cost_read及完整报告范围。仅报告级/日广告活动费用数据，不含点击、展示、广告订单、广告销售、搜索词或ASIN归因。
+- E POST A/reports ImportInput profileId:U!、reportReference:S!、origin:Enum(MOCK/MANUAL_UNVERIFIED)!、fromDate/throughDate:Day!、currency:S!、rows:[{businessDate:Day!,campaignReference:S!,spendAmount:D!}]!；最多31个闭区间日期、200行、非负原币，行日期在窗口内、同campaign/date不重复、Profile与站点币种及origin一致。ads.import及源范围，现本地JSON费用记录非官方报告下载或CSV上传；X受控原件上传/合法Ads报告API、数据同步及来源认证，复用DATA-S/T/I，保留原始报告身份、SHA及获取时间。相同reportReference不同内容冲突，重放不重复创建；报告区间不同也不能规避活动/日期重复。
+- E POST A/reports/{reportId}/review Review decision:Enum(APPROVE/REJECT)!、note:S!（10..500可打印字符），finance.review+ads.read+cost.read+field.cost_read+evidence.read候选且现Owner独立importer；STAGED→REVIEWED_UNVERIFIED或REJECTED，已审不可覆盖，批准时重验同Profile/day/campaign重叠费用；不入账、不验证API。E GET A/reviewed-costs，Daily profileId/profileReference/businessDate/campaignReference/spendAmount/currency/evidenceOrigin/reportReference/adsApiVerified/profitPosted，最多500行，不能用有限返回求全期。权限ads.read+cost.read+field.cost_read。错误400输入非法、409重复/重叠/状态冲突，实际HTTP逐方法待运行验。
+- 费用衔接：广告报告花费是运营观察，不等于广告账单实际收费。由COST-E归集真实费用源与结算行、查重复与来源；COST-A获批规则分摊；PROF-D/E统一利润及报表，不另造独立实际利润。当前未核验广告费用仍UNKNOWN/候选，不用0替代、不把报告花费和账单扣费都扣入利润。验收：空报告/未知与明确零、31日/200行边界、负金额、站点币种、重复行/批次/重叠复核、自己批准拒绝、撤权、有限页非全集、审后仍adsApiVerified=false/profitPosted=false。
+
+**ADS-A 广告分析 /ads/analysis · FR-ADS-02 · PD27-ADS-A**
+
+E reviewed-costs与报告Detail提供有限本地花费观察，非真实广告绩效接口。X完整服务端聚合按店铺/站点/Profile/日期/广告活动/原币，按授权可选SKU/ASIN（须可证实映射）及广告类型；选期间对照、同归因窗口、趋势、活动明细及费用来源回钻。候选维度 marketplaceId/profileId/campaignReference、businessDate、adType、skuId/asin?、attributionWindow、currency、origin、sourceUpdatedAt、coverageState；指标 spend:D?、impressions/clicks/adOrders:I?、attributedSales:D?、CTR/CPC/CVR/ACOS/ROAS:D?、TACOS:D?（须同scope全店净/总销售口径获批，不能混口径），各分子分母/单位与时间轴明确。候选CTR=clicks/impressions、CPC=spend/clicks、CVR=归因订单/clicks、ACOS=spend/attributedSales、ROAS=attributedSales/spend；比例显示百分数/倍数区分，分母0、未知、跨币、归因不兼容均不计算。现无对应展示/点击/归因销售证据，不填0、不绘制伪趋势，不将广告销售再加到总销售。X合法Ads API报告字段、归因口径、时间区间/报告版本及产品映射待核；N广告投放、竞价、预算及暂停写操作，首发不开放真实写入。ads.read+cost.read+field.cost_read，涉及销量/资金/利润再order.read、field.funds_read、profit.read及field.profit_read等按真实数据来源审批；非授权指标不拉取。分析导出复用PROF-E及report.export/download和底层授权，不导出秘密或未授权活动。验收：同scope同币完整分子分母、零除与未知、跨店不聚合未授权活动、部分数据不显示增长率、归因销售非独立收入、报告与真实扣费差异、Ads OFF时独立空态、导航回钻匹配原报告/费用。
+
+### 3. 交接
+
+累计48/71既有候选页（含P2明确排除），6唯一PD27组；现Controller/Service DTO、主要请求、边界及API-003静态核对。三站点预置不等于全站点支持；真实Seller与Ads授权独立，Ads现仅本地费用报告、无实际投放或完整绩效；完整店铺/站点生命周期、全量分页、真实Ads连接与分析/归因需扩展。补核SQL可空/校验、Orders/Finances专项审核DTO、真实外部API契约及授权、目标RBAC执行、运行和浏览器测试；所有PD27未运行。剩23页为经营总览2、运营5、数据6、系统7、实例3；下一轮经营总览/运营/数据，再系统/实例，补专项缺口及维护者签收后原型。真实OAuth/出站/写入OFF，R0 BLOCKED、R1 NOT_RUN、realizedNetProfit=null、#104 NO-GO。
