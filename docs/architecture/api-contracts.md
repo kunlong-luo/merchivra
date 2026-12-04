@@ -256,3 +256,7 @@
 ## PRODUCT-DESIGN-01 · 第十六轮供应商、交付及补货合同
 
 [API-003](api-endpoint-inventory.md)49项候选，累计325/475、150待核。交付全量汇总先授权且不将ASN/待检当可售；差异/索赔按动态action分权，关闭不入账；供应商评分现行60/40、本地样本不足null。报价及计划金额需cost.read+field.cost_read，写报价另cost.write；本地计划版本/同SKU未完采购约束与FBA同观测唯一分别保留，仅创建DRAFT，跨来源承诺防重待统一。当地仓未交PO按tenant/SKU非仓；FBA新鲜完整观测与7/28日历史分别保留，不用历史信号直接下单；不宣称统一FBA/FBM预测，500条旧列表不能当全量。90码不变，候选未实现/运行验证。
+
+## PRODUCT-DESIGN-01 · 第十七轮同步与FBA异常
+
+[API-003](api-endpoint-inventory.md)42项候选，累计367/475、108待核。FBA最近100货件有界、源指纹与版本/批量预检/人确认不等于外证；旧六capability独立保留，未定制Owner FULL不作为新IAM默认。Catalog LIVE-only、Orders MOCK/LIVE互斥、Finances verified read-only，保持现有租约/epoch/页commit及重试，不把单页step称周期增量验收。候选绑定执行者/委托/授权版本，在fetch前和commit同锁重验；来源范围不得改归新授权。Ads只MOCK/MANUAL_UNVERIFIED，review不升级LIVE。全局Demo及LOCAL Sandbox仅独立合成环境，不自动授真实tenant权限。90码不变，候选未运行验证。

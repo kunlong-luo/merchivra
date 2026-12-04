@@ -304,3 +304,19 @@ G1/DEC-06/07/08、真实Seller/Ads/3PL/PingPong能力、R0/R1、G2/G3、#104 NO-
 | AC-ARCH-P09 | 旧Listing映射/新观测/报价/策略变化、同键换主体、无金额权限Detail、无approve直接实下单；拒绝或本地唯一DRAFT |
 
 [API-003](../architecture/api-endpoint-inventory.md)49个方法与测试入口静态核查；新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。
+
+### 第十七轮 · FBA异常与数据同步验收（候选，未执行）
+
+| ID | 场景与预期 |
+|---|---|
+| AC-ARCH-S01 | 旧FBA默认FULL迁移、缺VIEW、REVIEW冒用RESOLVE、grant超委托/自改、并发撤权；默认拒绝且不降原六能力，审计与版本重验 |
+| AC-ARCH-S02 | 100货件有界/部分scope、跨PO/ASN差异误认损失；明确truncated/未知，不确认Amazon库存或财务损失 |
+| AC-ARCH-S03 | 批量重复/跨站/跨仓/无assignee授权、指纹或版本漂移、预检后撤权、无confirmed；原子拒绝，RESOLVED非外证 |
+| AC-ARCH-S04 | Catalog LISTINGS/FBA分支权限、错Seller/region/授权版本、过期lease/token及重试；禁止MOCK覆盖，页commit原子，不写物理入库 |
+| AC-ARCH-S05 | Orders mode混用、缺角色/撤权、过期epoch、分页中断、完整末页；不提前水位、不误称30min增量或全部历史 |
+| AC-ARCH-S06 | Finances发起主体/后台委托失效、权限/凭证漂移、重复页；不提交越权事件、不确认利润或过账 |
+| AC-ARCH-S07 | Ads跨Profile/币/来源、金额字段越权、同importer自审、重叠日期/活动、假LIVE；拒绝或REVIEWED_UNVERIFIED，Seller OAuth不复用 |
+| AC-ARCH-S08 | Demo/Sandbox在prod/真实库开启、LOCAL-混合真实事实、重放换actor/旧授权、busy page；候选拒绝，原真实数据不变，合成源隔离 |
+| AC-ARCH-S09 | job status越权/泄露token、后台重试未经委托、局部扫描误全量；拒绝、只返回批准最小DTO、审计可追溯 |
+
+[API-003](../architecture/api-endpoint-inventory.md)42项静态源码及代表测试入口已读，新增候选未执行，AC-ARCH-01–05仍NOT_VERIFIED。

@@ -154,3 +154,7 @@ LocalTeamService.invite/accept 对已存在local_credential.login_name拒绝，a
 ## 15. 第十六轮供应商与补货权限候选
 
 [API-003](api-endpoint-inventory.md)325/475候选、90码不变。采购差异review/close及claim submit/approve/close/cancel按实际action分别校验，拒绝通用purchase.update越权审批；claim现不同creator，候选进一步排除实际submitter。规则报价读取/返回单价和估价需cost.read+field.cost_read，报价写另purchase.update+cost.write，草稿创建不隐含批准；若无金额权限，当前DTO默认拒绝，候选批准无金额投影。补货读取同时绑定站点/Listing/共享SKU、订单覆盖、供应商及本地PO/仓，跨域派生亦不隐含共享资源读；部分授权不得计算全量评分、交期、采购承诺或扫描。阈值配置不授库存调整，审批/索赔不授外部下单/支付/退款。未实施。
+
+## 16. 第十七轮同步任务与旧FBA能力迁移候选
+
+[API-003](api-endpoint-inventory.md)367/475候选，90码不变。旧FBA VIEW/ASSIGN/REVIEW/RESOLVE/CONFIGURE/MANAGE必须独立保留，通用operations/role候选仅额外AND门禁，不可合并导致升级；未定制Owner FULL为现行行为，不是新IAM默认授权。grant/revoke按差量及可委托范围，禁自改、版本/审计、最后管理员与独立复核待实施。job scope绑定tenant/店铺/站点/stream/source mode/执行者及委托版本；同步角色与Seller授权、真实开关是独立门禁，后台调度不继承已撤权用户；当前start/step无actor参数，候选补事务内复验。Demo全局合成快照及Sandbox LOCAL-资格不是生产租户隔离证明；只独立合成环境显式data.read/sync资格，普通租户grant不隐含，不能启用真实库seed。Ads金额字段独立，Seller OAuth不复用。未实施。
