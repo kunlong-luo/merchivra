@@ -57,24 +57,7 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 
 14模块与逐FR页面标识见 [现行RTM](../requirements/traceability.md)。以下非已上线URL。实例管理壳与租户经营壳分离，顶栏为活动租户、授权店铺/站点、语言、通知、个人安全；实例管理员无默认业务数据权。
 
-| 一级菜单 | 二级入口与主要操作 |
-|---|---|
-| 经营总览 | 工作台/趋势/待办；筛选、回钻 |
-| 店铺 | 店铺/站点/Seller/Ads授权；添加、验证、撤销 |
-| 商品 | 商品/Listing/映射/分类/导入；新增、编辑、关联、预览 |
-| 订单 | 全部/FBA/FBM/退款退货；查询、详情、利润证据 |
-| 采购 | 供应商/计划/订单/收货质检/退货/付款；提交、审批、收货、冲正 |
-| 库存 | FBA/仓库/批次/余额/预警/出入库调拨盘点/3PL；申请、审核、执行 |
-| 物流 | FBA货件/头程/尾程/承运商；关联及差异核对 |
-| 广告 | 报表/费用/分析；筛选、导入、核对 |
-| 成本 | 历史/归集/分摊/COGS/更正；录入、审批、重算 |
-| 财务 | 交易/结算/汇率/应收应付/PingPong银行/期间；核对、冻结候选；总账P2 |
-| 利润报表 | 总览/订单SKU ASIN/店铺期间/损益/库存报表/导出；回钻复算 |
-| 运营 | 补货/异常/规则/审批/通知；生成草稿及处理 |
-| 数据 | 同步计划/任务/回补/导入导出/API日志；预览、重试、取消 |
-| 设置 | 成员/角色/资源范围/个人安全/字典/审计；邀请、授权预览、撤权 |
-| 实例管理（独立壳） | 租户目录/健康/备份恢复；创建、停用、恢复 |
-
+一级/二级菜单以本文件「第二十三轮页面功能规格」唯一四字展示字典为准；早期长名称不另维护第二份菜单表。
 列表统一合同：独立标题与职责、授权筛选、稳定服务端分页、字段权限、空数据/未配置/加载/失败/无权/过期/部分数据、来源时间、明确主操作。详情保留原始事实、关联单据、历史及状态版本；编辑审批分别展示影响范围和失败原因，防重复提交，未保存离开确认。返回列表保留筛选，租户切换清理缓存/表单/下载，旧标签页拒绝静默跨租户写。不同菜单不得挂载同一默认内容。逐FR标记页面、操作、状态、角色资源、API需求、桌面移动及键盘验收；未知金额不可显示为0。维护者签收原型前不改业务路由。
 
 
@@ -122,81 +105,83 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 - 全页状态：未配置展示本页独立空态+有权配置CTA；空数据显示0条但未知金额为UNKNOWN/null，禁止零值替代；LOADING保留布局，ERROR带requestId/重试；REDACTED与UNKNOWN区分；PARTIAL/STALE标来源截止与覆盖；租户撤权清除缓存、选择、表单、下载，旧标签页/任务不重新归属；无权不请求业务数据、不暴露统计。网络失败不提示“身份无效”。中英切换不改变URL/时区/金额或未保存数据。桌面与窄屏、键盘focus/读屏、横向表格、长文本与溢出逐页验收。
 - 记号：下表均为目标页面ID及候选路径（相对根）；FR列省略FR-；L=列表+上述D详情，W=分析工作台+回钻，F=受控表单/配置。E=API-003已有静态入口（给出代表method/path或精确Controller名，非运行/全字段/逐按钮覆盖），X=现有能力需扩展，N=待定位或新增设计；无E的动作不能假装可执行。mp=marketplaceId；API路径相对/api/v1。每行状态名称为目标显示语义，不等于已实现枚举；状态机、字段类型/必填/错误码及逐按钮精确method仍需下一轮逐域签收。
 
-### 3. 逐页面初版功能清单
+### 3. 逐页面初版功能清单（含现行候选四字菜单字典）
 
-| 页面ID / 候选URL / FR / 布局 | 默认列或指标；筛选 | 主操作、表单与详情；业务状态/阻断 | 候选权限；已有API锚点与缺口 |
-|---|---|---|---|
-| DASH /dashboard DASH-01/02 W | 销售额、订单数、已知贡献、实际利润、库存风险、同步时效；店铺/站点/日期/币种 | 刷新、趋势切换日周月、回钻同scope；详情口径/分母/覆盖/来源，未采集与过期不做增长率 | dashboard.read+各指标底层read/field；E GET /business-overview；X 跨店/趋势/覆盖 |
-| DASH-T /dashboard/tasks DASH-02 L | 类型、来源、严重性、负责人、期限、状态；类型/期限/负责人 | 查看并跳运营原单，不直接关账；待处理/暂缓/已处理 | operations.read+来源；E GET /operations/findings/page；X 统一待办 |
-| SHOP /shops SHOP-01/05 L | 名称、Seller ID脱敏、区域、站点数、连接/生命周期、最后同步；名称/区域/状态 | 新增名称/区域/合法主体标识，编辑、停用/恢复候选；详情站点/授权历史；停用不删事实、冲突阻断 | shop.read/create/update；E GET/POST /seller-accounts；X 生命周期/多店分页 |
-| SHOP-M /shops/marketplaces SHOP-02 L | 店铺、站点、币种、时区、状态；店铺/区域 | 添加站点选择器，查看能力/来源，停用候选；区域错配拒绝 | shop.read/update；E GET /seller-marketplaces、POST /seller-accounts/{accountId}/marketplaces；X 停用/细粒度范围 |
-| SHOP-C /shops/connections SHOP-03 F | Seller连接、能力、授权有效期、最后验证、错误；店铺/连接状态 | 授权/验证/撤销/轮换按现能力，确认范围及影响；详情脱敏审计，无密钥回显；OFF/待授权/失效/降级 | shop.read/connect/revoke及API-003独立角色审核；E SellerOauthController/PrivateSellerController/SellerKeyRotationController；真实OFF |
-| SHOP-A /shops/ads SHOP-04 F | 店铺、Profile、站点、独立授权/来源；Profile/状态 | 注册Profile、验证/授权/撤销候选；详情映射/授权历史，Seller成功不等于Ads成功 | ads.read/connect/revoke；E GET /ads/marketplaces/{mp}/authorization、GET/POST /ads/marketplaces/{mp}/profiles；X 真实Ads |
-| CAT-P /catalog/products CAT-01 L | 内部SKU、名称、规格、单位、分类、状态、更新时间；SKU/名称/分类/状态 | 新增SKU/名称必填，编辑规格单位、停用候选；详情Listing、采购/库存引用；SKU唯一，引用不可硬删 | catalog.read/create/update；E GET/POST /catalog/skus、PATCH /catalog/skus/{id}；X 分类/规格及共享scope |
-| CAT-L /catalog/listings CAT-02 L | 店铺、Marketplace、Seller SKU、ASIN、FNSKU、内部SKU、来源状态、最后同步；关键词/店铺/站点/映射/来源 | 刷新、同步、查看、去映射页；详情平台原值/映射历史；未映射/冲突/过期独立，不编辑平台事实 | catalog.read；同步另catalog.import+data.sync；E GET /seller-marketplaces/{mp}/listings/page、CatalogSyncController；X 多店 |
-| CAT-M /catalog/mappings CAT-03 L | Listing身份、原内部SKU、候选SKU、有效期、版本、冲突；店铺/状态/SKU | 关联/解除、选内部SKU和原因、影响预览；详情版本及订单引用；重叠/跨范围/旧版本拒绝 | catalog.read/map；E POST/DELETE /catalog/listings/{listingId}/map；X 版本CAS/历史 |
-| CAT-C /catalog/categories CAT-04 L | 分类树、单位、换算、版本、引用数；名称/状态 | 新增编辑分类父级/单位/正换算值、停用；详情引用，禁止环路/硬删 | catalog.read/update候选，具体动作待评；N 分类/单位 |
-| CAT-I /catalog/import CAT-05 L | 批次、模板版本、总行/错行、状态、创建人；日期/状态 | 下载授权模板、上传、预览、确认、下载错误；字段SKU/名称/单位/映射；重复及冲突阻断 | catalog.import+data.import+底层写；N 通用staging |
-| ORD /orders ORD-01/02/04/06 L | 订单号、店铺/站点、日期、FBA/FBM、SKU/行数、履约/退款/财务三状态、原币金额、来源时间；订单号/SKU/ASIN/时间/履约/退款/财务 | 刷新/同步、查看订单，抽屉订单行/金额/来源/履约事件/退款/结算/利润入口；订单不编辑平台事实；无PII默认，已发货可部分退款 | order.read+资金字段；sync另order.sync+data.sync；E GET /seller-marketplaces/{mp}/orders/page、GET /seller-marketplaces/{mp}/orders/{orderId}/items、OrdersSyncController；X 三维DTO/多店；利润另授 |
-| ORD-R /orders/returns ORD-03 L | 退款/退货编号、订单行、SKU、数量、退款原币、处置、证据/COGS状态；退款日/类型/处置/未匹配 | 关联原行、录入本地修订原因/数量、撤回、提交独立审核（精确动作按API-003）；详情事件/批次/外证；退款可先暂挂，实收未证不回转 | order.read+finance.read；写finance.reconcile、审核finance.review及成本/仓库/证据资格；E RefundItemReviewController/CustomerReturnIntakeController；X 外证 |
-| PO-S /purchasing/suppliers PO-01/05 L | 供应商编码、名称、原币、联系人最小字段、账期、状态、交期质量；名称/状态 | 新增名称/编码/账期/币种、编辑停用候选；详情订单/绩效；在用不硬删，联系数据受限 | purchase.read/create/update+适用field；E GET /purchasing/suppliers/page、POST /purchasing/suppliers、SupplierPerformanceController；X 编辑生命周期 |
-| PO-P /purchasing/plans PO-02 L | 计划号、SKU、需求量、建议量、供应商、预计到货、来源、状态；供应商/SKU/日期 | 选建议、调整量/交期、创建采购草稿；详情计算依据/已关联单；缺来源/重复建议阻断 | purchase.read/create/update及operations/read源；E SupplierPurchasePlanController/ReplenishmentPurchaseDraftController；X 闭环 |
-| PO-O /purchasing/orders PO-01 L | 单号、供应商、仓库、币种、订购/实收、总额、预计到货、状态；单号/供应商/状态/仓库 | 新建供应商/仓库/币种/交期/行SKU数量单价、提交/独立审批/取消/收货入口；详情行/收货/争议/付款；草稿→提交→批准→部分/全部收货，执行后冲正不删除 | purchase.read/create/update/submit/approve/receive，金额另field.cost_read；E GET /purchasing/orders/page、POST /purchasing/orders、/{id}/submit、/approve、/cancel、/receive（完整路径见索引）；X 编辑/权限 |
-| PO-R /purchasing/receipts PO-03 L | ASN/收货号、采购单、仓库、SKU、计划/实收/合格/隔离、批次、质检状态；单号/仓库/日期/结果 | 分批登记实收、质检、隔离、申请放行；表单批次/量/差异原因/凭证；详情批次/入库流水，超量/重复/无审核拒绝 | purchase.read/receive+inventory.read/receive/approve及独立证据；E PurchaseDeliveryController/PurchaseQualityController/ReceiptBatchController；X 外部实收 |
-| PO-T /purchasing/returns PO-04 L | 退货/争议号、原采购/批次、数量、原币退款、状态；供应商/批次/状态 | 申请退货/审核/关闭争议，选原批次、数量原因证据；详情退货流水/退款，实物与金额独立 | purchase.read/return/approve+inventory及finance字段；E LotSupplierReturnTraceController/SupplierDisputeController；X 实际退款 |
-| PO-PAY /purchasing/payments PROC-02 L | 采购单、发票号、原币应付/已核付/未核、账期、凭证状态；供应商/到期/币种 | 录入发票/付款候选、申请核销/冲正；金额/日期/凭证必填，详情部分付款；无证不确认实付 | purchase.read+finance.read/reconcile+field.funds_read/field.cost_read；E PurchasingController为采购单锚点；N 完整付款发票 |
-| INV-F /inventory/fba INV-01/03 L | 店铺、站点、Seller SKU、FNSKU、可售、预留、在途、不可售、观测时间、质量；SKU/店铺/质量/时间 | 同步、详情最新/历史快照，跳货件；ZERO/UNKNOWN/STALE/冲突分开，不手改FBA观测 | inventory.read；同步data.sync及API-003动态分支；E GET /seller-marketplaces/{mp}/inventory/fba/page；X 多店 |
-| INV-W /inventory/warehouses INV-04 L | 仓库编码/名称、类型、区域、状态、货位；名称/类型 | 新建仓库/位置、停用候选；详情货位和批次；无权仓库不可见 | inventory.read；创建仓库精确权限待审，不以receive代替；E GET /purchasing/warehouses/page、POST /purchasing/warehouses；X 生命周期 |
-| INV-B /inventory/batches INV-04/07 L | 批次、SKU、采购/实收来源、仓库货位、余额、隔离/有效期、证据；仓库/SKU/批次/处置 | 上架、拣货预览、查看证据；仓库/货位/批次/量必填；无证不确认成本，隔离不可售 | inventory.read/receive/issue/transfer及证据；E ReleasedLotStockController/ReceiptLotLocationController；X 真实3PL |
-| INV-L /inventory/balances INV-06 L | 仓库/平台、SKU、现存/可用/预留/隔离/在途、观测时间；仓库/店铺/SKU | 查看流水、跳批次；不得跨来源重复加总 | inventory.read+logistics.read适用；E GET /purchasing/warehouse-stock/page、FbaInboundController；X 守恒跨来源 |
-| INV-M /inventory/movements INV-05 L | 单号、类型、源/目的仓、SKU/批次、数量、版本、状态；类型/日期/仓库 | 出入库/调拨/盘点采用同实体预设，表单类型/两端/批次/数量/原因；详情库存流水；调拨双端权限、盘点观察非记账、审核冲正 | inventory.read/issue/receive/transfer/count/adjust/approve按分支；E GET/POST /purchasing/warehouse-operations、ReleasedLotLifecycleController；X 独立盘点审核 |
-| INV-A /inventory/alerts INV-02 L | SKU、仓库、阈值、可用、可售天数、质量、状态；仓库/严重性 | 配置阈值候选、跳补货/异常；数量、单位/提前期；未知不过度报警 | inventory.read+operations.configure适用；E WarehouseStockAlertController/ReplenishmentController；X 统一预警 |
-| INV-S /inventory/allocations INV-07 L | 订单行、SKU、批次、数量、来源实发/退回、证据、COGS状态；订单/批次/缺口 | 查看分配、候选关联/复核；详情数量守恒与证明；无实发不得确认 | order.read+inventory.read+cost.read及适用写/审核；E OrderCostReadinessController/RefundCostReadinessController；X 独立实发 |
-| INV-3 /inventory/3pl FBM-02 L | 海外仓、外部SKU、内部SKU、快照/出入库/退货、费用状态；仓/SKU/差异 | 映射、合法文件预览/对账候选；详情外部来源；服务商未定，不自动发货 | inventory.read+logistics.read、导入另data.import及域写；E WmsReturnReconciliationController；N 真实3PL合同 |
-| LOG-F /logistics/fba FBA-01 L | 货件号、站点、SKU、计划/发运/实收/差异、预计到仓、状态；货件/站点/状态 | 创建草稿/发运/收货/差异复核、关联采购批次；详情里程碑及证据；实收未证不写已收 | logistics.read/create/update/reconcile+采购/库存/独立review；E FbaInboundController/FbaPurchaseReconciliationController；X 真实货件 |
-| LOG-H /logistics/freight FBA-02 L | 船次、提单、货件、起讫、原币费用、分摊/证据状态；日期/承运商/货件 | 新建运输候选、关联批次及费用、核对；表单提单/来源/日期/原币/范围；分摊未签不确认 | logistics.read/create/update/reconcile+cost/read及field；E FbaPurchaseLinkController/CostAllocationController；N 船次/提单实体 |
-| LOG-B /logistics/fbm LOG-02 L | 订单、3PL、跟踪号、拣包/配送/退货、费用及证据；日期/仓/异常 | 关联实发/费用、核对差异；详情WMS证据；平台状态非实发 | logistics.read/reconcile+order/inventory/cost.read及字段；E WmsReturnReconciliationController/CostAllocationController；X 实际尾程 |
-| LOG-C /logistics/carriers LOG-01 L | 服务商、运输方式、区域、状态；名称/类型 | 新增编辑名称/区域/服务类型候选，详情运输历史；不假设实时跟踪 | logistics.read/create/update候选；N 承运商目录 |
-| ADS-R /ads/reports ADS-01 L | Profile、报表号、窗口、广告商品、花费、币种、审核状态；店铺/Profile/日期 | 导入合法报告、预览、独立审核，详情原始行/归因窗口；MANUAL_UNVERIFIED不等于收费已核 | ads.read/import+cost/field、审核finance.review+evidence.read；E GET/POST /ads/marketplaces/{mp}/reports、/{reportId}/review（完整路径见索引）；X 外证 |
-| ADS-A /ads/analysis ADS-02 W | 曝光、点击、销售、花费、ACOS/TACOS及覆盖；Profile/SKU/日期/归因窗口 | 趋势、回钻费用及活动；分母零/未知不计算；不改竞价 | ads.read+底层cost/finance字段；E AdsReportController/AdSpendAttributionController；X 指标契约 |
-| COST-H /cost/history COST-01 L | SKU、版本、生效区间、原币单价、来源批次、状态；SKU/期间/币种 | 新增候选成本、日期/原币/来源/理由，详情版本；区间重叠拒绝 | cost.read/write+field.cost_read；E GET/POST /catalog/skus/{skuId}/costs；X 完整批次 |
-| COST-E /cost/expenses COST-02 L | 费用源ID、类型、发生日、金额/原币、来源、归属、核验状态；类型/店铺/币种/缺口 | 暂存原币来源、预览、独立复核、查重复及外证缺口；来源ID/类型/金额/币种/日期/证据必填；未核/冲突/待分配 | cost.read/write/submit/review+evidence+field.cost_read；E CostSourceReviewController/CostProfitReadinessController及V228生成契约；X 真正原件 |
-| COST-A /cost/allocation COST-03 L | 费用源、待分摊/已分摊/余额、对象、规则版本、审核；类型/状态/期间 | 提议分摊对象/依据/原币金额、提交独立审核；详情守恒及审核；DEC未签、重复/超额拒绝 | cost.read/allocate/submit/review+底层对象/字段；E CostAllocationController/ItemAllocationController；X 获批规则 |
-| COST-G /cost/cogs COST-04 L | 订单行/SKU、原销售批次、数量、实际/候选COGS、退款处置、缺证；期间/SKU/缺口 | 查看证据、候选复核；详情采购/头程/出库/退货；DEC-06未签不选择默认计价，未证NULL | cost.read/review+order/inventory/finance.read、证据及字段；E OrderCostReadinessController/RefundCostReadinessController；X 实际计价 |
-| COST-C /cost/corrections COST-05 L | 原单、版本、更正原因、影响对象、候选差额、状态；来源/期间 | 申请更正/影响预览/独立复核/重算；原ID、原因、版本必填，详情前后快照；禁止覆盖冻结事实 | cost.read/correct/review及report.run适用；E CostIdentityReconciliationController/CostProfitReadinessController；X 完整更正 |
-| FIN-T /finance/transactions FIN-01 L | 交易ID、类型、订单、发生/入账时间、原币金额、来源/分类、状态；日期/币种/类型/未分类 | 导入候选/查看拆分/独立复核，详情原始行/匹配；重放幂等，源不可改 | finance.read/import/review+field.funds_read及成本字段；E GET /finance/marketplaces/{mp}/events、/events/{eventId}/breakdowns（完整路径见索引）；X 真实交易 |
-| FIN-R /finance/reconciliation FIN-03 L | 结算报告、期间、原币、来源总额、匹配/差异、分类/审核；站点/期间/类型 | 查看行、比较、映射草稿、独立确认；详情原行及匹配/审计；三类金额不相加、差异hold | finance.read/reconcile/review+evidence及底层字段；E SettlementReportController/SettlementStatementController；X 真正账单归属 |
-| FIN-P /finance/payments FIN-05 L | 往来对象、单据、应收/应付、已核/待核、到期、币种；对象/类型/到期 | 登记收付候选、部分核销、冲正；表单原单/金额/原币/日期/证据；无证不核销，不自动转账 | finance.read/reconcile/review+field.funds_read；E BankPayoutController/PurchasingController仅关联；N 应收应付闭环 |
-| FIN-B /finance/payouts PAY-01 L | 结算ID、PingPong/银行参考、原币、费用/FX、拆并、入账差异、状态；期间/账户/币种/状态 | 导入样本、比较、匹配候选、独立复核；详情结算→提现→银行证据；资金转移非收入 | finance.read/import/reconcile/review+field.funds_read+evidence；E BankPayoutController/BankPayoutManualReviewController；X 实际PingPong合同 |
-| FIN-X /finance/fx FIN-04 L | 币对、日期、方向、汇率、来源、版本、审核；币对/日期 | 登记候选汇率/来源/精度、复核候选；详情折算政策；DEC-08未签仅原币并列 | finance.read/review等精确写码待定；N 汇率政策 |
-| FIN-C /finance/periods FIN-06 L | 店铺、期间、币种、待审差异、冻结版本、状态；期间/店铺 | 生成关账候选、请求独立审核/重开；详情未决项/影响；G1外证不足阻断正式关账 | finance.read/close/reopen/review+底层全部范围；E ProfitReportJobController只报表任务；N 关账 |
-| FIN-L /finance/ledger FIN-07 P2 | 科目、凭证、账簿、会计期间（概念） | 不开放普通用户入口；独立会计范围、会计政策及验收后才设计过账表单 | N；不授权/不实施 |
-| PROF /profit FIN-02 W | 净销售、商品毛利、已知贡献、全成本利润、费用瀑布、完整度；店铺/站点/期间/币种 | 回钻所有费用与未知原因、运行候选报表；显示已知贡献≠真实利润；realizedNetProfit=null | profit.read+field.profit_read+底层订单成本资金；运行另report.run；E OrderContributionController/CostProfitReadinessController；X 真正利润 |
-| PROF-D /profit/details RPT-01 ORD-06 L | 订单行/SKU/ASIN、数量、净销售、COGS、费用、已知贡献、实际利润、覆盖；粒度/店铺/SKU/期间 | 切换订单/SKU/ASIN/店铺粒度，回钻原始项，导出；未分摊单列，禁止重复聚合 | profit.read+field.profit_read+底层read/field；E GET /finance/marketplaces/{mp}/orders/{orderId}/contribution-preview、SkuProfitPreviewController；X 多维聚合 |
-| PROF-P /profit/periods RPT-02 W | 日周月损益、资金流、已知/缺项原币、期间版本；期间/店铺/报表类型 | 损益与资金流为独立视图，运行候选/查看版本/回钻；非正式会计报表 | report.read/run+profit.read及实际底层字段；E ProfitReportJobController/BankPayoutController；X 真实损益资金 |
-| PROF-I /profit/inventory RPT-03 L | SKU/批次、仓库、在途、采购额原币、成本版本、计价状态；仓/日期/SKU | 查看库存/采购报表、回钻原单；无获批计价不显示已核价值 | report.read+inventory/purchase/cost.read及字段；E ReleasedLotStockController/SupplierPerformanceController；X 报表 |
-| PROF-E /profit/exports RPT-04 L | 任务、筛选摘要、币种、快照版本、状态、到期、创建者；日期/状态 | 创建报表任务、推进/恢复、独立复算、下载；冻结scope/版本；排队/运行/失败/完成/过期，撤权拒绝 | report.read/run/export/download+profit及底层权限；E ProfitReportJobController；X 下载重验及独立复算 |
-| OPS-R /operations/replenishment AUTO-01 L | SKU、销量、现存/在途、交期、阈值、建议量、质量；站点/供应商/SKU | 试算、确认建议、创建采购草稿；阈值/交期/数量必填，详情输入与覆盖；未知/过期阻断 | operations.read/configure+inventory/purchase.read、创建另purchase.create；E ReplenishmentController/ReplenishmentPurchaseDraftController；X 规则 |
-| OPS-E /operations/exceptions AUTO-02 L | 类型、严重性、来源ID、负责人、期限、状态；来源/严重性/负责人/状态 | 认领/释放/暂缓/重开/处理；原因期限、关联证据；关闭待办非财务核实，FBA原能力保留 | operations.read/resolve/configure+源范围；E OperationsController/OperationsExceptionInsightsController/FinanceExceptionQueueController；X 跨域 |
-| OPS-C /operations/rules AUTO-01 L | 规则码、作用域、阈值、版本、状态、最近运行；站点/类型 | 配置规则、预览、启停；表单阈值/单位/有效期；详情审计，不能修改财务政策 | operations.read/configure+源域；E GET/POST /operations/marketplaces/{mp}/rules（POST具体ruleCode见索引）；X 统一规则 |
-| OPS-A /operations/approvals SYS-06 L | 审批类型、申请单、maker、状态、版本、截止；类型/状态 | 查看/批准/拒绝理由及证据；深链原域审批而非新通用授权；不同主体、当前版本 | 源read+对应purchase.approve/inventory.approve/cost.review/finance.review/evidence.approve；E 各域review入口；N 统一投影 |
-| OPS-N /operations/notifications AUTO-03 L | 通知类别、关联资源、时间、已读、订阅；类型/已读 | 标已读、订阅偏好、跳授权原单；同源合并，撤权不通知 | operations.read+源范围；E OperationsController为finding锚点；N 通知/订阅 |
-| DATA-S /data/schedules SYNC-01 L | 店铺/站点、stream、计划频率、最后成功、下次计划、授权；店铺/stream | 设置30分钟增量候选、启停、手动启动；频率/范围/模式必填；触发与续页独立，真实OFF | data.read/sync+域动作；E OrdersSyncController/CatalogSyncController/FinancesSyncController；X 持久计划 |
-| DATA-T /data/tasks SYNC-02/03 L | task/run/stream、scope、进度、watermark、attempt、错误、最后成功；类型/状态/日期 | 查看详情lease/checkpoint/pageCommit、重试/取消候选；原scope冻结、旧worker不推进，取消不回滚 | data.read/retry/cancel+底层；E GET /operations/sync-tasks及各stream状态/step；X 统一cancel |
-| DATA-B /data/backfill ORD-05 L | 店铺、历史窗口、合法最早、覆盖缺口、进度、状态；店铺/区间 | 创建回补候选、暂停/恢复，时间范围/限额；不超平台保留期、不倒退增量水位 | data.read/sync/retry+order.sync；E OrdersSyncController；X 独立历史水位 |
-| DATA-I /data/imports SYNC-04 L | 批次、域、来源、总行/错误、AV/校验、状态；域/日期 | 上传、预览、确认、错误下载；模板/来源/大小/哈希/行校验；staging隔离、导入非认证 | data.import/read+底层写/evidence及下载；E BankPayoutController/SettlementReportController为域入口；N 通用导入 |
-| DATA-L /data/logs SYNC-05 L | requestId、stream、耗时、HTTP类别、限流、脱敏错误；日期/域/结果 | 查看受权日志、重试跳任务、导出；不记录秘密/PII | data.read+源scope/report.export适用；E SyncTaskMonitorController；X 安全API日志；导出统一PROF-E |
-| DEMO /demo MOCK-01 W | 虚构数据、显式MOCK标签及场景；合成筛选 | 演示空/错/权限；不写真实业务库，不作为财务事实；公开Pages隔离 | E DemoController/DemoCoreController/DemoSyncController；X 独立正式入口 |
-| SYS-M /settings/members SYS-01 L | 成员、角色、scope摘要、状态、邀请到期；账号/状态 | 邀请/撤销/停用/恢复候选；用户名/角色/范围/到期，详情授权及审计；保护最后Owner、既有账号安全加入 | member.read/invite/update/revoke+可委派约束；E GET /team/members、GET/POST /team/invitations、POST /team/members/{id}/revoke；X 已有用户加入 |
-| SYS-R /settings/roles SYS-04 L | 角色、模板/自定义、权限数、成员数、版本；名称/类型 | 创建/编辑草稿、差异预览、授权/撤销；名称/权限/可委派范围/版本；禁止自提权、未知码拒绝 | role.read/create/update/grant/revoke；E LocalTeamController旧reviewer动作非通用RBAC；N 自定义角色 |
-| SYS-S /settings/scopes SYS-05 L | 成员/角色绑定、店铺/站点/仓库、字段、用途、版本；成员/范围 | 预览授予/撤权及影响；动作与scope同grant，禁止拼接；敏感字段单独批准 | role.read/grant/revoke+member.read及委派；E AuthController/LocalTeamController旧范围；N 完整scope |
-| SYS-P /settings/security SYS-02 F | 个人身份、会话候选、最近登录；非管理员读取他人 | 修改密码（旧/新/确认，最少16字符及BCrypt 72 UTF-8字节限制），退出、会话撤销候选；旧会话失效；CLI恢复独立 | 本人认证；E POST /auth/password、GET /auth/me及Security Filter登录退出；X 会话列表 |
-| SYS-C /settings/config SYS-08 F | 字典、参数、版本、状态；域/名称 | 新增/修改候选字典，影响预览、停用；引用保护，禁止任意SQL/秘密读取及财务政策绕行 | settings.read/configure+源域；N 参数/字典 |
-| SYS-A /settings/audit SYS-07 L | actor、动作、资源、结果、时间、requestId、脱敏差异；日期/动作/结果 | 查看不可变历史、受权导出；源范围及PII屏蔽 | audit.read+底层及report.export；E LocalTeamController/PersonalSecurityController相关审计入口待逐方法核；X 统一审计 |
-| SYS-E /settings/evidence SYS-08/06 L | 文件/证据ID、用途、来源、摘要、隔离/保留/审批状态；用途/状态 | 上传、查看、申请处置/保留、独立审核，禁止删除；详情版本、SHA及来源；SHA匹配非认证 | evidence.read/upload/download/manage/review/approve按域；E Lot proof相关Controller见API-003；X 通用目录 |
-| INST-T /instance/tenants SYS-01/03 L | 租户最小标识、生命周期、创建时间；状态 | 创建/暂停/恢复候选，名称/首Owner邀请/原因/版本；不得默认进入业务，暂停不删除 | instance.tenant_create/suspend/restore；目录缺instance.tenant_read待决定默认拒绝；N |
-| INST-H /instance/health SYS-03 W | 最小健康状态/版本/资源告警，无经营数据 | 查看健康及诊断；不公开Actuator，不显示秘密 | instance.health；E 私有Actuator不是实例管理员API；N 独立投影 |
-| INST-B /instance/backups SYS-03 L | 备份ID、时间、验证/演练状态、范围；日期/状态 | 受控CLI/运维候选创建、隔离恢复；独立批准、目标确认、RPO/RTO待签；无普通下载/在线覆盖 | instance.backup/restore；N 形态待评 |
+2026-12-04 维护者要求中文菜单简洁、易记易念，原则上统一四个汉字。下表「一级／二级」是71页唯一候选中文展示名称；不改变页面ID、URL、FR、权限、布局、状态及实施范围。一级14个经营分组及独立实例壳（15组），DEMO为数据管理下仅授权合成演示入口；FIN-L为P2隐藏，不因命名开放。FBA/FBM/Listing/SKU等准确术语保留在详情、说明、筛选与辅助提示；短菜单不替代业务含义，例如平台库存=FBA、海外库存=3PL、平台商品=Listing、入仓货件=FBA货件、尾程配送=FBM、往来款项=应收应付、回款核对=PingPong/银行；期间损益同时保留独立资金流页签，库存流水含出入库/调拨/盘点，采购退货含争议索赔。英文翻译不强制四词/四字；使用稳定pageId的本地化key。菜单、面包屑、页面标题、搜索导航同源，h1允许必要限定语；禁止通过名称推导权限或用缩写掩盖状态。验收PD-NAV-01：71 ID/路径唯一、15组、71中文叶子全为四汉字且无重复，键盘/读屏和窄屏/中英切换、路由真实内容及权限回归待原型实现后执行。
+
+| 页面ID / 候选URL / FR / 布局 | 一级／二级菜单 | 默认列或指标；筛选 | 主操作、表单与详情；业务状态/阻断 | 候选权限；已有API锚点与缺口 |
+|---|---|---|---|---|
+| DASH /dashboard DASH-01/02 W | 经营总览／经营看板 | 销售额、订单数、已知贡献、实际利润、库存风险、同步时效；店铺/站点/日期/币种 | 刷新、趋势切换日周月、回钻同scope；详情口径/分母/覆盖/来源，未采集与过期不做增长率 | dashboard.read+各指标底层read/field；E GET /business-overview；X 跨店/趋势/覆盖 |
+| DASH-T /dashboard/tasks DASH-02 L | 经营总览／我的待办 | 类型、来源、严重性、负责人、期限、状态；类型/期限/负责人 | 查看并跳运营原单，不直接关账；待处理/暂缓/已处理 | operations.read+来源；E GET /operations/findings/page；X 统一待办 |
+| SHOP /shops SHOP-01/05 L | 店铺管理／店铺档案 | 名称、Seller ID脱敏、区域、站点数、连接/生命周期、最后同步；名称/区域/状态 | 新增名称/区域/合法主体标识，编辑、停用/恢复候选；详情站点/授权历史；停用不删事实、冲突阻断 | shop.read/create/update；E GET/POST /seller-accounts；X 生命周期/多店分页 |
+| SHOP-M /shops/marketplaces SHOP-02 L | 店铺管理／站点管理 | 店铺、站点、币种、时区、状态；店铺/区域 | 添加站点选择器，查看能力/来源，停用候选；区域错配拒绝 | shop.read/update；E GET /seller-marketplaces、POST /seller-accounts/{accountId}/marketplaces；X 停用/细粒度范围 |
+| SHOP-C /shops/connections SHOP-03 F | 店铺管理／店铺授权 | Seller连接、能力、授权有效期、最后验证、错误；店铺/连接状态 | 授权/验证/撤销/轮换按现能力，确认范围及影响；详情脱敏审计，无密钥回显；OFF/待授权/失效/降级 | shop.read/connect/revoke及API-003独立角色审核；E SellerOauthController/PrivateSellerController/SellerKeyRotationController；真实OFF |
+| SHOP-A /shops/ads SHOP-04 F | 店铺管理／广告授权 | 店铺、Profile、站点、独立授权/来源；Profile/状态 | 注册Profile、验证/授权/撤销候选；详情映射/授权历史，Seller成功不等于Ads成功 | ads.read/connect/revoke；E GET /ads/marketplaces/{mp}/authorization、GET/POST /ads/marketplaces/{mp}/profiles；X 真实Ads |
+| CAT-P /catalog/products CAT-01 L | 商品管理／商品档案 | 内部SKU、名称、规格、单位、分类、状态、更新时间；SKU/名称/分类/状态 | 新增SKU/名称必填，编辑规格单位、停用候选；详情Listing、采购/库存引用；SKU唯一，引用不可硬删 | catalog.read/create/update；E GET/POST /catalog/skus、PATCH /catalog/skus/{id}；X 分类/规格及共享scope |
+| CAT-L /catalog/listings CAT-02 L | 商品管理／平台商品 | 店铺、Marketplace、Seller SKU、ASIN、FNSKU、内部SKU、来源状态、最后同步；关键词/店铺/站点/映射/来源 | 刷新、同步、查看、去映射页；详情平台原值/映射历史；未映射/冲突/过期独立，不编辑平台事实 | catalog.read；同步另catalog.import+data.sync；E GET /seller-marketplaces/{mp}/listings/page、CatalogSyncController；X 多店 |
+| CAT-M /catalog/mappings CAT-03 L | 商品管理／商品映射 | Listing身份、原内部SKU、候选SKU、有效期、版本、冲突；店铺/状态/SKU | 关联/解除、选内部SKU和原因、影响预览；详情版本及订单引用；重叠/跨范围/旧版本拒绝 | catalog.read/map；E POST/DELETE /catalog/listings/{listingId}/map；X 版本CAS/历史 |
+| CAT-C /catalog/categories CAT-04 L | 商品管理／分类单位 | 分类树、单位、换算、版本、引用数；名称/状态 | 新增编辑分类父级/单位/正换算值、停用；详情引用，禁止环路/硬删 | catalog.read/update候选，具体动作待评；N 分类/单位 |
+| CAT-I /catalog/import CAT-05 L | 商品管理／商品导入 | 批次、模板版本、总行/错行、状态、创建人；日期/状态 | 下载授权模板、上传、预览、确认、下载错误；字段SKU/名称/单位/映射；重复及冲突阻断 | catalog.import+data.import+底层写；N 通用staging |
+| ORD /orders ORD-01/02/04/06 L | 订单管理／全部订单 | 订单号、店铺/站点、日期、FBA/FBM、SKU/行数、履约/退款/财务三状态、原币金额、来源时间；订单号/SKU/ASIN/时间/履约/退款/财务 | 刷新/同步、查看订单，抽屉订单行/金额/来源/履约事件/退款/结算/利润入口；订单不编辑平台事实；无PII默认，已发货可部分退款 | order.read+资金字段；sync另order.sync+data.sync；E GET /seller-marketplaces/{mp}/orders/page、GET /seller-marketplaces/{mp}/orders/{orderId}/items、OrdersSyncController；X 三维DTO/多店；利润另授 |
+| ORD-R /orders/returns ORD-03 L | 订单管理／退款退货 | 退款/退货编号、订单行、SKU、数量、退款原币、处置、证据/COGS状态；退款日/类型/处置/未匹配 | 关联原行、录入本地修订原因/数量、撤回、提交独立审核（精确动作按API-003）；详情事件/批次/外证；退款可先暂挂，实收未证不回转 | order.read+finance.read；写finance.reconcile、审核finance.review及成本/仓库/证据资格；E RefundItemReviewController/CustomerReturnIntakeController；X 外证 |
+| PO-S /purchasing/suppliers PO-01/05 L | 采购管理／供应商库 | 供应商编码、名称、原币、联系人最小字段、账期、状态、交期质量；名称/状态 | 新增名称/编码/账期/币种、编辑停用候选；详情订单/绩效；在用不硬删，联系数据受限 | purchase.read/create/update+适用field；E GET /purchasing/suppliers/page、POST /purchasing/suppliers、SupplierPerformanceController；X 编辑生命周期 |
+| PO-P /purchasing/plans PO-02 L | 采购管理／采购计划 | 计划号、SKU、需求量、建议量、供应商、预计到货、来源、状态；供应商/SKU/日期 | 选建议、调整量/交期、创建采购草稿；详情计算依据/已关联单；缺来源/重复建议阻断 | purchase.read/create/update及operations/read源；E SupplierPurchasePlanController/ReplenishmentPurchaseDraftController；X 闭环 |
+| PO-O /purchasing/orders PO-01 L | 采购管理／采购订单 | 单号、供应商、仓库、币种、订购/实收、总额、预计到货、状态；单号/供应商/状态/仓库 | 新建供应商/仓库/币种/交期/行SKU数量单价、提交/独立审批/取消/收货入口；详情行/收货/争议/付款；草稿→提交→批准→部分/全部收货，执行后冲正不删除 | purchase.read/create/update/submit/approve/receive，金额另field.cost_read；E GET /purchasing/orders/page、POST /purchasing/orders、/{id}/submit、/approve、/cancel、/receive（完整路径见索引）；X 编辑/权限 |
+| PO-R /purchasing/receipts PO-03 L | 采购管理／收货质检 | ASN/收货号、采购单、仓库、SKU、计划/实收/合格/隔离、批次、质检状态；单号/仓库/日期/结果 | 分批登记实收、质检、隔离、申请放行；表单批次/量/差异原因/凭证；详情批次/入库流水，超量/重复/无审核拒绝 | purchase.read/receive+inventory.read/receive/approve及独立证据；E PurchaseDeliveryController/PurchaseQualityController/ReceiptBatchController；X 外部实收 |
+| PO-T /purchasing/returns PO-04 L | 采购管理／采购退货 | 退货/争议号、原采购/批次、数量、原币退款、状态；供应商/批次/状态 | 申请退货/审核/关闭争议，选原批次、数量原因证据；详情退货流水/退款，实物与金额独立 | purchase.read/return/approve+inventory及finance字段；E LotSupplierReturnTraceController/SupplierDisputeController；X 实际退款 |
+| PO-PAY /purchasing/payments PROC-02 L | 采购管理／采购付款 | 采购单、发票号、原币应付/已核付/未核、账期、凭证状态；供应商/到期/币种 | 录入发票/付款候选、申请核销/冲正；金额/日期/凭证必填，详情部分付款；无证不确认实付 | purchase.read+finance.read/reconcile+field.funds_read/field.cost_read；E PurchasingController为采购单锚点；N 完整付款发票 |
+| INV-F /inventory/fba INV-01/03 L | 库存管理／平台库存 | 店铺、站点、Seller SKU、FNSKU、可售、预留、在途、不可售、观测时间、质量；SKU/店铺/质量/时间 | 同步、详情最新/历史快照，跳货件；ZERO/UNKNOWN/STALE/冲突分开，不手改FBA观测 | inventory.read；同步data.sync及API-003动态分支；E GET /seller-marketplaces/{mp}/inventory/fba/page；X 多店 |
+| INV-W /inventory/warehouses INV-04 L | 库存管理／仓库档案 | 仓库编码/名称、类型、区域、状态、货位；名称/类型 | 新建仓库/位置、停用候选；详情货位和批次；无权仓库不可见 | inventory.read；创建仓库精确权限待审，不以receive代替；E GET /purchasing/warehouses/page、POST /purchasing/warehouses；X 生命周期 |
+| INV-B /inventory/batches INV-04/07 L | 库存管理／货位批次 | 批次、SKU、采购/实收来源、仓库货位、余额、隔离/有效期、证据；仓库/SKU/批次/处置 | 上架、拣货预览、查看证据；仓库/货位/批次/量必填；无证不确认成本，隔离不可售 | inventory.read/receive/issue/transfer及证据；E ReleasedLotStockController/ReceiptLotLocationController；X 真实3PL |
+| INV-L /inventory/balances INV-06 L | 库存管理／库存余额 | 仓库/平台、SKU、现存/可用/预留/隔离/在途、观测时间；仓库/店铺/SKU | 查看流水、跳批次；不得跨来源重复加总 | inventory.read+logistics.read适用；E GET /purchasing/warehouse-stock/page、FbaInboundController；X 守恒跨来源 |
+| INV-M /inventory/movements INV-05 L | 库存管理／库存流水 | 单号、类型、源/目的仓、SKU/批次、数量、版本、状态；类型/日期/仓库 | 出入库/调拨/盘点采用同实体预设，表单类型/两端/批次/数量/原因；详情库存流水；调拨双端权限、盘点观察非记账、审核冲正 | inventory.read/issue/receive/transfer/count/adjust/approve按分支；E GET/POST /purchasing/warehouse-operations、ReleasedLotLifecycleController；X 独立盘点审核 |
+| INV-A /inventory/alerts INV-02 L | 库存管理／库存预警 | SKU、仓库、阈值、可用、可售天数、质量、状态；仓库/严重性 | 配置阈值候选、跳补货/异常；数量、单位/提前期；未知不过度报警 | inventory.read+operations.configure适用；E WarehouseStockAlertController/ReplenishmentController；X 统一预警 |
+| INV-S /inventory/allocations INV-07 L | 库存管理／批次分配 | 订单行、SKU、批次、数量、来源实发/退回、证据、COGS状态；订单/批次/缺口 | 查看分配、候选关联/复核；详情数量守恒与证明；无实发不得确认 | order.read+inventory.read+cost.read及适用写/审核；E OrderCostReadinessController/RefundCostReadinessController；X 独立实发 |
+| INV-3 /inventory/3pl FBM-02 L | 库存管理／海外库存 | 海外仓、外部SKU、内部SKU、快照/出入库/退货、费用状态；仓/SKU/差异 | 映射、合法文件预览/对账候选；详情外部来源；服务商未定，不自动发货 | inventory.read+logistics.read、导入另data.import及域写；E WmsReturnReconciliationController；N 真实3PL合同 |
+| LOG-F /logistics/fba FBA-01 L | 物流管理／入仓货件 | 货件号、站点、SKU、计划/发运/实收/差异、预计到仓、状态；货件/站点/状态 | 创建草稿/发运/收货/差异复核、关联采购批次；详情里程碑及证据；实收未证不写已收 | logistics.read/create/update/reconcile+采购/库存/独立review；E FbaInboundController/FbaPurchaseReconciliationController；X 真实货件 |
+| LOG-H /logistics/freight FBA-02 L | 物流管理／海运头程 | 船次、提单、货件、起讫、原币费用、分摊/证据状态；日期/承运商/货件 | 新建运输候选、关联批次及费用、核对；表单提单/来源/日期/原币/范围；分摊未签不确认 | logistics.read/create/update/reconcile+cost/read及field；E FbaPurchaseLinkController/CostAllocationController；N 船次/提单实体 |
+| LOG-B /logistics/fbm LOG-02 L | 物流管理／尾程配送 | 订单、3PL、跟踪号、拣包/配送/退货、费用及证据；日期/仓/异常 | 关联实发/费用、核对差异；详情WMS证据；平台状态非实发 | logistics.read/reconcile+order/inventory/cost.read及字段；E WmsReturnReconciliationController/CostAllocationController；X 实际尾程 |
+| LOG-C /logistics/carriers LOG-01 L | 物流管理／承运商库 | 服务商、运输方式、区域、状态；名称/类型 | 新增编辑名称/区域/服务类型候选，详情运输历史；不假设实时跟踪 | logistics.read/create/update候选；N 承运商目录 |
+| ADS-R /ads/reports ADS-01 L | 广告管理／广告报表 | Profile、报表号、窗口、广告商品、花费、币种、审核状态；店铺/Profile/日期 | 导入合法报告、预览、独立审核，详情原始行/归因窗口；MANUAL_UNVERIFIED不等于收费已核 | ads.read/import+cost/field、审核finance.review+evidence.read；E GET/POST /ads/marketplaces/{mp}/reports、/{reportId}/review（完整路径见索引）；X 外证 |
+| ADS-A /ads/analysis ADS-02 W | 广告管理／广告分析 | 曝光、点击、销售、花费、ACOS/TACOS及覆盖；Profile/SKU/日期/归因窗口 | 趋势、回钻费用及活动；分母零/未知不计算；不改竞价 | ads.read+底层cost/finance字段；E AdsReportController/AdSpendAttributionController；X 指标契约 |
+| COST-H /cost/history COST-01 L | 成本核算／商品成本 | SKU、版本、生效区间、原币单价、来源批次、状态；SKU/期间/币种 | 新增候选成本、日期/原币/来源/理由，详情版本；区间重叠拒绝 | cost.read/write+field.cost_read；E GET/POST /catalog/skus/{skuId}/costs；X 完整批次 |
+| COST-E /cost/expenses COST-02 L | 成本核算／费用归集 | 费用源ID、类型、发生日、金额/原币、来源、归属、核验状态；类型/店铺/币种/缺口 | 暂存原币来源、预览、独立复核、查重复及外证缺口；来源ID/类型/金额/币种/日期/证据必填；未核/冲突/待分配 | cost.read/write/submit/review+evidence+field.cost_read；E CostSourceReviewController/CostProfitReadinessController及V228生成契约；X 真正原件 |
+| COST-A /cost/allocation COST-03 L | 成本核算／费用分摊 | 费用源、待分摊/已分摊/余额、对象、规则版本、审核；类型/状态/期间 | 提议分摊对象/依据/原币金额、提交独立审核；详情守恒及审核；DEC未签、重复/超额拒绝 | cost.read/allocate/submit/review+底层对象/字段；E CostAllocationController/ItemAllocationController；X 获批规则 |
+| COST-G /cost/cogs COST-04 L | 成本核算／销售成本 | 订单行/SKU、原销售批次、数量、实际/候选COGS、退款处置、缺证；期间/SKU/缺口 | 查看证据、候选复核；详情采购/头程/出库/退货；DEC-06未签不选择默认计价，未证NULL | cost.read/review+order/inventory/finance.read、证据及字段；E OrderCostReadinessController/RefundCostReadinessController；X 实际计价 |
+| COST-C /cost/corrections COST-05 L | 成本核算／成本更正 | 原单、版本、更正原因、影响对象、候选差额、状态；来源/期间 | 申请更正/影响预览/独立复核/重算；原ID、原因、版本必填，详情前后快照；禁止覆盖冻结事实 | cost.read/correct/review及report.run适用；E CostIdentityReconciliationController/CostProfitReadinessController；X 完整更正 |
+| FIN-T /finance/transactions FIN-01 L | 财务管理／财务交易 | 交易ID、类型、订单、发生/入账时间、原币金额、来源/分类、状态；日期/币种/类型/未分类 | 导入候选/查看拆分/独立复核，详情原始行/匹配；重放幂等，源不可改 | finance.read/import/review+field.funds_read及成本字段；E GET /finance/marketplaces/{mp}/events、/events/{eventId}/breakdowns（完整路径见索引）；X 真实交易 |
+| FIN-R /finance/reconciliation FIN-03 L | 财务管理／结算对账 | 结算报告、期间、原币、来源总额、匹配/差异、分类/审核；站点/期间/类型 | 查看行、比较、映射草稿、独立确认；详情原行及匹配/审计；三类金额不相加、差异hold | finance.read/reconcile/review+evidence及底层字段；E SettlementReportController/SettlementStatementController；X 真正账单归属 |
+| FIN-P /finance/payments FIN-05 L | 财务管理／往来款项 | 往来对象、单据、应收/应付、已核/待核、到期、币种；对象/类型/到期 | 登记收付候选、部分核销、冲正；表单原单/金额/原币/日期/证据；无证不核销，不自动转账 | finance.read/reconcile/review+field.funds_read；E BankPayoutController/PurchasingController仅关联；N 应收应付闭环 |
+| FIN-B /finance/payouts PAY-01 L | 财务管理／回款核对 | 结算ID、PingPong/银行参考、原币、费用/FX、拆并、入账差异、状态；期间/账户/币种/状态 | 导入样本、比较、匹配候选、独立复核；详情结算→提现→银行证据；资金转移非收入 | finance.read/import/reconcile/review+field.funds_read+evidence；E BankPayoutController/BankPayoutManualReviewController；X 实际PingPong合同 |
+| FIN-X /finance/fx FIN-04 L | 财务管理／汇率管理 | 币对、日期、方向、汇率、来源、版本、审核；币对/日期 | 登记候选汇率/来源/精度、复核候选；详情折算政策；DEC-08未签仅原币并列 | finance.read/review等精确写码待定；N 汇率政策 |
+| FIN-C /finance/periods FIN-06 L | 财务管理／期间结账 | 店铺、期间、币种、待审差异、冻结版本、状态；期间/店铺 | 生成关账候选、请求独立审核/重开；详情未决项/影响；G1外证不足阻断正式关账 | finance.read/close/reopen/review+底层全部范围；E ProfitReportJobController只报表任务；N 关账 |
+| FIN-L /finance/ledger FIN-07 P2 | 财务管理／会计总账 | 科目、凭证、账簿、会计期间（概念） | 不开放普通用户入口；独立会计范围、会计政策及验收后才设计过账表单 | N；不授权/不实施 |
+| PROF /profit FIN-02 W | 利润报表／利润总览 | 净销售、商品毛利、已知贡献、全成本利润、费用瀑布、完整度；店铺/站点/期间/币种 | 回钻所有费用与未知原因、运行候选报表；显示已知贡献≠真实利润；realizedNetProfit=null | profit.read+field.profit_read+底层订单成本资金；运行另report.run；E OrderContributionController/CostProfitReadinessController；X 真正利润 |
+| PROF-D /profit/details RPT-01 ORD-06 L | 利润报表／利润明细 | 订单行/SKU/ASIN、数量、净销售、COGS、费用、已知贡献、实际利润、覆盖；粒度/店铺/SKU/期间 | 切换订单/SKU/ASIN/店铺粒度，回钻原始项，导出；未分摊单列，禁止重复聚合 | profit.read+field.profit_read+底层read/field；E GET /finance/marketplaces/{mp}/orders/{orderId}/contribution-preview、SkuProfitPreviewController；X 多维聚合 |
+| PROF-P /profit/periods RPT-02 W | 利润报表／期间损益 | 日周月损益、资金流、已知/缺项原币、期间版本；期间/店铺/报表类型 | 损益与资金流为独立视图，运行候选/查看版本/回钻；非正式会计报表 | report.read/run+profit.read及实际底层字段；E ProfitReportJobController/BankPayoutController；X 真实损益资金 |
+| PROF-I /profit/inventory RPT-03 L | 利润报表／库存报表 | SKU/批次、仓库、在途、采购额原币、成本版本、计价状态；仓/日期/SKU | 查看库存/采购报表、回钻原单；无获批计价不显示已核价值 | report.read+inventory/purchase/cost.read及字段；E ReleasedLotStockController/SupplierPerformanceController；X 报表 |
+| PROF-E /profit/exports RPT-04 L | 利润报表／报表导出 | 任务、筛选摘要、币种、快照版本、状态、到期、创建者；日期/状态 | 创建报表任务、推进/恢复、独立复算、下载；冻结scope/版本；排队/运行/失败/完成/过期，撤权拒绝 | report.read/run/export/download+profit及底层权限；E ProfitReportJobController；X 下载重验及独立复算 |
+| OPS-R /operations/replenishment AUTO-01 L | 运营管理／智能补货 | SKU、销量、现存/在途、交期、阈值、建议量、质量；站点/供应商/SKU | 试算、确认建议、创建采购草稿；阈值/交期/数量必填，详情输入与覆盖；未知/过期阻断 | operations.read/configure+inventory/purchase.read、创建另purchase.create；E ReplenishmentController/ReplenishmentPurchaseDraftController；X 规则 |
+| OPS-E /operations/exceptions AUTO-02 L | 运营管理／异常处理 | 类型、严重性、来源ID、负责人、期限、状态；来源/严重性/负责人/状态 | 认领/释放/暂缓/重开/处理；原因期限、关联证据；关闭待办非财务核实，FBA原能力保留 | operations.read/resolve/configure+源范围；E OperationsController/OperationsExceptionInsightsController/FinanceExceptionQueueController；X 跨域 |
+| OPS-C /operations/rules AUTO-01 L | 运营管理／运营规则 | 规则码、作用域、阈值、版本、状态、最近运行；站点/类型 | 配置规则、预览、启停；表单阈值/单位/有效期；详情审计，不能修改财务政策 | operations.read/configure+源域；E GET/POST /operations/marketplaces/{mp}/rules（POST具体ruleCode见索引）；X 统一规则 |
+| OPS-A /operations/approvals SYS-06 L | 运营管理／审批中心 | 审批类型、申请单、maker、状态、版本、截止；类型/状态 | 查看/批准/拒绝理由及证据；深链原域审批而非新通用授权；不同主体、当前版本 | 源read+对应purchase.approve/inventory.approve/cost.review/finance.review/evidence.approve；E 各域review入口；N 统一投影 |
+| OPS-N /operations/notifications AUTO-03 L | 运营管理／消息通知 | 通知类别、关联资源、时间、已读、订阅；类型/已读 | 标已读、订阅偏好、跳授权原单；同源合并，撤权不通知 | operations.read+源范围；E OperationsController为finding锚点；N 通知/订阅 |
+| DATA-S /data/schedules SYNC-01 L | 数据管理／同步计划 | 店铺/站点、stream、计划频率、最后成功、下次计划、授权；店铺/stream | 设置30分钟增量候选、启停、手动启动；频率/范围/模式必填；触发与续页独立，真实OFF | data.read/sync+域动作；E OrdersSyncController/CatalogSyncController/FinancesSyncController；X 持久计划 |
+| DATA-T /data/tasks SYNC-02/03 L | 数据管理／同步任务 | task/run/stream、scope、进度、watermark、attempt、错误、最后成功；类型/状态/日期 | 查看详情lease/checkpoint/pageCommit、重试/取消候选；原scope冻结、旧worker不推进，取消不回滚 | data.read/retry/cancel+底层；E GET /operations/sync-tasks及各stream状态/step；X 统一cancel |
+| DATA-B /data/backfill ORD-05 L | 数据管理／历史回补 | 店铺、历史窗口、合法最早、覆盖缺口、进度、状态；店铺/区间 | 创建回补候选、暂停/恢复，时间范围/限额；不超平台保留期、不倒退增量水位 | data.read/sync/retry+order.sync；E OrdersSyncController；X 独立历史水位 |
+| DATA-I /data/imports SYNC-04 L | 数据管理／数据导入 | 批次、域、来源、总行/错误、AV/校验、状态；域/日期 | 上传、预览、确认、错误下载；模板/来源/大小/哈希/行校验；staging隔离、导入非认证 | data.import/read+底层写/evidence及下载；E BankPayoutController/SettlementReportController为域入口；N 通用导入 |
+| DATA-L /data/logs SYNC-05 L | 数据管理／接口日志 | requestId、stream、耗时、HTTP类别、限流、脱敏错误；日期/域/结果 | 查看受权日志、重试跳任务、导出；不记录秘密/PII | data.read+源scope/report.export适用；E SyncTaskMonitorController；X 安全API日志；导出统一PROF-E |
+| DEMO /demo MOCK-01 W | 数据管理／演示数据 | 虚构数据、显式MOCK标签及场景；合成筛选 | 演示空/错/权限；不写真实业务库，不作为财务事实；公开Pages隔离 | E DemoController/DemoCoreController/DemoSyncController；X 独立正式入口 |
+| SYS-M /settings/members SYS-01 L | 系统设置／成员管理 | 成员、角色、scope摘要、状态、邀请到期；账号/状态 | 邀请/撤销/停用/恢复候选；用户名/角色/范围/到期，详情授权及审计；保护最后Owner、既有账号安全加入 | member.read/invite/update/revoke+可委派约束；E GET /team/members、GET/POST /team/invitations、POST /team/members/{id}/revoke；X 已有用户加入 |
+| SYS-R /settings/roles SYS-04 L | 系统设置／角色管理 | 角色、模板/自定义、权限数、成员数、版本；名称/类型 | 创建/编辑草稿、差异预览、授权/撤销；名称/权限/可委派范围/版本；禁止自提权、未知码拒绝 | role.read/create/update/grant/revoke；E LocalTeamController旧reviewer动作非通用RBAC；N 自定义角色 |
+| SYS-S /settings/scopes SYS-05 L | 系统设置／授权范围 | 成员/角色绑定、店铺/站点/仓库、字段、用途、版本；成员/范围 | 预览授予/撤权及影响；动作与scope同grant，禁止拼接；敏感字段单独批准 | role.read/grant/revoke+member.read及委派；E AuthController/LocalTeamController旧范围；N 完整scope |
+| SYS-P /settings/security SYS-02 F | 系统设置／个人安全 | 个人身份、会话候选、最近登录；非管理员读取他人 | 修改密码（旧/新/确认，最少16字符及BCrypt 72 UTF-8字节限制），退出、会话撤销候选；旧会话失效；CLI恢复独立 | 本人认证；E POST /auth/password、GET /auth/me及Security Filter登录退出；X 会话列表 |
+| SYS-C /settings/config SYS-08 F | 系统设置／参数配置 | 字典、参数、版本、状态；域/名称 | 新增/修改候选字典，影响预览、停用；引用保护，禁止任意SQL/秘密读取及财务政策绕行 | settings.read/configure+源域；N 参数/字典 |
+| SYS-A /settings/audit SYS-07 L | 系统设置／操作审计 | actor、动作、资源、结果、时间、requestId、脱敏差异；日期/动作/结果 | 查看不可变历史、受权导出；源范围及PII屏蔽 | audit.read+底层及report.export；E LocalTeamController/PersonalSecurityController相关审计入口待逐方法核；X 统一审计 |
+| SYS-E /settings/evidence SYS-08/06 L | 系统设置／证据管理 | 文件/证据ID、用途、来源、摘要、隔离/保留/审批状态；用途/状态 | 上传、查看、申请处置/保留、独立审核，禁止删除；详情版本、SHA及来源；SHA匹配非认证 | evidence.read/upload/download/manage/review/approve按域；E Lot proof相关Controller见API-003；X 通用目录 |
+| INST-T /instance/tenants SYS-01/03 L | 实例管理／租户管理 | 租户最小标识、生命周期、创建时间；状态 | 创建/暂停/恢复候选，名称/首Owner邀请/原因/版本；不得默认进入业务，暂停不删除 | instance.tenant_create/suspend/restore；目录缺instance.tenant_read待决定默认拒绝；N |
+| INST-H /instance/health SYS-03 W | 实例管理／系统健康 | 最小健康状态/版本/资源告警，无经营数据 | 查看健康及诊断；不公开Actuator，不显示秘密 | instance.health；E 私有Actuator不是实例管理员API；N 独立投影 |
+| INST-B /instance/backups SYS-03 L | 实例管理／备份恢复 | 备份ID、时间、验证/演练状态、范围；日期/状态 | 受控CLI/运维候选创建、隔离恢复；独立批准、目标确认、RPO/RTO待签；无普通下载/在线覆盖 | instance.backup/restore；N 形态待评 |
 
 横切 FR-UI-01、FR-API-01 适用全部页面；完整74 FR归属以RTM为准。订单/FBA/FBM，库存出入库/调拨/盘点、利润不同粒度、资金流/损益为受控预设或子路由，必须显式标题、筛选与查询条件；不能借此复制事实或返回同默认内容。导出任务跨模块统一投影，入口深链同一任务。表格列、路由及默认时间/页大小为本轮设计决定，需维护者评审；未验证实际字段、完整状态机及所有按钮请求，下一轮优先逐核心页展开精确字段/必填/枚举/API/错误与原型脚本。
 
@@ -225,19 +210,19 @@ Finance --> Evidence["利润来源 / 完整度说明"]
 
 默认列：E id:U（隐藏键）、internalSku:S、displayName:S、status:Enum(ACTIVE/ARCHIVED)、updatedAt:T；X specification:S?、unitId:U?、categoryId:U?、imageRef:S?。筛选E prefix、after、limit；X名称/分类/状态/稳定分页元数据。详情抽屉基础属性/映射/采购库存引用/审计，引用和历史独立读权，未定位接口不显示假记录。创建表单E internalSku:S!（1..200，首字母或数字，后续字母数字及 . _ / -）、displayName:S!（trim后2..300可打印字符）；默认ACTIVE由服务端决定。编辑表单E displayName:S!、status:Enum!；SKU不可修改。扩展字段不得填入现DTO。创建/编辑操作E POST /catalog/skus、PATCH /catalog/skus/{id}；查看E GET /catalog/skus；读取/创建/编辑分别catalog.read/create/update（共享SKU）。归档/恢复复用PATCH，ACTIVE映射未解除时409；不硬删。X 单SKU详情/版本CAS/规格与引用。验收：重复SKU409、非法字符400、活跃映射归档失败、恢复保留ID、跨租户404/403、编辑失败保留草稿。
 
-**CAT-L Listing /catalog/listings · FR-CAT-02 · PD24-CAT-L**
+**CAT-L 平台商品 /catalog/listings · FR-CAT-02 · PD24-CAT-L**
 
 默认列E ListingPageItem: id:U、sellerSku:S、asin:S?、fnsku:S?、mappingStatus:Enum、internalSku:S?、activeMappingVersion:I?、latestMappingVersion:I?、sourceUpdatedAt:T?、dataOrigin:Enum；店铺/站点来自受权M上下文，不虚构每行DTO列；X商品图片、多店、标题/平台状态。筛选E field=SELLER_SKU/ASIN、search前缀、status=ALL/UNMAPPED/SUGGESTED/VERIFIED/ACTIVE/CONFLICT/SUPERSEDED、limit/cursor；FNSKU/名称搜索待扩。E GET M/listings/page，catalog.read。详情展示已有字段/两种版本，非ACTIVE不得借旧SKU；独立历史X。同步状态E GET /catalog-sync/{marketplaceId}/{stream}；启动E POST 同路径/start；推进E POST 同路径/step。LISTINGS分支读需data.read+catalog.read，写需data.read+data.sync+catalog.import；条件Bean/真实OFF时不可操作，不用Mock替代。映射按钮只深链CAT-M。验收：ASIN/SELLER_SKU搜索、非法筛选400、无站点专属空态、旧游标拒绝、非ACTIVE不显示旧有效SKU、同步门禁/来源标识。
 
-**CAT-M SKU映射 /catalog/mappings · FR-CAT-03 · PD24-CAT-M**
+**CAT-M 商品映射 /catalog/mappings · FR-CAT-03 · PD24-CAT-M**
 
 列复用CAT-L E字段，X targetSkuId:U?、validFrom:T?、validTo:T?、actor:S?、reason:S?、历史版本列表；过滤E mappingStatus及SKU前缀，X目标SKU/历史。关联抽屉选Listing只读与ACTIVE productSkuId:U!（E GET /catalog/skus），X原因/预期版本/生效时间/影响预览，现不能提交这些新字段。E POST /catalog/listings/{listingId}/map body={productSkuId}；E DELETE 同路径/map（解除当前本地映射，不删Listing或原始事件）；E返回Mapping(listingId,productSkuId,version)；catalog.map+catalog.read，Listing及共享SKU分别授权。重复/归档目标/跨scope/旧版本依现合同拒绝，版本CAS、完整历史及影响预览X；无证历史不回填。验收：有效关联后列表更新、解除后不借旧版本、并发不静默覆盖（X）、错租户/无SKU权限拒绝、历史订单不改归。
 
-**CAT-C 分类与单位 /catalog/categories · FR-CAT-04 · PD24-CAT-C**
+**CAT-C 分类单位 /catalog/categories · FR-CAT-04 · PD24-CAT-C**
 
 N候选字段 categoryId:U、parentId:U?、name:S!、code:S!、status:Enum(ACTIVE/ARCHIVED)、version:I；unitId:U、unitCode:S!、displayName:S!；conversion(fromUnitId:U!,toUnitId:U!,factor:D!>0,effectiveFrom:Day!,version:I)。布局左树/右单位及换算表；搜索名称/状态；详情引用与版本。创建/编辑/停用候选，N专属API未定位，不挂真实按钮；catalog.read/update仅候选，单位策略及精确动作待批。禁止循环、同单位重复换算、在用硬删、跨租户引用、重叠有效期。验收：循环/零倍率/引用保护/版本冲突；N未实现不得称可用。
 
-**CAT-I 商品批量导入 /catalog/import · FR-CAT-05 · PD24-CAT-I**
+**CAT-I 商品导入 /catalog/import · FR-CAT-05 · PD24-CAT-I**
 
 N候选导入列表 batchId:U、fileRef:U、templateVersion:S、rowCount:I、validCount:I、errorCount:I、state:Enum、createdAt:T；筛选状态/日期/创建者。步骤选择模板→上传→逐行预览→确认→结果；表单fileRef:U!、templateVersion:S!、requestKey:U!，行SKU/名称按CAT-P规则，映射另独立授权；错误表rowNo:I、column:S、code:S、message:S。状态STAGED→VALIDATED→COMMITTED或REJECTED，取消仅staging；N通用预览/提交/错误文件合同，禁止循环调用SKU写入冒充原子导入。catalog.import+data.import及catalog.create/update/map、附件资格、下载资格；不得上传真实敏感原件至公开环境。验收：重复requestKey不多写、变更payload409、错误行整批不提交候选、越权行拒绝、文件与租户隔离。
 
@@ -247,7 +232,7 @@ N候选导入列表 batchId:U、fileRef:U、templateVersion:S、rowCount:I、val
 
 默认列E OrderView id:U（键）、externalOrderId:S、fulfillmentStatus:S、refundStatus:S、financialStatus:S、itemCount:I、sourceUpdatedAt:T?、dataOrigin:S、itemsObservation:S；X purchaseDate:T、fulfillmentChannel:Enum(FBA/FBM/UNKNOWN)、sellerSku/asin摘要、订单原币总额:D?、currency:S?。当前sourceUpdatedAt不能标订单创建日，itemCount不能标购买件数。筛选E search订单前缀、limit/cursor；X日期/渠道/三状态/SKU/ASIN/多店服务器过滤，FBA/FBM只为候选预设且必须服务器可辨识，不能从当前行猜。E GET M/orders/page（order.read）；抽屉基本状态/商品行/履约时间线X/退款/财务/利润分别加载。E GET M/orders/{orderId}/items 返回id:U、externalItemId:S、sellerSku:S、quantity:I?、itemSubtotal:D?、currency:S；order.read+field.funds_read，未获金额投影不加载原DTO。E GET /orders-sync/{marketplaceId} 状态；POST 同路径/start、/step（data.read+data.sync+order.sync；读另order.read，重试另data.retry）；不允许远程修改/取消/退款。利润入口E GET F/orders/{orderId}/contribution-preview、/cost-readiness，独立复合权限见API-003，不能因订单可见就展示利润。验收：发货与部分退款并存、未观察行不显示0件、无金额权限拒绝原DTO、无站点不展示配置工作区、订单游标跨站点拒绝、无FBA/FBM字段时禁用筛选、刷新保留合法scope。
 
-**ORD-R 退款与退货 /orders/returns · FR-ORD-03 · PD24-ORD-R**
+**ORD-R 退款退货 /orders/returns · FR-ORD-03 · PD24-ORD-R**
 
 N/X统一列表（现事件级）：eventId:U、orderId:U、externalOrderId:S、refundSourceAmount:D?、currency:S?、status:S、costReadiness:S、inventoryReceiptVerified:B，筛选退款发生期/站点/匹配/处置均待统一列表；已有事件详情E GET R/refund-items，返回Item itemId:S、sellerSku:S、orderedQuantity:I?、internalSku:S?、unitCost:D?、unitCurrency:S?、reviewedQuantity:I?、disposition:S?、evidenceReference:S?、revision:I?、restockedCostSensitivity:D?。详情原退款事件/订单行/本地修订/实收声明/第三方证据/COGS分别显示。
 - 保存本地声明 E POST R/refund-items body itemId:S!（非空≤160）、quantity:I!≥1、disposition:Enum!(RESTOCKED_CLAIMED/NOT_RESTOCKED/UNKNOWN)、evidenceReference:S（必填规则须核）；撤回 E DELETE R/refund-items/{itemId}，E GET R/refund-items/audit/page(limit,cursor)；共同order.read+finance.read+cost.read+field.cost_read及资金字段资格，写另finance.reconcile，审计另audit.read。撤回不删除平台退款，不自动回转COGS。
@@ -256,15 +241,15 @@ N/X统一列表（现事件级）：eventId:U、orderId:U、externalOrderId:S、
 
 ### 4. 库存（8页）
 
-**INV-F FBA库存 /inventory/fba · FR-INV-01/03 · PD24-INV-F**
+**INV-F 平台库存 /inventory/fba · FR-INV-01/03 · PD24-INV-F**
 
 E InventoryView id:U、sellerSku:S、quality:Enum、fulfillable:I?、reserved:I?、observedAt:T?、ingestedAt:T?、dataOrigin:Enum；X fnsku:S?、inTransit:I?、unsellable:I?、历史快照、店铺跨站点总量。E GET M/inventory/fba/page，search前缀、quality=ALL/OBSERVED/PARTIAL/UNKNOWN/STALE、origin=ALL/MOCK/UNVERIFIED/LIVE、limit/cursor；inventory.read。ZERO仅在已观察数量确为0时为显示状态，不是现quality筛选枚举；不能将fulfillable null强转0。详情观察时间/入库时间/来源，历史X。同步E catalog-sync同CAT-L但FBA分支，读data.read+inventory.read，写data.sync+data.read+inventory.read；不授inventory.receive，不写FBA实际库存。验收：UNKNOWN/0/STALE区别、未知过滤400、跨站点游标、无站点独立空态、不可售/在途缺失显示未知。
 
-**INV-W 仓库 /inventory/warehouses · FR-INV-04 · PD24-INV-W**
+**INV-W 仓库档案 /inventory/warehouses · FR-INV-04 · PD24-INV-W**
 
 E Warehouse id:U、code:S、name:S、status:S；X type:Enum(LOCAL/3PL/FBA等需批)、region:S?、binCount:I?。E GET P/warehouses/page(limit,status,prefix,cursor)、GET P/warehouses/item?warehouseId=U；inventory.read。E POST P/warehouses body warehouseCode:S!（服务规范大写字母数字起始，2..60，后续允许_/-）、displayName:S!；创建候选权限按API-003不得推导为receive（精确目录管理资格待核前禁真实按钮）。详情货位E GET Q/warehouses/{warehouseId}/bins/page，列id:U、warehouseId:U、code:S、purpose:S、status:S；E POST Q/warehouses/{warehouseId}/bins body code:S!、purpose:S!（实际枚举待核），settings.configure+inventory.read；QC-HOLD保留，不任意创建/改为可售。X仓库编辑/停用/类型/地址。验收：重复编码、错仓货位、无权不可解析、关联库存不硬删、仓库未配置专属提示。
 
-**INV-B 货位与批次 /inventory/batches · FR-INV-04/07 · PD24-INV-B**
+**INV-B 货位批次 /inventory/batches · FR-INV-04/07 · PD24-INV-B**
 
 E Position id:U、receiptId:U、warehouseId:U、productSkuId:U、binId:U、binCode:S、lotCode:S、placedQuantity:I、remainingQuantity:I、expiryDate:Day?、createdAt:T；E GET L/warehouses/{warehouseId}/positions/page(limit,cursor)，X SKU/状态/批次服务器搜索；详情E GET L/receipts/{receiptId}/allocation、GET H/positions/{positionId}/history/page、/lineage。库存批次与QC分件分区，不混在可用量。
 - 上架E POST L/putaway body requestKey:U!、receiptId:U!、binId:U!、quantity:I!、expiryDate:Day?、reason:S（约束待核），inventory.transfer+inventory.read，RELEASED收货及STORAGE货位；上架不重复增加仓存。
@@ -276,7 +261,7 @@ E Position id:U、receiptId:U、warehouseId:U、productSkuId:U、binId:U、binCo
 
 E Stock warehouseId:U、productSkuId:U、internalSku:S、recordedReceivedQuantity:I、onHandQuantity:I；E GET P/warehouse-stock/page(warehouseId,limit,search,cursor)、GET P/warehouse-stock/item(warehouseId,productSkuId)；库存压力E GET Q/warehouses/{warehouseId}/pressure/page，usableUnits、pendingQcUnits、acceptedAwaitingReleaseUnits、declaredAsnInTransitUnits为独立字段；inventory.read，ASN/PO另purchase.read/logistics.read。X统一可用/预留/隔离、平台与3PL并列、跨仓历史。筛选仓/SKU，平台维度X；详情流水E GET P/warehouse-ledger/page(warehouseId,limit,movementType,search,cursor)，列id、warehouseId、productSkuId、internalSku、purchaseReceiptId?、operationId?、inspectionId?、lotActionId?、quantity:I、movementType:S、reason:S、createdAt:T。不得从recordedReceivedQuantity推断余额或叠加批次；直接调整跳INV-M。验收：调拨两端守恒、仓库选项不泄漏、未知余额不为0、在途同批不双计、采购/金额未授权不展示。
 
-**INV-M 出入库/调拨/盘点 /inventory/movements · FR-INV-05 · PD24-INV-M**
+**INV-M 库存流水 /inventory/movements · FR-INV-05 · PD24-INV-M**
 
 E Operation id:U、type:Enum、warehouseId:U、destinationWarehouseId:U?、productSkuId:U、requestedQuantity:I、expectedOnHand:I、appliedDelta:I、afterQuantity:I、reason:S、createdBy:S、createdAt:T；E GET P/warehouse-operations?warehouseId=U，X类型/日期服务端分页；双仓完整DTO需两端读。E POST P/warehouse-operations，body requestKey:U!、type:Enum!、warehouseId:U!、destinationWarehouseId:U?（TRANSFER必填、不同仓）、productSkuId:U!、quantity:I!（OUTBOUND/TRANSFER正数、COUNT按盘点实数约束）、expectedOnHand:I!、reason:S!。共同inventory.read；OUTBOUND另inventory.issue，TRANSFER另inventory.transfer+源issue+目的receive；COUNT现直接写，目标必须独立inventory.count+adjust+approve后提交，审批链未实现前目标入口不得开放直接调整。采购收货走PO-R，不新造直接入库。
 E POST H/positions/{positionId}/actions body requestKey:U!、actionType:Enum!(MOVE/TRANSFER/EXPIRED_QUARANTINE/COUNT_OBSERVATION)、expectedBinId:U、destinationBinId:U?、quantity:I、expectedRemaining:I、expectedOnHand:I?、observedQuantity:I?、reason:S!（各分支实际必填约束待完整核）；MOVE双货位transfer，TRANSFER双仓transfer+issue/receive，COUNT_OBSERVATION为观察不记账，EXPIRED_QUARANTINE按IAM紧急隔离与独立会计调整策略，未审不得伪装过账。X草稿→提交→独立审核→执行/冲正状态机；E实际无完整统一审批单据。验收：双仓权限不足拒绝、同仓调拨错误、超扣/并发/幂等、盘点观察不写余额、独立审核拒自审、失败回滚与原始流水不删。
@@ -285,11 +270,11 @@ E POST H/positions/{positionId}/actions body requestKey:U!、actionType:Enum!(MO
 
 候选列 warehouseId:U、productSkuId:U、onHand:I?、reorderPoint:I?、targetStock:I?、openPurchaseQuantity:I?、adviceQuantity:I?、quality:S、findingState:S；具体Advice/Findings DTO名待核。E GET A/{warehouseId}/advice、/findings?filter=ACTIVE，前者inventory.read+purchase.read及全租户同SKU未交PO范围，后者另operations.read；X统一分页/可售天数/质量/严重性。E POST A/{warehouseId}/policies body productSkuId:U!、reorderPoint:I!、targetStock:I!（目标≥阈值、精确服务边界待核）；E DELETE 同路径/policies/{skuId}；settings.configure+inventory.read（纠正上轮泛operations.configure）。E POST A/scan全租户operations.configure+operations.read及全部源权限；E POST A/findings/{findingId}/state body state:S!，operations.resolve+operations.read+inventory.read+purchase.read；状态枚举待核，不以关闭预警改变库存。验收：未知/过期不伪报零、无完整PO范围不造建议、阈值校验、无配置提示、撤权禁止扫描/通知。
 
-**INV-S 销售批次分配 /inventory/allocations · FR-INV-07 · PD24-INV-S**
+**INV-S 批次分配 /inventory/allocations · FR-INV-07 · PD24-INV-S**
 
 候选列 orderId:U、itemId:S、productSkuId:U?、positionId:U?、allocatedQuantity:I?、actualShippedQuantity:I?、returnedQuantity:I?、sourceEvidenceId:U?、readiness:S、actualCogs:D?；X统一订单/批次筛选与分配写端点，未核现有专项写入不可绑定通用提交。E GET F/orders/{orderId}/cost-readiness、GET F/refund-cost-readiness（后者具体分页参数待核），共同order/inventory/cost/finance.read及成本/证据/底层字段按API-003精确复合授权，缺全部批次/退款范围拒绝或明确部分；详情销售行→批次→出库→原退货→缺证。拣货动作深链INV-B，退款实收深链ORD-R，不以本地拣货证明外部实际发货。验收：同一批次数量守恒、重复分配/跨站点/证据失效、无外证时实际成本未知；真实关联写入专属合同待续。
 
-**INV-3 美国3PL /inventory/3pl · FR-FBM-02 · PD24-INV-3**
+**INV-3 海外库存 /inventory/3pl · FR-FBM-02 · PD24-INV-3**
 
 N候选列表 warehouseId:U、provider:S?、externalSku:S、productSkuId:U?、snapshotAt:T?、available:I?、shipped:I?、returned:I?、fee:D?、currency:S?、reconciliationState:S；筛选仓/外部SKU/证据缺口。服务商、文件/API获取方式未定，禁止虚构连接、自动发货或费用；映射与导入预览N。E已有退款WMS核对GET/POST R/return-intakes/{intakeId}/wms-reconciliation，见ORD-R；只为特定退货观察，不是完整3PL库存连接。详情来源签发/数量/处置差异/审核，真实签名输入字段及专用动作待核，未批准提交不开放；inventory/logistics/order/finance.read+evidence.read按源，写evidence.upload及原合同。验收：服务商未配置明确提示、MOCK/未核/真实隔离、跨仓外部SKU冲突、签名差异隔离、无证不确认COGS。
 
@@ -301,19 +286,19 @@ N候选列表 warehouseId:U、provider:S?、externalSku:S、productSkuId:U?、sn
 
 E readiness Page: marketplaceId:U、periodStart:Day、periodEndExclusive:Day、buckets[]、sources[]、hasMore:B、nextBeforeDate:Day?、nextBeforeId:U?、evidenceBarriers、categoriesWithoutVerifiedExternalCoverage[]、fullCostCovered:B、bankReconciled:B、realizedNetProfitVerified:B、realizedNetProfit:D?；E Bucket category:S、currency:S、sourceCount:I、claimedAmount:D、reviewedUnverifiedAmount:D、approvedUnverifiedAllocationAmount:D、approvedUnverifiedUnallocatedAmount:D、externallyVerified:B、allowedToDeductFromProfit:B。默认指标净销售/毛利/贡献/实际利润为X整合，现readiness不是利润计算结果；E GET F/cost-profit-readiness(periodStart,periodEndExclusive,beforeDate,beforeId)，cost.read+field.cost_read及全部源范围；利润指标另profit.read+field.profit_read+订单/资金/财务等底层资格，不能在一个请求绕权限。双币未签只分列，筛选站点/期间；回钻来源缺口、报表任务；不使用未核claimedAmount当实际扣费。验收：费用缺失/重复/部分来源显示阻断、整期与分页区别、未知实际利润显示“未核实”而非0、来源范围不足不称完整、导出同口径。
 
-**PROF-D 订单/SKU/ASIN/店铺利润 /profit/details · FR-RPT-01/ORD-06 · PD24-PROF-D**
+**PROF-D 利润明细 /profit/details · FR-RPT-01/ORD-06 · PD24-PROF-D**
 
 E 订单单笔GET F/orders/{orderId}/contribution-preview，返回具体计算DTO待核；E SKU预览GET F/sku-profit-preview?after=Day&before=Day&offset=I（offset默认0、最大3000且按服务PAGE_SIZE倍数）；GET 同路径/export.csv同筛选；SKU预览返回periodAfter/Before、timezone、offset/pageSize/hasMore、periodTruncated、unverifiedAdsSpendReference、unverifiedAdsRecordCount、adsSourceOrigin、totals等。冻结报表SKU行（PROF-E）E sku:S、orderCount:I、units:I、currency:S、sales:D?、amazonFees:D?、fbaFees:D?、cogs:D?、contribution:D?；注意这是报告Job DTO而非预览DTO。X ASIN/店铺跨范围聚合、实际费用/退款COGS/实际利润列；不能将订单级贡献按订单总额机械重复到每SKU。筛选粒度/期间/站点；订单详情回钻原行/费用与缺项。权限共同profit.read+field.profit_read+order.read+finance.read+cost.read+field.cost_read+资金字段资格；SKU预览另report.read，导出另report.export+report.download，完整scope。验收：periodTruncated醒目标注、广告自述金额不变实际费用、不同币种分列、同一费用不重复归集、导出与预览粒度/范围一致、无权不返回利润。
 
-**PROF-P 经营损益/资金流 /profit/periods · FR-RPT-02 · PD24-PROF-P**
+**PROF-P 期间损益 /profit/periods · FR-RPT-02 · PD24-PROF-P**
 
 X两种分析视图（非两个来源重复记账）：损益候选 period:Day区间、currency:S、netSales:D?、goodsCogs:D?、expenseBuckets[]、knownContribution:D?、actualProfit:D?、coverage:S；资金流候选 settlementId:U?、payoutRef:S?、inflow:D?、outflow:D?、fxFee:D?、bankReceipt:D?、verification:S。筛选站点/日周月/原币/视图；E J列表及详情提供冻结订单贡献，E GET F/bank-payout-imports、/bank-payout-imports/{batchId}/entries、/reports/{reportId}/bank-comparison提供样本核对，不能从两者推断真实损益表或实际现金到账。详情损益口径/资金转移链，运行跳PROF-E；report.read+profit.read及底层read/field，资金另field.funds_read；真实报表和跨币政策X。验收：资金转移非收入、实际到账未核不显示已收、期间口径与币种明确、同一结算拆并不重复、缺签署不关账。
 
-**PROF-I 库存采购报表 /profit/inventory · FR-RPT-03 · PD24-PROF-I**
+**PROF-I 库存报表 /profit/inventory · FR-RPT-03 · PD24-PROF-I**
 
 X报表字段 warehouseId:U、productSkuId:U、lotId:U?、onHand:I?、inTransit:I?、purchaseAmount:D?、currency:S?、costVersion:I?、inventoryValue:D?、valuationState:S；筛选仓/SKU/日期/币种；E GET P/warehouse-stock/page、GET L/warehouses/{warehouseId}/positions/page仅数量来源，E GET P/supplier-performance/scorecards/page为供应商绩效锚点，不声称已计算历史库存金额。详情库存/采购/批次与成本版本，跳对应源页；report.read+inventory/purchase/cost.read及field.cost_read等完整范围；N/X统一报表/导出及DEC-06。验收：FIFO/FEFO拣货不等于获批计价、原币采购不混加、无历史快照不造历史余额、库存价值未知不显示0、导出待契约签收。
 
-**PROF-E 报表任务 /profit/exports · FR-RPT-04 · PD24-PROF-E**
+**PROF-E 报表导出 /profit/exports · FR-RPT-04 · PD24-PROF-E**
 
 E Job id:U、state:Enum(READY/RETRY/PAUSED/SUCCEEDED)、after:Day、before:Day、currency:S、totalOrders:I、processedOrders:I、eligibleOrders:I、blockedOrders:I、retryCount:I、failureCode:S?、createdAt:T、completedAt:T?、cohortFrozen:B、globalSourceSnapshot:B、financialSourceComplete:B、bankVerified:B、ledgerPosted:B、manualAdsReference:S?、manualAdsCount:I。E GET J（站点任务列表；统一分页X），筛选站点、状态、日期（后两项服务器合同待扩）；详情E GET J/{jobId}?offset=I（默认0），Report(job,totals,skus,orders,orderOffset,hasMore)，Totals(currency,eligibleOrders,blockedOrders,reviewedEvents,signedSales,signedAmazonFees,signedFbaFees,provisionalCogs,contribution)，Order(orderId,position,state,readiness,currency,sales,fees,fba,cogs,contribution,extractedAt,extractSha256)。不得把provisionalCogs标为实际COGS。详情审计E GET J/{jobId}/audit，audit.read另授。
 - 生成E POST J body requestKey:U!、after:Day!、before:Day!；服务端实际UTC日界[after,before)，不能在UI标为站点日界；站点时区业务要求X对齐。实际同站点最多3活跃任务、5000订单上限；超量422提示分期且不能跨期重复/伪称完整；同requestKey变更窗口409。共同report.read+profit.read+field.profit_read+cost.read+field.cost_read+order.read+finance.read及资金字段和全cohort，生成/推进/恢复另report.run。
@@ -332,7 +317,7 @@ E Job id:U、state:Enum(READY/RETRY/PAUSED/SUCCEEDED)、after:Day、before:Day�
 
 ### 1. 采购管理（6页）
 
-**PO-S 供应商 /purchasing/suppliers · FR-PO-01/05 · PD25-PO-S**
+**PO-S 供应商库 /purchasing/suppliers · FR-PO-01/05 · PD25-PO-S**
 
 E Supplier id:U、code:S、name:S、status:Enum(ACTIVE/ARCHIVED)；X 联系人、账期、默认采购币种及服务能力，不显示猜测值；筛选E GET P/suppliers/page(limit,status=ALL/ACTIVE/ARCHIVED,prefix,cursor)，purchase.read。新增E POST P/suppliers body supplierCode:S!、displayName:S!，purchase.create+purchase.read；编码格式、名称边界再核Service，当前不把X联系人/账期提交到现DTO。编辑/停用/恢复N/X，无专属写端点则禁用；不硬删有引用供应商。详情基础档案/采购单/报价规则/绩效/跟进；报价链接PO-P；E GET P/supplier-performance/scorecards/page，Scorecard supplierId/name、completeAsnSampleCount:I、observedOnTimeAsnCount:I、inspectedReceiptSampleCount:I、acceptedQcUnits:I、inspectedQcUnits:I、activeVarianceCount:I、observedOnTimePercent:D?、inspectedAcceptancePercent:D?、evidenceScore:D?、scoringStatus:S。样本完整范围purchase.read+inventory.read+logistics.read；GET /followups/page另operations.read；POST /scan需operations.configure+operations.read及全租户底层范围；POST /followups/{findingId}/state需operations.resolve+operations.read及源范围（均在P/supplier-performance）。DONE不修改真实绩效或质检。验收：重复编码、无样本不显示100%、非授权供应商不出现、历史停用保留引用、有限页不计算全量评分。
 
@@ -350,7 +335,7 @@ E Order id:U、orderNumber:S、supplierId:U、status:Enum(DRAFT/SUBMITTED/APPROV
 - 提交E POST O/submit仅DRAFT（purchase.submit）；审批E POST O/approve仅SUBMITTED且审批者不同creator（purchase.approve）；目标同时排除实际提交者待落实；取消E POST O/cancel仅DRAFT/SUBMITTED/APPROVED且无实收（purchase.update，已批准取消另独立approve候选）；以上共同purchase.read+field.cost_read，完整行范围；不允许执行后硬删/取消掩盖收货。收货唯一动作位于PO-R，详情只深链原订单/行/仓。
 - 明细页签：订单行、交付进度、ASN、收货质检、争议/退货、付款（后者N）。E GET P/delivery/lines/page与/summary用于服务端全量进度；全租户底层授权不足不得显示全局统计。验收：重复SKU/非法数量400、自己批准拒绝、已收货取消409、部分/全部收货状态同步、USD/CNY不可合计、无成本权不可调用原Detail、错误保持草稿。
 
-**PO-R 收货与质检 /purchasing/receipts · FR-PO-03 · PD25-PO-R**
+**PO-R 收货质检 /purchasing/receipts · FR-PO-03 · PD25-PO-R**
 
 E GET P/pending-receipts/page(limit,status,search,cursor)及P/delivery/lines/page、/summary；列订单号/行/SKU/orderedQuantity:I、receivedQuantity:I、remainingQuantity:I、currency:S、unitCost:D（待收货DTO）；LineProgress另draftAsnQuantity、shippedAsnQuantity、reportedUnreceivedQuantity、unlinkedReceiptQuantity、awaitingQcReleaseQuantity、releasedQcAcceptedQuantity、qcUnknownQuantity、unresolvedVarianceCount:I、earliest/latestReportedEta:Day?、deliveryState:S；汇总asOfDateUtc不能标为站点日界。待收货金额需purchase.read+inventory.read+field.cost_read，交付另logistics.read。X跨仓/日期/质检筛选；未授权原DTO拒绝。
 - ASN详情 E GET AS/page，Asn id/orderId/lineId/warehouseId:U、quantity:I、receivedQuantity:I、expectedArrivalDate:Day、trackingReference:S?、status:Enum(DRAFT/SHIPPED/CANCELLED)、dispatchReportedAt:T?、createdAt:T；E POST AS body requestKey:U!、lineId:U!、warehouseId:U!、quantity:I!（1..1000000）、expectedArrivalDate:Day!、trackingReference:S?。E POST AS/{asnId}/ship（DRAFT→SHIPPED）、/cancel（无关联实收）、/eta body expectedArrivalDate:Day!、expectedPreviousEta:Day!、reason:S!；E GET AS/{asnId}/events/page审计。共同purchase.read+inventory.read+logistics.read，创建purchase.update+logistics.create，状态/ETA另purchase.update+logistics.update，审计另audit.read；发运为本地声明。
@@ -358,7 +343,7 @@ E GET P/pending-receipts/page(limit,status,search,cursor)及P/delivery/lines/pag
 - E GET Q/orders/{orderId}/receipts/page 与 RB/orders/{orderId}/page、/summary；Batch receiptId/warehouseId/productSkuId:U、lotCode:S、receivedQuantity:I、status:Enum(PENDING_QC/INSPECTED/RELEASED)、inspectionId:U?、acceptedQuantity/rejectedQuantity:I、inspectedBy/releasedBy:S?、createdAt:T。未质检时accepted/rejected的实际DTO零不得表述为已观察零。E POST RB/{receiptId}/relabel body expectedLotCode:S!、newLotCode:S!、reason:S!，仅PENDING_QC、原身份不变，inventory.adjust+inventory.read；E POST Q/receipts/{receiptId}/inspect body requestKey:U!、acceptedQuantity:I!、rejectedQuantity:I!、reason:S!；两量守恒、不得负数；inventory.adjust+purchase.read+inventory.read，legacy负向调整目标另独立approve；E POST RB/{receiptId}/release仅INSPECTED且不同inspectedBy，inventory.approve+inventory.receive+inventory.read，目标排除参与分件质检者待落地。E GET RB/{receiptId}/events/page另audit.read。放行后上架/分件动作复用INV-B，不重做库存写入；外部物理证明仍X。
 - 验收：ASN余量、部分收货、超收阻断、重复提交/响应丢失先查事实、QC数量守恒、同人放行拒绝、零合格与未知不同、合格放行仅一次、失败事务回滚、不将本地ASN/放行签名当独立外证。
 
-**PO-T 采购退货及争议 /purchasing/returns · FR-PO-04 · PD25-PO-T**
+**PO-T 采购退货 /purchasing/returns · FR-PO-04 · PD25-PO-T**
 
 页签质检退货、数量差异、供应商索赔、批次退货追踪；不混客户退款。E GET Q/inspections/{inspectionId}/returns/page、/summary；SupplierReturn id/inspectionId/supplierId:U、quantity:I、reference:S、status:S、createdBy:S、createdAt:T、dispatchedAt:T?；E POST Q/inspections/{inspectionId}/returns body requestKey:U!、quantity:I!、reference:S!；E POST Q/returns/{id}/dispatch、/cancel，仅DRAFT发运/取消；purchase.return+purchase.read+inventory.read，隔离拒收余量，不二次扣库存、不记退款。
 - 差异E GET D/orders/{orderId}/variances/page(filter=ACTIONABLE,limit,cursor)；Variance id/orderId/lineId/ASN:U?（前三必有）、kind:Enum(PO_SHORTAGE/ASN_SHORTAGE/OVERAGE_UNPOSTED)、expected/observed/varianceQuantity:I、reason:S、state:S、createdBy/reviewedBy:S?、createdAt:T。E POST D/orders/{orderId}/variances body requestKey:U!、lineId:U!、kind:Enum!、asnId:U?、reportedExcessQuantity:I、reason:S!；按kind校验相关ASN/超收声明。E POST D/variances/{id}/review、/close，ActionNote note:S（具体必填待核）；共同purchase.read+inventory.read+logistics.read，创建purchase.update，review purchase.approve及独立creator/快照，close operations.resolve（不结算）。
@@ -372,7 +357,7 @@ N专属采购付款/发票/应付核销合同尚未定位，E采购订单Detail�
 
 ### 2. 物流管理（4页）
 
-**LOG-F FBA货件 /logistics/fba · FR-FBA-01 · PD25-LOG-F**
+**LOG-F 入仓货件 /logistics/fba · FR-FBA-01 · PD25-LOG-F**
 
 E Shipment id:U、reference:S、origin:Enum(MOCK/MANUAL_UNVERIFIED)、state:Enum(DRAFT/IN_TRANSIT/RECEIVING/REVIEWING/RECONCILED)、createdAt:T、dispatchedAt/reviewStartedAt/reconciledAt:T?；E GET B/shipments/page(limit,search,state=ALL或上述状态,cursor)，logistics.read；X真实Amazon货件号/预计到仓/承运商/跨店服务器汇总。详情E GET S 返回Shipment、Line[]（id:U、sellerSku:S、plannedQuantity/reportedReceived:I、estimatedInTransit:I?、delta:I、decision:S、reviewedBy/reviewNote/reviewedAt:?）、ReceiptEvent[]（id、sellerSku、quantity、evidenceReference、origin、recordedBy/At）、amazonVerified:B、fbaStockCredited:B；E GET B/shipments/in-transit另有sellerSku/origin/planned/reportedReceived/estimatedInTransit/amazonVerified。估计在途非实时可售。
 - 创建E POST B/shipments body requestKey:U!、reference:S!、origin:Enum!、lines:[{sellerSku:S!,quantity:I!（1..1000000）}]!；logistics.create+logistics.read及Listing/站点范围。E POST S/dispatch仅DRAFT且pending PO links阻断；E POST S/receipts body requestKey:U!、sellerSku:S!、quantity:I!（1..1000000）、evidenceReference:S!、origin:Enum!；两者logistics.update+read；收货origin须同货件、服务上限为min(2000000,planned*2)累计声明，允许差异而非实物入库。E POST S/review（开始审查）、/variances body sellerSku:S!、note:S!（独立reviewer≠creator及该行receipt作者）、/reconcile（所有非零delta已接受差异），logistics.reconcile+read；不写FBA可售库存/不自动确认费用。
@@ -383,11 +368,11 @@ E Shipment id:U、reference:S、origin:Enum(MOCK/MANUAL_UNVERIFIED)、state:Enum
 
 N完整船次/提单/运输批次对象；候选 shipmentLegId:U、carrierId:U、billOfLading:S?、containerReference:S?、originPort:S、destinationPort:S、departedAt/estimatedArrivalAt/actualArrivalAt:T?、state:S、currency:S?、freightAmount:D?、customsAmount:D?、allocationState:S、evidenceState:S；筛选承运商/货件/出发到达期间/状态。详情航段里程碑、关联货件/采购批次、海运/关税原始费用、证据与分摊，运输观察/物理确认/财务归属分开。N创建/编辑运输单、上传提单及事件合同；未定位不可打开真实操作。E采购关联使用LOG-F现有接口；E费用锚点GET/POST F/cost-sources/{sourceId}/allocations及POST /{allocationId}/decision（路径同基础），读取cost.read+field.cost_read，写另cost.allocate，审核另cost.review与独立maker/proposer、全部target范围；不借关联动作确认实际头程成本，费用源/分摊详细字段留成本轮唯一合同。logistics.read/create/update/reconcile为运输动作候选，费用/证据另授权。验收：未订舱/未知到达不造ETA、多个货件共享费用守恒、不重复计费、不同币种未签不合并、未核提单/实际费用不能确认为到岸成本。
 
-**LOG-B FBM尾程 /logistics/fbm · FR-LOG-02 · PD25-LOG-B**
+**LOG-B 尾程配送 /logistics/fbm · FR-LOG-02 · PD25-LOG-B**
 
 X统一列表（现专项证据接口非完整履约）orderId:U、externalOrderId:S、warehouseId:U?、providerId:U?、trackingReference:S?、pickPackState:S、dispatchObservedAt:T?、deliveryObservedAt:T?、returnState:S、lastMileFee:D?、currency:S?、evidenceState:S；筛选站点/仓/日期/异常，服务商尚未确定。详情订单行→3PL出库→承运/交付→签名观察→费用→退货，不能从Amazon订单状态推出3PL实际发货。E GET F/orders/{orderId}/signed-dispatch、POST F/orders/{orderId}/sale-lot-claims/{claimId}/signed-dispatch；order.read+cost.read+field.cost_read+finance.read+inventory.read，写另cost.write及签发来源/仓与claim范围；SignedInput字段和PKIX/原件证据须在专项成本契约核实，未核不开放提交。E WMS退货核对复用ORD-R/INV-3，不重复入口；E GET/POST F/events/{eventId}/return-intakes/{intakeId}/wms-qc-review，另POST /{caseId}/acknowledge、/reject（相同基础），evidence.read+finance.read+order.read+inventory.read，写evidence.upload，审核evidence.review且不同QC maker；现不代表真实退货库存或COGS。X第三方真实履约同步/物流费用专属合同，N承运服务商连接、跟踪查询/标签购买；禁止调用真实外部操作。验收：FBA/FBM不混库存和费用、未配置3PL明确提示、签名不等于独立签发、重复/冲突证据隔离、无权不见PII和金额、不因本地状态自动确认实际配送或净利润。
 
-**LOG-C 承运商目录 /logistics/carriers · FR-LOG-01 · PD25-LOG-C**
+**LOG-C 承运商库 /logistics/carriers · FR-LOG-01 · PD25-LOG-C**
 
 N专属目录未定位；候选 carrierId:U、code:S!、displayName:S!、mode:Enum(OCEAN/AIR/ROAD/PARCEL/OTHER)、region:S?、serviceTypes:S[]、status:Enum(ACTIVE/ARCHIVED)、version:I、updatedAt:T；筛选名称/方式/区域/状态；详情已关联货件/服务范围/审计，不显示秘密。新建/编辑/停用候选，logistics.read/create/update及委派范围待确认；N具体API/版本/唯一性及配置契约，未实现不挂真实按钮；不将供应商目录或连接凭据误作承运商。验收：重复编码/在用硬删拒绝、跨租户隔离、停用不改变历史运输、未知服务能力不自动选中。
 

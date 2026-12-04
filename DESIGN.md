@@ -1,5 +1,7 @@
 > **PRODUCT-DESIGN-01 · 2026-12-04：** 先完成[需求](docs/requirements/mvp.md)、[功能清单](docs/requirements/functional.md)、[架构权限](docs/architecture/tenant-bootstrap.md)，再由维护者设计原型。本文件旧视觉规范保留参考，不是继续零碎UI开发的指令。逐FR覆盖页面职责、租户店铺角色范围、正常/空/加载/错误/权限/详情/操作，原型确认后才实施。
 
+**中文导航命名（维护者 2026-12-04）**：一级和二级菜单统一使用简短、常用、易念的四个汉字；页面ID、路由、权限、英文翻译、业务术语不受字符数限制。唯一候选菜单字典及PD-NAV-01见 [导航与页面状态](docs/design/navigation-and-page-states.md) 第二十三轮表，禁止在不同组件复制或自行改名；页面标题可按业务限定，菜单/面包屑/导航搜索必须使用同一本地化key。原型确认后再落实代码及键盘、响应式、语言切换、真实路由内容回归。
+
 # Merchivra · UI Design System
 
 > **当前设计系统（V191 / 2026-11-21）**：A+B 已应用于 React 19 / **Next.js 16.4.5 默认本地工作台**，组件采用 Base UI、TanStack Table、Orval。前端唯一包管理器为 pnpm 12.23.0，Vite 只用于 Pages 虚构展示和测试工具链，旧 ERP 已退役。Next 左侧导航隐藏滚动条轨道/滑块但保留原生滚动与焦点可达性。下文 V99/V100/V109 迭代内容保留历史时态；可对照 [当前事实基线](docs/current-status.md)、[现行 P0](docs/roadmap/current-plan.md) 与 [V191 合成 A3](https://github.com/kunlong-luo/merchivra/actions/runs/44882890834)。真实财务核销与生产 #104 仍 NO-GO。
