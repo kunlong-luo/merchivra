@@ -478,3 +478,15 @@ DM01静态子项通过，DM02–08及所有运行验证未执行；AC-ARCH-01–
 | PD35-E | 92日/5000订单/1000SKU、并发3活跃、10单批、5次暂停/step无操作、worker撤权、V194 legacy/blocked/空cohort阻断整期及CSV、双粒度不合计、冻结复算/下载权限 |
 
 见[页面规格](../design/navigation-and-page-states.md) PD35各组及[财务规则](../product/finance-rulebook.md)。既有测试方法只静态定位，本轮未执行；AC-PD-08/11/12及G1/G2/G3不关闭。
+
+
+### 第三十六轮 · 店铺管理专项验收（候选，未执行）
+
+| ID | 页面/场景与期望 |
+|---|---|
+| PD36-S | tenant/key重放、名称/region、Owner目录与OPERATOR_READ区别、跨租户Seller归属不泄漏/不迁移、生命周期fence及历史保留 |
+| PD36-M | >100站点不当全量、同外部ID跨店、UNCONFIGURED添加及已连接拒绝、目录币种时区、添加/验证竞态、撤权直链与旧上下文 |
+| PD36-C | 独立开关、cookie/state/allowlist/一次性code、外部交换及验证间撤权/暂停/轮换、method隔离、24h参与/7日角色/独审、V116双revision与全stream旧任务、不回显secret |
+| PD36-A | Seller CONNECTED不推Ads、3–80 profile及同scope重放/错scope拒绝、MOCK/MANUAL不升级、独立撤销/旧任务和秘密隔离 |
+
+见[页面规格](../design/navigation-and-page-states.md) PD36各组。仅静态定位源码及测试文件，未执行实际HTTP/PG18或真实授权；AC-PD-01/05、G2/G3不关闭。

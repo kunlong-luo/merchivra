@@ -301,3 +301,8 @@
 ## PD30-G05 · 利润报表精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD35-O/D/P/I/E。V91 readiness 366日/50源与V64 92日/5000订单区分；V33签名贡献与V188未核敏感度非实际利润；即时SKU页30订单、CSV为重新计算ORDER行；V64冻结cohort不冻结全源，最终1000 SKU、V194完整非空无阻断才出整期金额和CSV。step无操作/重试及并发3活跃限制待运行核验，旧worker委托授权待建。统一年度/跨店/库存估值及历史导出清单X/N，不新增API/Orval/权限，477端点/90码不变；DEC/G1/外证未齐，实际利润null。
+
+
+## PD30-G06 · 店铺管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD36-S/M/C/A。店铺现Owner全租户、站点读100条、仅UNCONFIGURED可添加；Seller唯一性tenant内，跨租户归属政策未定。OAuth/私有/验证开关分开，claim/verify后最终提交授权重验及public method隔离缺口，V116报告双revision与全stream fence区别；角色独立、24h参与/7日角色资格，Ads仅本地NOT_AUTHORIZED。候选生命周期/目录/真实Ads均X/N，不新增API/Orval/权限/DDL，477端点/90码不变，真实门禁OFF。
