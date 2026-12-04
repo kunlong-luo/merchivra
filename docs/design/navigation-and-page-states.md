@@ -379,3 +379,76 @@ N专属目录未定位；候选 carrierId:U、code:S!、displayName:S!、mode:En
 ### 3. 交接与设计约束
 
 本轮10唯一PD25组，累计30/71页首轮详细规格，剩余41页。明确纠正PD24 INV-W新增仓库的目标权限已在API-003定位为settings.configure+inventory.read（不是inventory.receive）。PO收货没有requestKey，不能假称可安全自动重试；ASN、质检、放行、FBA报告收货、供应商索赔、海运费用、FBM签名各自独立；未实现的采购付款/提单/承运商目录、完整FBM连接不造接口。仍需核验所有SQL可空、表单边界、分支DTO、统一错误码、专项签名输入、目标权限实际执行及浏览器；未核操作禁用。下一轮成本核算与财务管理，随后店铺广告、经营运营数据、系统实例、补缺及签收。所有原型与开发继续等待完整功能规格批准；真实OAuth OFF、realizedNetProfit=null、#104 NO-GO。
+
+
+## PRODUCT-DESIGN-01 · 第二十六轮成本及财务详细合同（PROPOSED）
+
+基线 [22e0ea8c51c5](https://github.com/kunlong-luo/merchivra/tree/22e0ea8c51c57a6c47ba4ff427c02f397c19c166)，[CI #47258693987](https://github.com/kunlong-luo/merchivra/actions/runs/47258693987) SUCCESS，PG18完整验收跳过。沿用四字菜单字典、PD24/25字段和E/X/N约定；本轮12页（含P2会计总账明确不开放）。E为静态存在端点/字段，不等于生产授权或候选RBAC已实施；API-003中的“未实现”指候选细粒度权限，不否定现有Owner接口。金额D=十进制字符串、日期Day、时间T、身份U、整数I、布尔B；?为候选可空/条件必填，未全核SQL/长度/枚举时不得当最终校验。F=/finance/marketplaces/{marketplaceId}，C=F/cost-sources/{sourceId}，R=F/reports/{reportId}，ST=F/settlements/{statementId}，全部路径前缀/api/v1。公共授权：同一grant完整动作和资源范围、Session/CSRF、所有返回行及关联源范围，金额分别field.cost_read、field.funds_read、field.profit_read；无权不调用完整DTO。所有PD26运行验收NOT_RUN。
+
+### 1. 成本核算（5页）
+
+**COST-H 商品成本 /cost/history · FR-COST-01 · PD26-COST-H**
+
+E GET /catalog/skus/{skuId}/costs；Cost id/productSkuId:U、unitCost:D、currency:S、effectiveFrom:Day、effectiveTo:Day?、createdAt:T。单SKU查询，X全租户受权服务端搜索/分页/生效期筛选。E POST同路径，NewCost unitCost:D!、currency:S!、effectiveFrom:Day!；cost.write+field.cost_read，读cost.read+field.cost_read，核SKU授权与版本边界；X来源批次、证据、原因、审批及更正流程，现表单不可假称实际采购成本。详情参考单价历史→采购收货批次→组成候选→订单成本预览；历史版本不覆盖，不因当前单价自动重算既有订单。E GET F/purchase-receipts/{receiptId}/cost-composition-candidate 返回ReceiptCostCandidateV252，components含sourceId/category/originalCurrency、basisQuantity/allocatedQuantity/unallocatedQuantity、receiptCandidateAmount/allocatedCandidateAmount/unallocatedCandidateAmount；候选分量不等于获批存货价值，另purchase.read+inventory.read+cost.read+field.cost_read及全部来源。验收：生效区间边界/重叠、金额精度、跨币不直接套用、未知批次、历史报告不漂移、无权不读单价。
+
+**COST-E 费用归集 /cost/expenses · FR-COST-02 · PD26-COST-E**
+
+E GET F/cost-sources；Source id/marketplaceId:U、category:S、sourceKind:S、sourceKey:S、documentSha256:S、businessDate:Day、amount:D、currency:S、origin/state:S、createdBy/reviewedBy:S?、reviewedAt:T?。X全量分页、费用类别/日期/币种/状态/来源筛选、关联单及真实凭证上传；现列表范围不能冒称全集。费用树与[财务规则](../product/finance-rulebook.md)一致：采购成本、国内/海运/关税、平台佣金/FBA履约/仓储、FBM仓配、广告、退款相关、支付手续费/FX、期间费用，来源及归属分离，非全部可由现有manual端点录入。E POST F/cost-sources，Draft category:S!、sourceKind:Enum(MANUAL_INVOICE/MANUAL_CARRIER/MANUAL_OTHER)!、sourceKey:S!、documentSha256:S!、businessDate:Day!、amount:D!、currency:S!；POST /batch同DTO数组，类别/金额符号/规模按源码约束待逐项核；cost.write+cost.read+field.cost_read，MANUAL_UNVERIFIED，SHA自述非原件认证。E POST C/review body accept:B!、reason:S!（独立于录入者），cost.review+read+field；GET C/audit另audit.read。现review不等于独立外证。
+- 重复与证据页签：E GET C/identity-check、/identity-check/shared-settlement-lines、/settlement-attribution、/external-proof-dossier、/audit-integrity，E POST C/collision-cases/scan（cost.write，必须有全候选源读权），GET /collision-cases，POST /collision-cases/{caseId}/review（cost.review，独立source maker和opener），GET /collision-cases/{caseId}/audit（audit.read）。证据与归属保留原始键、原币、报告行和来源身份；不同sourceKey也可能同一收费。
+- E POST C/settlement-line-links body reportId:U!、lineNumber:I!；GET同路径；POST /{linkId}/review body disposition:S!、reason:S!，不同source maker/link recorder，另cost.review。共同cost.read+field.cost_read+finance.read及report/line全范围；写入权限不能从读自动推导，独立cost.write候选须IAM复审。GET /{linkId}/composite-identity、/audit（audit.read），冻结reportId、amazonReportId、reportDocumentId/SHA、transactionType、amountType/description、lineSignedAmount/currency等；历史CAPTURE_NOT_AVAILABLE不可补造，confirmedDuplicate/financialHoldCleared/netProfitVerified按实际值显示。不能把潜在重复当确认重复。
+- 验收：同来源键重放、变更payload冲突、同一结算行跨来源争用、独立审核、不同币种不自动等同、真实零与未知、缺外证仍阻断、权限不足不得显示无重复、批量失败不留半批假成功。
+
+**COST-A 费用分摊 /cost/allocation · FR-COST-03 · PD26-COST-A**
+
+E GET C/allocations；Plan id/sourceId/requestKey:U、targetKind:Enum(SKU/ORDER/PERIOD)、state:S、proposedBy/reviewedBy:S?、reviewedAt:T?、summary、lines[]、sourceExternallyVerified:B、recognizedProfitAllowed:B。Summary state/currency、sourceAmount/allocatedAmount/unallocatedAmount:D、lineCount:I、fullyAllocated/externalCostVerified/recognizedProfitAllowed:B。E POST C/allocations Draft requestKey:U!、targetKind:Enum!、currency:S!、lines:[{skuId:U?,orderId:U?,periodAfter:Day?,periodBefore:Day?,amount:D!}]!；targetKind决定唯一合法目标字段，期间边界须按现Engine核准；不得混合不同目标类型或跨币；cost.allocate+cost.read+field.cost_read与每个对象独立完整读权；X自动分摊规则、重量/体积/销量/采购金额依据、规则版本及残差策略，DEC-07未签不默认选算法。E POST C/allocations/{allocationId}/decision body accept:B!、reason:S!，cost.review+read及不同source maker/proposer；PENDING_REVIEW后内部APPROVED_UNVERIFIED不确认实际费用。GET /{allocationId}/periodization-preview只读敏感度，GET /{allocationId}/audit另audit.read。表单分摊池/目标明细/剩余池，原币守恒、超额拒绝、跨多个活动批次累计检查；未分摊金额独列，不塞给任意SKU。验收：部分/完整分摊、超额、0与未知、重复requestKey/目标、跨币、自己批准、撤权/并发、分摊全部仍未核、资本化与期间费不得双计。
+
+**COST-G 销售成本 /cost/cogs · FR-COST-04 · PD26-COST-G**
+
+E GET F/orders/{orderId}/cost-readiness 返回Preview readiness/currency/orderCreatedAt、itemCount/coveredItems:I、provisionalCost:D?、items:[{itemId,sellerSku,quantity:I?,internalSku,unitCost:D?,currency,extendedCost:D?,issue}]；order.read+cost.read+field.cost_read，参考历史SKU映射及版本非实际COGS。E GET F/purchase-receipts/{receiptId}/cost-composition-candidate复用COST-H；详情原订单行→销售批次→采购收货→采购/头程/关税组件→实物出库证据→退款回转。E GET F/orders/{orderId}/signed-dispatch、/refund-cogs-conservation、/refund-batch-lineage-readiness、/refund-original-receipt-capacity、/refund-original-receipt-cost-provenance，按各专项合同追加finance.read、inventory.read、purchase.read、evidence.read、敏感字段；完整签名输入、容量锁及版本未本轮逐写核验，不开放统一审批按钮；不重复INV-S/ORD-R/LOG-B已有动作。
+- E GET F/refund-cost-readiness(periodStart:Day!,periodEndExclusive:Day!,beforeAt:T?,beforeId:U?)，Page marketplaceId、periodStartUtc/periodEndExclusiveUtc、buckets[]（currency/sourceEventCount/signedProductRefundAmount/completeRefundCoverage/verifiedCogsReversal）、events[]（eventId/postedAtUtc/currency/signedSourceRefundAmount/reviewedOrderId/evidenceState/evidenceGap/historicalCostExposure/claimedRestockCostSensitivity/evidenceCurrent/externalReceiptVerified/actualCogsReversalAllowed/actualCogsReversal等）、hasMore/nextBeforeAt/nextBeforeId、allFinancesRefundsCovered/bankReconciled/actualCogsReversalsVerified/realizedNetProfitVerified。现UTC窗口不得标为站点日历日；同事件退款收入扣减只一次，回转只在原销售批次、真实处置及获批计价有证时认定，退货申报不等于可售。X跨订单/SKU/站点列表、实际计价/重算、统一缺口视图，DEC-06未决定FIFO/加权/实际批次，不把物理FIFO当会计政策。验收：多批次部分发货/部分退款、退款跨期、重复/超量回转、报废不自动冲回、成本失效/来源冲突、汇率未知、实际COGS缺证仍NULL。
+
+**COST-C 成本更正 /cost/corrections · FR-COST-05 · PD26-COST-C**
+
+E GET C/identity-check、/audit-integrity、/external-proof-dossier、GET F/cost-profit-readiness；现冲突扫描与内部审核复用COST-E，分摊审核复用COST-A，报表任务复用PROF-E。N通用更正申请/执行/重算审批完整契约，不能以重新录入/删除来源/改历史单价替代更正。候选 correctionId:U、originalType:S!、originalId:U!、expectedVersion:S!、reason:S!、evidenceRefs:U[]、oldAmount/newAmount/delta:D?、currency:S、affectedScope、affectedReportVersions[]、state:Enum(DRAFT/SUBMITTED/APPROVED/REJECTED/APPLIED)、createdBy/reviewedBy、appliedAt:T?；列表来源/期间/状态，详情原快照/建议差额/影响对象/新旧报告/审计。cost.read+field.cost_read+cost.correct、独立cost.review，report.run另授权及冻结期间finance.reopen，按源域和全部目标范围；未获批政策/版本重验前不执行。验收：原单不可覆盖、旧版本409、同人审核、重复更正、已冻结期间阻断、旧快照可复算且新报告有新版本、缺证不生成实际净利润。
+
+### 2. 财务管理（7页）
+
+**FIN-T 财务交易 /finance/transactions · FR-FIN-01 · PD26-FIN-T**
+
+E GET F/events(limit=50,beforeAt:T?,beforeId:U?)，Event id/marketplaceId:U、sourceFamily/eventKey/dataOrigin/category:S、amount:D、currency:S、postedAt:T、externalOrderId/sourceType:S?、reviewStatus:S、reviewedOrderId:U?；现仅keyset非完整筛选/游标合同，X类别/币种/订单/时间服务端全量筛选，切换scope清理游标。E GET F/buckets返回按dataOrigin/currency/category分组amount:D、eventCount:I，不能把MOCK/MANUAL/LIVE或币种相加；GET F/events/{eventId}/breakdowns Node path/parent/sourceType/amount/currency/leaf，叶子与父级不可重复求和；GET /references、/classification-preview按完整关联授权。finance.read+field.funds_read，涉及订单另order.read。
+- E POST /finance/manual-events（不在F内）ManualRecord marketplaceId:U!、eventKey:S!、category:S!、amount:D!、currency:S!、postedAt:T!、externalOrderId:S?、sourceType:S?；finance.import+read+field.funds_read及order.read适用，MANUAL_UNVERIFIED；E POST /finance/events/{eventId}/review ReviewBody marketplaceId:U!、orderId:U?（匹配/解除），finance.reconcile+read+field.funds_read及order.read，当前动作非完整独立复核，X另行独立审批、退款归属专项复用ORD-R。E GET F/classification-rules、POST同路径 RuleBody sourceType:S!、category:S!，DELETE /{ruleId}失活，settings.configure+finance.reconcile+finance.read；GET /{ruleId}/audit另audit.read。分类预览非过账，获批政策不由此修改。验收：原币/符号、重复源键、叶子守恒、未匹配不自动归单、手工与平台来源不混合、无权字段不返回、未知不补0。
+
+**FIN-R 结算对账 /finance/reconciliation · FR-FIN-03 · PD26-FIN-R**
+
+两页签不混合：平台报告R与本地结算单ST。E GET F/reports Imported id/marketplaceId:U、reportId/documentId/documentSha256/settlementReference:S、statementCurrency:S、declaredNet:D、lineCount:I、importedAt:T；GET R/lines Line lineNumber:I、transactionType/amountType/amountDescription/orderId:S?、signedAmount:D、currency:S；展示受限行不得声称全量；GET R/category-types为全量类型覆盖，expectedRows/actualRows及mappingApproved/bankVerified单列。GET R/finance-comparison，Comparison独立reportedNet/reportLinesNet/financesNet:D?、financeTransactionCount/otherCurrencyTransactionCount/expectedReportLineCount/actualReportLineCount/foreignCurrencyReportLineCount/multiplyReferencedFinancesEventCount/otherReportSameSettlementCount:I等；三种金额是对照非可相加事实。共同finance.read+field.funds_read+evidence.read，行/比较另order.read。
+- E POST R/category-comparison-preview（计算非审核）、POST R/category-mapping-drafts（finance.reconcile）、GET R/category-mapping-drafts/{mappingSha256}与/preview，MappingDraft含mappingSha256/state/mappings/mappingApproved/bankVerified/ledgerPosted/realizedNetProfit，SavedMappingPreview含evidenceSha256。请求映射数组精确字段待核V273，未核不开放编辑。E GET R/category-mapping-drafts/{mappingSha256}/reviews/{evidenceSha256}；POST同基础/request、/approve body reason:S!；finance.submit或finance.review+read+field+evidence，独立于requester/draft creator，双SHA重验，批准不激活映射/不入账。
+- E GET R/source-review、POST /request、/approve、/reject body reason:S!，Review state/sourceState/requestedBy/decidedBy/requestedAt/decidedAt/version:I/evidenceCurrent/bankVerified/ledgerPosted；finance.submit/review，审批独立requester、当前证据与唯一结算，GET /audit/page另audit.read。GET R/review内部行汇总非银行验证。
+- E GET F/settlements/page(limit,cursor)，Statement id:U、reference:S、periodStart/periodEnd:T、reportedNet:D、currency:S、evidenceOrigin:S、createdAt:T；E POST F/settlements Create reference:S!、periodStart/periodEnd:T!、reportedNet:D!、currency:S!，finance.import+read+field+evidence；GET ST/candidates/page另finance.reconcile，Candidate id/sourceKey/sourceType/amount/currency/postedAt/matchedReferenceKind；POST/DELETE ST/events/{eventId}另finance.reconcile，同币LIVE事件单归属与审计，候选解除另独立更正；GET ST/preview同币对照，GET ST/audit/page另audit.read。X统一分页/筛选、真实报告与结算唯一归属及完整差异闭环。验收：报告缺行、重复事件归属、三来源差异、跨币、SHA漂移/撤权、maker自审、分类覆盖不完整、内部平衡不等于银行到账。
+
+**FIN-P 往来款项 /finance/payments · FR-FIN-05 · PD26-FIN-P**
+
+N通用应收应付及核销闭环，E采购订单/银行对照仅关联锚点，不生成已核账款。候选 accountItemId:U、counterpartyType/Id、sourceType/Id、invoiceRef:S?、direction:Enum(RECEIVABLE/PAYABLE)、currency:S、originalAmount:D、verifiedSettledAmount:D?、outstandingAmount:D?、dueDate:Day?、evidenceState:S、status:S；列表对象/到期/币种/方向/状态，详情原单、发票、账龄、收付款凭证、分配及冲正。付款细节复用PO-PAY；一个发票/收付身份只维护一次，不在两个页面重复生成；候选登记 requestKey、sourceRef、amount、currency、occurredAt、evidenceRef、allocations[]、expectedVersion，finance.reconcile+finance.read+field.funds_read，独立finance.review及采购/订单来源和成本字段。N专属DTO/端点/会计批准，禁止自动转账；非授权不开放。验收：部分核销、拆并守恒、未核账龄独列、重复凭证、超额及不同币种、冲正而非删除、无证不标已付款。
+
+**FIN-B 回款核对 /finance/payouts · FR-PAY-01 · PD26-FIN-B**
+
+E GET F/bank-payout-imports Import id/marketplaceId:U、statementRef/fileSha256/sourceOrigin/importedBy:S、lineCount:I、importedAt:T；POST F/bank-payout-imports/{statementRef}为byte[] CSV（非JSON或multipart），finance.import+finance.read+field.funds_read及账户来源/证据范围；现手工格式/编码/大小/字段严格按BankPayoutImportService再核，不开放通用银行导入。GET /{batchId}/entries Payout id:U、entryRef/settlementRef:S、valueDate:Day、bankCurrency:S、creditAmount/withheldFee/declaredFxRate:D?、sourceOrigin:S。E GET R/bank-comparison Result settlementRef/settlementCurrency/declaredNet/bankCurrency/observedCredit/withheldFee/declaredFxRate/expectedGross/sourceDifference/state/candidateCount/sourceReviewApproved/bankVerified/ledgerPosted/candidates[]；FX声明不是批准汇率。
+- E GET R/manual-bank-review Status state/comparisonState/requestedBy/reviewedBy/version/evidenceCurrent/bankVerified/ledgerPosted；POST /request、/approve、/reject body reason:S!，finance.submit/review，审批独立于申请人及导入人，当前同币匹配等前置；GET /audit/page另audit.read。共同finance.read+field.funds_read及完整report/payout账户范围；不把人工批准映射到外部认证。
+- X PingPong账户、实际收款/保留/手续费/换汇双腿/提现/银行凭证多对多归属，服务商数据取得方式UNKNOWN；候选链路每笔保留事件ID/原币/签发来源/金额/时间，拆并按币种与真实换汇双腿守恒，提款不是收入。X统一期间/账户/币种/状态筛选及服务端分页，N实时银行连接或支付动作。验收：重复CSV、同结算多笔候选、部分到账、未知手续费/汇率、跨币、同人审批、来源漂移；内部匹配仍bankVerified=false、ledgerPosted=false时不宣称核证。
+
+**FIN-X 汇率管理 /finance/fx · FR-FIN-04 · PD26-FIN-X**
+
+N获批汇率政策、历史汇率及版本专属契约未定位；E银行declaredFxRate仅声明不可用作利润汇率。候选 rateId:U、baseCurrency/quoteCurrency:S!（明确1 base=rate quote）、rateDate:Day!、rate:D!（正数）、sourceRef:S!、sourceVersion:S、ratePolicyVersion:S、precision:I、roundingMode:S、status:S、approvedBy:S?；列表币对/日期/来源/状态；详情交易/成本/期间日期政策、版本、影响范围、双币展示和实际FX分离。finance.read及资金/成本/利润字段按用途，写/审授权具体码待IAM批准，不自动沿用settings.configure。DEC-08未签，不选默认供货商/实时汇率/1:1，不覆盖原币，不用财务对账差额反推汇率并当批准事实。验收：倒数方向、周末/缺率、历史版本、正负金额舍入与残差、不同日期轴、双币不是双收入、未签仅原币并列。
+
+**FIN-C 期间结账 /finance/periods · FR-FIN-06 · PD26-FIN-C**
+
+N正式关账/重开契约；E ProfitReportJobController候选报表任务复用PROF-E、GET F/cost-profit-readiness与退款/证据门禁只读；不能将报表任务完成当关账。候选 periodId:U、scopeVersion:S!、startDay/endExclusiveDay:Day!、timezone:S!、currency:S、sourceManifest/versionRefs、missingEvidenceCount/holdCount:I?、status:Enum(OPEN/PENDING_REVIEW/CLOSED/REOPEN_PENDING)、requestedBy/approvedBy:S?、closedAt:T?；列表期间/店铺/状态，详情未决交易、费用归属、退款COGS、结算与银行差异、政策及报表快照、审核/重开影响。finance.read/close/reopen/review+所有源域及字段；独立审批、冻结范围、并发版本与更正追加，G1/DEC及G2/G3外证未齐不得启用正式按钮。验收：期间边界/时区、源未全覆盖、未分摊或待审差异、撤权/旧版本、重复结账、后到数据触发新版本或重开而非静默覆盖、实际利润仍NULL。
+
+**FIN-L 会计总账 /finance/ledger · FR-FIN-07 · PD26-FIN-L**
+
+P2非首发页面，N完整会计总账、法定报表、科目与复式过账。仅保留候选概念 accountCode/name/type、journalId/period/sourceRef/postedAt、entryLines(debit/credit/account/currency)、balance及冲正/审核；不确认具体科目/税务政策/多币本位币方案，不造API、权限码或可点击菜单；不得将经营贡献、银行匹配、报告分类、手工记录变成会计凭证。进入P2须单独维护者批准、会计及审计设计、G1/G2/G3与独立验收；未来验收借贷守恒、凭证唯一性、期间锁、冲正、分币及权限。当前验收仅隐藏P2入口、不误导用户为已支持。
+
+### 3. 全成本衔接与下一步
+
+BIZ-005为唯一候选财务口径：净销售→商品毛利（实际销售COGS与获批退款回转）→已知费用贡献→获批全成本经营利润；资金链单列。采购、海运、关税资本化入COGS后不重复扣期间费，Ads报告花费不等于账单收费，平台结算不等于银行到账；退款销售额与COGS分别守恒，UNKNOWN不等于0，实际利润未核仍null。页面显示原币、覆盖与缺口、归属/规则版本、时间轴、独立审核和签发来源。当前以[财务规则](../product/finance-rulebook.md)、[决策登记](../governance/decision-register.md)、[API索引](../architecture/api-endpoint-inventory.md)为准，不另造公式与政策。
+
+累计42/71页面详细候选（含P2明确排除），12唯一PD26验收组；E现DTO字段/主要动作静态对照，仍需逐字段SQL可空/验证边界、真实端点运行、目标权限、专项签名和原始费用证据、分页、全量数据与浏览器验收。未找到通用更正、应收应付、获批FX、正式关账和总账接口不造路由；真实Seller/Ads/银行关闭，G1/DEC-06/07/08未签，realizedNetProfit=null，#104 NO-GO。下轮店铺/广告，之后经营运营/数据及系统实例剩余29页、专项补缺与维护者评审，先功能文档签收再原型与前端重构。
