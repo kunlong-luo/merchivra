@@ -4,6 +4,7 @@
 .kotlin/
 build/
 out/
+/apps/server/bin/
 *.class
 hs_err_pid*.log
 replay_pid*.log
@@ -39,6 +40,7 @@ venv/
 # IDE / OS / editor local state. One reviewed shared IDEA launch configuration stays.
 .idea/
 .vscode/
+.serena/
 *.iml
 /.run/*
 !/.run/Merchivra Dev (spark-db).run.xml

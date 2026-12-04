@@ -4,7 +4,7 @@
 
 ## 配置维护交接
 
-- REPO-HYGIENE-01 IMPLEMENTED_PENDING_VERIFICATION：维护者要求全仓整理及忽略规则，基线 `68cb965834b7a89f1f997bf5b32d4664f68909c6` [CI #47254724825](https://github.com/kunlong-luo/merchivra/actions/runs/47254724825) SUCCESS；全Git树1500跟踪路径、docs285、无常见跟踪垃圾/相同blob重复；本轮整理Git/Docker忽略、README目录与只读CI守卫，未删移已跟踪文件，语义引用及本机未跟踪内容未全审，见[GOV-001](governance/document-control.md)。精确提交以本次唯一标题 `chore: govern tracked files and local repository hygiene` 定位，新CI待核。下一动作：核新精确CI、守卫及差异，再恢复PRODUCT-DESIGN-01采购物流设计；候选重复独立审查。76/100、R0 BLOCKED/R1 NOT_RUN/#104 NO-GO不变。
+- REPO-HYGIENE-01 IMPLEMENTED_PENDING_VERIFICATION：首轮 `9dcde845df27e9a72e119618e7445bb8e9b7a6bd` [CI #47255888285](https://github.com/kunlong-luo/merchivra/actions/runs/47255888285) FAILURE（Java/Next PASS、PG18/新增守卫SKIPPED、Compose文档超限），[Pages #47255888325](https://github.com/kunlong-luo/merchivra/actions/runs/47255888325) SUCCESS。维护者本机提交c6a7bbd新增bin/.serena忽略，合并ef205ff未保留；[CI #47256734028](https://github.com/kunlong-luo/merchivra/actions/runs/47256734028) Compose同因失败。修复恢复两规则、同步后端Docker、守卫正例/跨平台devnull；压缩事实，原文[精确快照](https://github.com/kunlong-luo/merchivra/blob/ef205ff03cb50afbcb44a9514c818fc90af183fd/docs/current-status.md)，不降低24000字节守卫。唯一下一动作：核 `fix: preserve local ignores and compact repository handoff` 精确CI与守卫，通过才恢复采购物流设计。详见[GOV-001](governance/document-control.md)。
 
 - PRODUCT-DESIGN-01 IMPLEMENTED_PENDING_VERIFICATION（仅文档）：第二十三轮最终 `93ec897d34f31ba920ca24d97b294b47dabeb69b` [CI #47249947858](https://github.com/kunlong-luo/merchivra/actions/runs/47249947858) SUCCESS（中间提交CI CANCELLED）。第二十四轮[页面合同](design/navigation-and-page-states.md) `10208cafaea2fbb55ba303716126dd56c74b4619`：20/71既有页面详细候选（商品5/订单2/库存8/利润5），20唯一PD24验收组，静态核实际DTO、筛选及代表性逐动作API/权限，纠正FBA ZERO非筛选枚举、物理FIFO非会计计价、预警settings.configure、报表UTC边界。逐字段SQL/子组件/专项证据写入/真实浏览器和运行验收未完成，51页待深化；第二十四轮最终 `68cb965834b7a89f1f997bf5b32d4664f68909c6` [CI #47254724825](https://github.com/kunlong-luo/merchivra/actions/runs/47254724825) SUCCESS。唯一下一动作：核精确CI后继续采购及物流页面详细合同。设计复评76/100不变，R0 BLOCKED/R1 NOT_RUN/#104 NO-GO。
 - UI-QUALITY-01 IMPLEMENTED_PENDING_VERIFICATION（暂缓）：[前序快照](https://github.com/kunlong-luo/merchivra/blob/d4ac0323cef7620b82dad543602a95a6b95ed017/docs/current-status.md)；精确代码 bb59da1104e839d52db9cb76f39daf68df72d27e [Chromium #47212496705](https://github.com/kunlong-luo/merchivra/actions/runs/47212496705) SUCCESS，[快CI #47212497269](https://github.com/kunlong-luo/merchivra/actions/runs/47212497269) CANCELLED，本机未签收；SEC-PASSWORD-01与财务主任务原状态。
@@ -44,28 +44,18 @@
 - 2026-12-03 维护者纠正：本机只有一个 spark-redis（127.0.0.1:6379），不新增 Redis 容器；dev 默认 Redis DB0（需确认索引未被其他项目使用，可用 REDIS_DATABASE 覆盖），共用现有密码（REDIS_PASSWORD）。PostgreSQL 仅使用现有 merchivra 库/角色/密码。Redis 逻辑库不等于安全隔离，仅允许无真实材料、无出站 R0 检查，Session/限流默认 OFF，不清空或修改共享服务。真实 R1 仍须原有独立安全凭据、隔离、noeviction、实际应用限流与受控出站批准；共享实例是否满足真实门禁须独立审查，未批准不得开启。此前披露密码视为已暴露，暂不轮换不等于通过安全验收。
 
 
-- 2026-12-02 维护者报告 ConfigData 缺失错误（启动目录为仓库根）；本轮按确认切换原生 active r1，取消强制私有导入与初始化任务，隔离 local/R1 秘密输入，新增 ConfigData 回归；保留旧私有文件和显式原生外部 YAML。前序精确 main `f60ec1502bd208435f62a961444a47b87b905a22` [快 CI](https://github.com/kunlong-luo/merchivra/actions/runs/46852616983) 与 [Redis CI](https://github.com/kunlong-luo/merchivra/actions/runs/46852616869) SUCCESS；本次新提交 CI 待核，未执行本机启动，R0 BLOCKED、R1 NOT_RUN、评分78/100、NO-GO 不变。
+- 历史 ConfigData/r1 修复已被现行dev配置替代，原失败、CI及交接见[精确快照](https://github.com/kunlong-luo/merchivra/blob/ef205ff03cb50afbcb44a9514c818fc90af183fd/docs/current-status.md)；旧私有文件保留，不执行真实出站。
 
 ## V291 本地配置与前端维护
 
 - 已完成旧认证 Vite 退役、Next 唯一认证入口、左侧滚动条视觉修复，以及维护者本机9/9功能回执与 Next-only 完整 A3。详细配置维护、历史失败、修复、早期 CI 与回执原文见 [精确历史快照](https://github.com/kunlong-luo/merchivra/blob/d66e9942074184e15930fb86ae9dac73643b4652/docs/current-status.md)，不重复运行。
 - 历史配置、完整 CI 逐次记录和旧文档原文统一见下方精确历史快照；不反复回填自身 CI。
 
-## 最近已关闭任务：V290 · VERIFIED (synthetic)
+## 最近已关闭任务（合成验收）
 
-- V290 候选精确 SHA [`f5c42fa4669cf8089363ddcb6c7d884c414d0aae`](https://github.com/kunlong-luo/merchivra/commit/f5c42fa4669cf8089363ddcb6c7d884c414d0aae)，run_attempt=1；[快 CI #45812139153](https://github.com/kunlong-luo/merchivra/actions/runs/45812139153) SUCCESS，Java25/Gradle、Next/Vite/Orval/TypeScript/Vitest、Compose 与 cadence/文档守卫成功；PG18 job、JaCoCo、完整 Next HTTP 按快 CI 范围跳过。[完整 A3 #45812139166](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166) SUCCESS 7/7：基线 #139882418732、Compose/mock-chain #139882455787、Chromium #139882456008、Next/React #139882456066、Compose 静态 #139882456115、Java/JaCoCo #139882456169、实际 PG18/Flyway #139882456626 均成功；仅失败诊断步骤跳过，无失败 job。
-- 原始日志：基线 MILESTONE=V290-A3-release-candidate；[HTTP/Compose job](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166/job/139882455787) PASS V144（11 routes、真实 Spring Session/CSRF、匿名隔离、退出失效）、V122、V146；[Chromium job](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166/job/139882456008) PASS V286 committed route, persistent session root, history back/forward, no retained category selection or replay；PASS V289 finance reconciliation and full category browser journey, including unique history re-entry。[PG18 job](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166/job/139882456626) PostgreSQL 18.7、PASS V144、实际 PITR/Alertmanager、非跳过 PG18 JUnit marker；[Next job](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166/job/139882456066) PASS unknown-route 404。精确源码 scripts/smoke_next_session_csrf_v101.py 确认 no-store、11 路由 SSR 无私密数据、独立匿名客户端、非法路由404及退出后401断言。全部为隔离合成证据。
-- 候选相对于领取时 Basis `7a2471e1fe4d2982d4a3e45bfaa9f10ee5cdb1f3` 仅改变 milestone 默认标签/可选项/日志及三个权威文档；没有业务实现、测试逻辑或触发范围变更。无需重复修复 V289。RC 工程范围已验收，不是生产批准；评分仍 78/100，真实利润 10/25。
-- [候选提交时待验证事实（不可变快照）](https://github.com/kunlong-luo/merchivra/blob/f5c42fa4669cf8089363ddcb6c7d884c414d0aae/docs/current-status.md)。
-
-## 最近已关闭任务：V289 · VERIFIED (synthetic)
-
-V289 精确代码 [`6583c63e57cfc0c7279e2f64dd1989719d23696b`](https://github.com/kunlong-luo/merchivra/commit/6583c63e57cfc0c7279e2f64dd1989719d23696b)；以下均为 run_attempt=1：
-
-- [快 CI #45809305462](https://github.com/kunlong-luo/merchivra/actions/runs/45809305462) SUCCESS：Java25/Gradle、Compose（含文档与 cadence 守卫）、Orval、TypeScript、Vitest 97 个测试文件（含 [AST 专项 job #139872701718](https://github.com/kunlong-luo/merchivra/actions/runs/45809305462/job/139872701718) 1 项）、Next/Vite 构建通过；PG18 job、JaCoCo、完整 Next HTTP smoke 跳过。
-- [独立 Chromium #45809305581](https://github.com/kunlong-luo/merchivra/actions/runs/45809305581) SUCCESS：[job #139872673779](https://github.com/kunlong-luo/merchivra/actions/runs/45809305581/job/139872673779) Vite 与 Next 实际 Chromium 合成场景通过；原始日志确认 `PASS V286 committed route, persistent session root, history back/forward, no retained category selection or replay` 与 `PASS V289 finance reconciliation and full category browser journey, including unique history re-entry`。不再重复 V289 修复。
-- [Pages #45809305362](https://github.com/kunlong-luo/merchivra/actions/runs/45809305362) SUCCESS：只读静态构建、无 live OAuth 检查与公开演示部署成功，不等于生产 ERP。
-- 实际差异仅 AST `?raw` 导入、浏览器断言/marker 与任务文档；无依赖、运行时权限、金额/租户契约变更。V289 无新增失败；后续 V290 精确候选已完整 A3 验收。原 V286/V287 失败和修复前交接见 [V289 旧事实快照](https://github.com/kunlong-luo/merchivra/blob/6583c63e57cfc0c7279e2f64dd1989719d23696b/docs/current-status.md)。
+- V290 VERIFIED (synthetic)：`f5c42fa4669cf8089363ddcb6c7d884c414d0aae` [快 CI #45812139153](https://github.com/kunlong-luo/merchivra/actions/runs/45812139153) SUCCESS（PG18/JaCoCo/完整HTTP跳过）；[完整 A3 #45812139166](https://github.com/kunlong-luo/merchivra/actions/runs/45812139166) 7/7 SUCCESS，attempt=1。
+- V289 VERIFIED (synthetic)：`6583c63e57cfc0c7279e2f64dd1989719d23696b` [快 CI #45809305462](https://github.com/kunlong-luo/merchivra/actions/runs/45809305462)、[Chromium #45809305581](https://github.com/kunlong-luo/merchivra/actions/runs/45809305581)、[Pages #45809305362](https://github.com/kunlong-luo/merchivra/actions/runs/45809305362) SUCCESS，attempt=1；快CI完整PG18/JaCoCo/HTTP跳过。
+- 详细job、marker、原始日志、差异及失败保留于[压缩前不可变事实快照](https://github.com/kunlong-luo/merchivra/blob/ef205ff03cb50afbcb44a9514c818fc90af183fd/docs/current-status.md)；不继承至新SHA，不代表生产批准。
 
 ## 核心项目状态
 

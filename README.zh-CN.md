@@ -39,7 +39,7 @@
 ### 跟踪文件、本机文件与忽略规则
 
 - 必须跟踪 Gradle Wrapper（含 JAR）、唯一 pnpm 锁文件、OpenAPI 合同、四组已提交 Orval 客户端、业务代码、迁移、测试、公共运行配置、Compose 和独立历史验收证据。采购/人工费用/个人安全三组可重建客户端由 `api:ensure` 生成，不提交其生成物。
-- 根 [.gitignore](.gitignore) 是唯一仓库忽略策略；私人 IDEA 运行配置、环境变量、私有 YAML、缓存、构建物、日志、备份及真实材料均不入库；两端 Docker 上下文同步排除私人及可重建产物。四个精确 V209 合成证书/CRL 夹具允许跟踪，不开放任意 PEM。
+- 根 [.gitignore](.gitignore) 是唯一仓库忽略策略；私人 IDEA 运行配置、`apps/server/bin/` IDE 编译输出、`.serena/` 本机 Agent 状态、环境变量、私有 YAML、缓存、构建物、日志、备份及真实材料均不入库；两端 Docker 上下文同步排除私人及可重建产物。四个精确 V209 合成证书/CRL 夹具允许跟踪，不开放任意 PEM。
 - 运行 `python3 scripts/check_repository_hygiene.py` 校验忽略与必留文件，快速 CI 自动执行。忽略规则不会自动取消已有跟踪或清除历史；发现误提交应单独检查，真实密钥泄漏需撤销/轮换。禁止盲目 `git clean -fdx` 或删除数据库卷。
 
 ## 二、`docs/` 子目录都有什么用途？

@@ -5,13 +5,14 @@ Does not open or delete private files, scan secrets, or rewrite the index.
 Use a clean checkout in CI; local excludes may additionally affect check-ignore.
 """
 from pathlib import Path
+import os
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def git(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", "-c", "core.excludesFile=/dev/null", *args],
+        ["git", "-c", f"core.excludesFile={os.devnull}", *args],
         cwd=ROOT, text=True, capture_output=True, check=False,
     )
 
@@ -20,6 +21,7 @@ ignored = (
     "apps/server/config/private/prod.yml", ".idea/workspace.xml",
     ".run/My private settings.run.xml", "apps/server/.gradle/cache.bin",
     "apps/server/build/libs/generated.jar", "apps/server/out/output.class",
+    "apps/server/bin/main/application.yml", ".serena/project.yml",
     "apps/web/node_modules/example/index.js", "apps/web/.next/cache/file",
     "apps/web/.pnpm-store/store", "apps/web/.vercel/project.json",
     "apps/web/next-env.d.ts", "apps/web/test-results/result.json",

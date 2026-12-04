@@ -39,6 +39,8 @@ V240 起同一功能的补充规范归入原领域契约，不另建只重复验
 
 下一阶段仅在找到明确候选后逐批核对源码/动态加载/CI/所有相对链接及历史证据，再删除/迁移；语义重复须确定唯一合同与原始SHA，不为制造数量变化重命名大量测试脚本或迁移。忽略规则不自动untrack已入库内容；新模板或合成fixture需精确审核例外，不使用全局白名单。维护者本机可先只读检查 `git status --short --ignored` 与 `git ls-files -ci --exclude-standard`；不执行破坏性clean。文件保留与忽略索引见根中英文README。
 
+补充复核：首轮 [CI #47255888285](https://github.com/kunlong-luo/merchivra/actions/runs/47255888285) 因current-status超过24000 UTF-8字节失败（Java/Next通过、PG18与新增守卫跳过）；合并 ef205ff03cb50afbcb44a9514c818fc90af183fd 保留首轮树但未保留维护者 c6a7bbdda456d7aa2e6c3e70975b3c2ae50d3768 的bin/.serena规则。本轮恢复 `apps/server/bin/`（IDE编译复制资源）及 `.serena/`（本地Agent配置与缓存），后端Docker排除同步，新增正例和跨平台空设备；不取消跟踪或删除本机文件。旧事实原文见[精确快照](https://github.com/kunlong-luo/merchivra/blob/ef205ff03cb50afbcb44a9514c818fc90af183fd/docs/current-status.md)；压缩入口而非放宽守卫，新的精确CI仍待核。
+
 ## 状态词（文档和 CI 不得混用）
 
 - **DRAFT**：未完成提案；**PROPOSED**：可评审方案，尚未批准；**ACCEPTED**：明确记录批准人、日期、范围与依据的决定。

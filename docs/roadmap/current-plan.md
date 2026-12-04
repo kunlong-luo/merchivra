@@ -4,7 +4,7 @@
 
 ## REPO-HYGIENE-01 · 全仓整理（维护者 2026-12-04）
 
-**IMPLEMENTED_PENDING_VERIFICATION**，临时优先于页面设计；范围是Git跟踪目录、忽略策略、Docker上下文、README导航和CI只读守卫，不改业务、数据库或真实门禁。基线第二十四轮最终 `68cb965834b7a89f1f997bf5b32d4664f68909c6` [CI #47254724825](https://github.com/kunlong-luo/merchivra/actions/runs/47254724825) SUCCESS。全树1500路径，未发现常见跟踪垃圾或相同blob重复；无删除迁移、代码、测试或证据；本机未跟踪文件未读取。验收：精确提交 `chore: govern tracked files and local repository hygiene` 的Git树差异仅预期文件，快速CI和新增忽略守卫通过，保留清单与说明一致。唯一下一动作：核该精确SHA的CI和守卫；通过后恢复下方PRODUCT-DESIGN-01采购物流页面设计；语义重复或待迁移候选另按GOV-001逐项审计。失败先修本任务。真实门禁不变。
+**IMPLEMENTED_PENDING_VERIFICATION**，临时优先于页面设计；范围是Git跟踪目录、忽略策略、Docker上下文、README导航和CI只读守卫，不改业务、数据库或真实门禁。基线第二十四轮最终 `68cb965834b7a89f1f997bf5b32d4664f68909c6` [CI #47254724825](https://github.com/kunlong-luo/merchivra/actions/runs/47254724825) SUCCESS。全树1500路径，未发现常见跟踪垃圾或相同blob重复；无删除迁移、代码、测试或证据；本机未跟踪文件未读取。验收：精确提交 `chore: govern tracked files and local repository hygiene` 的Git树差异仅预期文件，快速CI和新增忽略守卫通过，保留清单与说明一致。首轮 `9dcde845df27e9a72e119618e7445bb8e9b7a6bd` [CI #47255888285](https://github.com/kunlong-luo/merchivra/actions/runs/47255888285) 文档超限失败、忽略守卫未执行；合并 `ef205ff03cb50afbcb44a9514c818fc90af183fd` [CI #47256734028](https://github.com/kunlong-luo/merchivra/actions/runs/47256734028) Compose同因失败。合并丢失维护者bin/.serena忽略规则，本轮恢复两项、同步后端Docker与守卫，压缩历史事实并保留精确快照，限制不变。唯一下一动作：核 `fix: preserve local ignores and compact repository handoff` 精确SHA的CI、守卫和差异；通过后恢复下方PRODUCT-DESIGN-01采购物流页面设计；语义重复或待迁移候选另按GOV-001逐项审计。失败先修本任务。真实门禁不变。
 
 ## PRODUCT-DESIGN-01 · 产品与架构文档优先（维护者 2026-12-04）
 

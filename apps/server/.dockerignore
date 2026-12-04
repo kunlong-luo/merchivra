@@ -4,9 +4,11 @@ config/private/
 .kotlin/
 build/
 out/
+bin/
 logs/
 .idea/
 .vscode/
+.serena/
 .run/
 **/.env
 **/.env.*
