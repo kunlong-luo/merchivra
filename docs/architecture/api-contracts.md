@@ -326,3 +326,7 @@
 ## PD30-G10 · 库存管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD40-F/W/B/L/M/A/S/3。FBA先选最新再筛origin/quality；本地账簿0非实物核证、SKU搜索限制；分件/上架不重复增库存、拣货非会计计价；V40直接COUNT与V50独审分离，V49即时双腿与V50回执非在途闭环，V51盘盈须原receipt；预警target严格大于阈值。V203/V204与WMS公钥只证局部完整，3PL统一连接N。477端点/90码不变，不新增API/DDL/权限，DEC/G1和真实门禁未核。
+
+## PD30-G11 · 物流管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD41-F/H/B/C。现FBA本地MOCK/MANUAL_UNVERIFIED、发运仅拦PROPOSED而非要求每行CONFIRMED，100/500/1000有界查询；PO/ASN容量非实物批次；异常workbench版本+fingerprint与Owner专项capability；V92只SKU/ORDER/PERIOD，不等于按航段落地成本，与V112排他。V204及WMS签名不证实际履约；承运商目录/航段/完整3PL尾程N。477端点/90码不变，无新API、DDL或权限，DEC/G1及真实门禁未关闭。
