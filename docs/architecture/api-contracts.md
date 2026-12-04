@@ -330,3 +330,7 @@
 ## PD30-G11 · 物流管理精确动作引用
 
 唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD41-F/H/B/C。现FBA本地MOCK/MANUAL_UNVERIFIED、发运仅拦PROPOSED而非要求每行CONFIRMED，100/500/1000有界查询；PO/ASN容量非实物批次；异常workbench版本+fingerprint与Owner专项capability；V92只SKU/ORDER/PERIOD，不等于按航段落地成本，与V112排他。V204及WMS签名不证实际履约；承运商目录/航段/完整3PL尾程N。477端点/90码不变，无新API、DDL或权限，DEC/G1及真实门禁未关闭。
+
+## PD30-G12 · 广告管理精确动作引用
+
+唯一逐动作见[页面规格](../design/navigation-and-page-states.md) PD42-R/A。V64本地SP_CAMPAIGN_DAILY、50/100/500有限查询、规范化SHA非原件、独审重叠主键；V36手工source独立key、租户SKU候选、basisPoints≤10000、逐行舍入差异、缺独审/CAS及重建ABA。绩效、实际收费、分配、订单收入独立；跨V64/V36/V91及结算行统一收费身份尚未核，不可重复扣费，真实OAuth/外证/DEC/G1不关闭。477端点/90码不变，无新API/DDL/权限。
